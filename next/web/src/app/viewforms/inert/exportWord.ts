@@ -86,12 +86,19 @@ export async function exportWord(grouped: ReturnType<typeof groupByClass>, semes
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { after: 300 },
-        children: [new TextRun({ text: `สรุปรายชื่อสาย - เฉื่อย ชั้นมัธยมศึกษาปีที่ ${classNum} ภาคเรียนที่ ${semester} ปีการศึกษา ${year}`, bold: true, size: 30 })],
+        children: [new TextRun({ text: `สรุปรายชื่อสาย - เฉื่อย ชั้นมัธยมศึกษาปีที่ ${classNum} ภาคเรียนที่ ${semester} ปีการศึกษา ${year}`, bold: true, size: 36 })],
       }),
     );
-    const head = (text: string, size: number) => new TableCell({ width: { size, type: WidthType.DXA }, children: [new Paragraph({ text, alignment: AlignmentType.CENTER })] });
+    const head = (text: string, size: number) =>
+      new TableCell({
+        width: { size, type: WidthType.DXA },
+        children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, bold: true })] })],
+      });
     const rows: any[] = [
-      new TableRow({ children: [head("วัน/เดือน/ปี", 1247), head("รหัสประจำตัว", 1417), head("ชื่อ-สกุล", 2835), head("ชั้น", 850), head("เลขที่", 680), head("รายการผิดระเบียบ", 4592)] }),
+      new TableRow({
+        tableHeader: true,
+        children: [head("วัน/เดือน/ปี", 1350), head("รหัสประจำตัว", 1350), head("ชื่อ-สกุล", 2200), head("ชั้น", 800), head("เลขที่", 700), head("รายการผิดระเบียบ", 2626)],
+      }),
     ];
     const seen: Record<string, boolean> = {};
     classData.forEach((item) => {
@@ -109,12 +116,20 @@ export async function exportWord(grouped: ReturnType<typeof groupByClass>, semes
       cells.push(new TableCell({ children: [new Paragraph({ text: item.violations })] }));
       rows.push(new TableRow({ children: cells }));
     });
-    children.push(new Table({ columnWidths: [1247, 1417, 2835, 850, 680, 4592], width: { size: 11621, type: WidthType.DXA }, layout: "fixed", rows }));
-    sections.push({ properties: { page: { margin: { top: 720, right: 142, bottom: 720, left: 142 } } }, children });
+    children.push(new Table({ columnWidths: [1350, 1350, 2200, 800, 700, 2626], width: { size: 9026, type: WidthType.DXA }, layout: "fixed", rows }));
+    sections.push({
+      properties: {
+        page: {
+          size: { width: 11906, height: 16838 },
+          margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
+        },
+      },
+      children,
+    });
   });
 
   const doc = new Document({
-    styles: { default: { document: { run: { size: 18, font: "Sarabun" }, paragraph: { spacing: { before: 40, after: 40 } } } } },
+    styles: { default: { document: { run: { size: 32, font: "Sarabun" }, paragraph: { spacing: { before: 40, after: 40 } } } } },
     sections,
   });
   const blob: Blob = await Packer.toBlob(doc);

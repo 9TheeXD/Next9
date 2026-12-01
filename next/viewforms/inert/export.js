@@ -134,7 +134,7 @@ function exportWord(groupedData, semester, year, asPdf = false) {
                 new TextRun({
                     text: `สรุปรายชื่อสาย - เฉื่อย ชั้นมัธยมศึกษาปีที่ ${classNum} ภาคเรียนที่ ${semester} ปีการศึกษา ${year}`,
                     bold: true,
-                    size: 30, // 15pt
+                    size: 36, // 18pt
                 })
             ]
         }));
@@ -143,13 +143,14 @@ function exportWord(groupedData, semester, year, asPdf = false) {
         
         // Header Row
         tableRows.push(new TableRow({
+            tableHeader: true,
             children: [
-                new TableCell({ width: { size: 1247, type: WidthType.DXA }, children: [new Paragraph({ text: "วัน/เดือน/ปี", alignment: AlignmentType.CENTER })] }),
-                new TableCell({ width: { size: 1417, type: WidthType.DXA }, children: [new Paragraph({ text: "รหัสประจำตัว", alignment: AlignmentType.CENTER })] }),
-                new TableCell({ width: { size: 2835, type: WidthType.DXA }, children: [new Paragraph({ text: "ชื่อ-สกุล", alignment: AlignmentType.CENTER })] }),
-                new TableCell({ width: { size: 850, type: WidthType.DXA }, children: [new Paragraph({ text: "ชั้น", alignment: AlignmentType.CENTER })] }),
-                new TableCell({ width: { size: 680, type: WidthType.DXA }, children: [new Paragraph({ text: "เลขที่", alignment: AlignmentType.CENTER })] }),
-                new TableCell({ width: { size: 4592, type: WidthType.DXA }, children: [new Paragraph({ text: "รายการผิดระเบียบ", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ width: { size: 1350, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "วัน/เดือน/ปี", bold: true })] })] }),
+                new TableCell({ width: { size: 1350, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "รหัสประจำตัว", bold: true })] })] }),
+                new TableCell({ width: { size: 2200, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ชื่อ-สกุล", bold: true })] })] }),
+                new TableCell({ width: { size: 800, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ชั้น", bold: true })] })] }),
+                new TableCell({ width: { size: 700, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "เลขที่", bold: true })] })] }),
+                new TableCell({ width: { size: 2626, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "รายการผิดระเบียบ", bold: true })] })] }),
             ]
         }));
 
@@ -180,8 +181,8 @@ function exportWord(groupedData, semester, year, asPdf = false) {
         });
 
         const table = new Table({
-            columnWidths: [1247, 1417, 2835, 850, 680, 4592],
-            width: { size: 11621, type: WidthType.DXA },
+            columnWidths: [1350, 1350, 2200, 800, 700, 2626],
+            width: { size: 9026, type: WidthType.DXA },
             layout: "fixed",
             rows: tableRows
         });
@@ -191,11 +192,15 @@ function exportWord(groupedData, semester, year, asPdf = false) {
         sections.push({
             properties: {
                 page: {
+                    size: {
+                        width: 11906,
+                        height: 16838,
+                    },
                     margin: {
-                        top: 720,
-                        right: 142,
-                        bottom: 720,
-                        left: 142,
+                        top: 1440,
+                        right: 1440,
+                        bottom: 1440,
+                        left: 1440,
                     },
                 },
             },
@@ -208,7 +213,7 @@ function exportWord(groupedData, semester, year, asPdf = false) {
             default: {
                 document: {
                     run: {
-                        size: 18, // 9pt
+                        size: 32, // 16pt
                         font: "Sarabun"
                     },
                     paragraph: {
