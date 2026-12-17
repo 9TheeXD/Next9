@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { NB } from "@/constants/theme";
 import { View, Text, Pressable, StyleSheet, ScrollView, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,7 +46,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
       {step === 0 && (
         <View>
           <View style={styles.hug}>
-            <Feather name="heart" size={34} color="#fda4af" />
+            <Feather name="heart" size={34} color={NB.danger} />
           </View>
           <Text style={styles.h1}>เผลอสูบไป ไม่ได้แปลว่าล้มเหลว</Text>
           <Text style={styles.p}>
@@ -56,7 +57,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
           </Text>
           {resisted > 0 ? (
             <View style={styles.stat}>
-              <Feather name="award" size={18} color="#fde68a" />
+              <Feather name="award" size={18} color={NB.amber} />
               <Text style={styles.statText}>คุณเคยผ่านความอยากมาแล้ว {resisted} ครั้ง ความพยายามนั้นยังนับอยู่</Text>
             </View>
           ) : null}
@@ -82,7 +83,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
                 accessibilityRole="button"
                 accessibilityState={{ selected: trigger === t.id }}
               >
-                <Feather name={t.icon as any} size={14} color={trigger === t.id ? "#12241E" : "#E6DFD0"} />
+                <Feather name={t.icon as any} size={14} color={trigger === t.id ? NB.onPrimary : NB.textDim} />
                 <Text style={[styles.chipText, trigger === t.id && styles.chipTextOn]}>{t.label}</Text>
               </Pressable>
             ))}
@@ -106,9 +107,9 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
                 accessibilityRole="button"
                 accessibilityState={{ selected: action === a.id }}
               >
-                <Feather name={a.icon as any} size={18} color={action === a.id ? "#A8CBA6" : "#A3ACA5"} />
+                <Feather name={a.icon as any} size={18} color={action === a.id ? NB.primary : NB.textMute} />
                 <Text style={styles.optionText}>{a.label}</Text>
-                {action === a.id ? <Feather name="check-circle" size={18} color="#A8CBA6" /> : null}
+                {action === a.id ? <Feather name="check-circle" size={18} color={NB.primary} /> : null}
               </Pressable>
             ))}
           </View>
@@ -120,8 +121,8 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
 
       {step === 3 && (
         <View>
-          <View style={[styles.hug, { backgroundColor: "rgba(94,234,212,0.15)" }]}>
-            <Feather name="sunrise" size={34} color="#A8CBA6" />
+          <View style={[styles.hug, { backgroundColor: NB.primaryDim }]}>
+            <Feather name="sunrise" size={34} color={NB.primary} />
           </View>
           <Text style={styles.h1}>เริ่มใหม่ตั้งแต่ตอนนี้</Text>
           {trigger && action ? (
@@ -138,7 +139,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
             <Tip icon="users" text="บอกคนที่ไว้ใจ ให้ช่วยดูแลในช่วงที่เสี่ยง" />
           </View>
           <Pressable style={styles.callCard} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
-            <Feather name="phone-call" size={20} color="#fff" />
+            <Feather name="phone-call" size={20} color={NB.text} />
             <View style={{ flex: 1 }}>
               <Text style={styles.callTitle}>คุยกับผู้เชี่ยวชาญ โทร 1600</Text>
               <Text style={styles.callSub}>สายเลิกบุหรี่ ฟรี ช่วยวางแผนเลิกใหม่ได้</Text>
@@ -156,7 +157,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
 function Tip({ icon, text }: { icon: string; text: string }) {
   return (
     <View style={styles.tip}>
-      <Feather name={icon as any} size={16} color="#a5b4fc" style={{ marginTop: 2 }} />
+      <Feather name={icon as any} size={16} color={NB.sky} style={{ marginTop: 2 }} />
       <Text style={styles.tipText}>{text}</Text>
     </View>
   );
@@ -168,19 +169,19 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: "rgba(253,164,175,0.15)",
+    backgroundColor: NB.dangerDim,
     alignItems: "center",
     justifyContent: "center",
     alignSelf: "center",
     marginBottom: 18,
     marginTop: 8,
   },
-  h1: { color: "#fff", fontSize: 24, fontWeight: "800", textAlign: "center", marginBottom: 14, lineHeight: 32 },
-  h2: { color: "#fff", fontSize: 21, fontWeight: "800", lineHeight: 29 },
-  sub: { color: "rgba(255,255,255,0.65)", fontSize: 14, marginTop: 4, marginBottom: 14, lineHeight: 20 },
-  p: { color: "rgba(255,255,255,0.85)", fontSize: 15, lineHeight: 24, marginBottom: 12, textAlign: "center" },
-  stat: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: "rgba(253,230,138,0.1)", padding: 14, borderRadius: 14, marginVertical: 8 },
-  statText: { flex: 1, color: "#fde68a", fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  h1: { color: NB.text, fontSize: 24, fontWeight: "800", textAlign: "center", marginBottom: 14, lineHeight: 32 },
+  h2: { color: NB.text, fontSize: 21, fontWeight: "800", lineHeight: 29 },
+  sub: { color: NB.textDim, fontSize: 14, marginTop: 4, marginBottom: 14, lineHeight: 20 },
+  p: { color: NB.textDim, fontSize: 15, lineHeight: 24, marginBottom: 12, textAlign: "center" },
+  stat: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: NB.amberDim, padding: 14, borderRadius: 14, marginVertical: 8 },
+  statText: { flex: 1, color: NB.amber, fontSize: 14, lineHeight: 20, fontWeight: "600" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     flexDirection: "row",
@@ -189,35 +190,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
+    borderColor: NB.line,
   },
-  chipOn: { backgroundColor: "#E6DFD0", borderColor: "#E6DFD0" },
-  chipText: { color: "#E6DFD0", fontSize: 14, fontWeight: "600" },
-  chipTextOn: { color: "#12241E" },
+  chipOn: { backgroundColor: NB.textDim, borderColor: NB.textDim },
+  chipText: { color: NB.textDim, fontSize: 14, fontWeight: "600" },
+  chipTextOn: { color: NB.onPrimary },
   option: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 14,
     borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
+    borderColor: NB.line,
   },
-  optionOn: { borderColor: "#A8CBA6", backgroundColor: "rgba(94,234,212,0.1)" },
-  optionText: { flex: 1, color: "#fff", fontSize: 15, fontWeight: "600" },
-  primary: { backgroundColor: "#8A6A4F", paddingVertical: 16, borderRadius: 999, alignItems: "center", marginTop: 22 },
-  primaryText: { color: "#fff", fontSize: 16, fontWeight: "800" },
+  optionOn: { borderColor: NB.primary, backgroundColor: NB.primaryDim },
+  optionText: { flex: 1, color: NB.text, fontSize: 15, fontWeight: "600" },
+  primary: { backgroundColor: NB.primary, paddingVertical: 16, borderRadius: 999, alignItems: "center", marginTop: 22 },
+  primaryText: { color: NB.onPrimary, fontSize: 16, fontWeight: "800" },
   disabled: { opacity: 0.4 },
-  planCard: { backgroundColor: "rgba(94,234,212,0.1)", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "rgba(94,234,212,0.35)", marginBottom: 14 },
-  planLabel: { color: "#A8CBA6", fontSize: 12, fontWeight: "800", marginBottom: 4 },
-  planText: { color: "#fff", fontSize: 17, lineHeight: 26 },
+  planCard: { backgroundColor: NB.primaryDim, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: NB.primaryDim, marginBottom: 14 },
+  planLabel: { color: NB.primary, fontSize: 12, fontWeight: "800", marginBottom: 4 },
+  planText: { color: NB.text, fontSize: 17, lineHeight: 26 },
   bold: { fontWeight: "800" },
   tip: { flexDirection: "row", gap: 10 },
-  tipText: { flex: 1, color: "rgba(255,255,255,0.82)", fontSize: 14, lineHeight: 21 },
-  callCard: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "#be123c", padding: 16, borderRadius: 16, marginTop: 18 },
-  callTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
-  callSub: { color: "rgba(255,255,255,0.85)", fontSize: 13, marginTop: 2 },
+  tipText: { flex: 1, color: NB.textDim, fontSize: 14, lineHeight: 21 },
+  callCard: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: NB.dangerDim, padding: 16, borderRadius: 16, marginTop: 18 },
+  callTitle: { color: NB.text, fontSize: 16, fontWeight: "800" },
+  callSub: { color: NB.textDim, fontSize: 13, marginTop: 2 },
 });

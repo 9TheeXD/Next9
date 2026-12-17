@@ -30,7 +30,7 @@ const CHESS_OPPONENT_ROW: MenuRow = {
   label: "เล่นกับ",
   choices: [
     { value: "bot", label: "บอท" },
-    { value: "friend", label: "เพื่อน (เครื่องเดียว)" },
+    { value: "friend", label: "เพื่อน" },
     { value: "teach", label: "โหมดสอนเล่น" },
   ],
 };
@@ -293,7 +293,7 @@ class ChessGame implements GameInstance {
       this.selected = s;
       this.targets = this.game.moves().filter((m) => m.from === s);
       this.setCoach("เห็นจุดแนะนำไหม? แตะจุดไหนก็ได้ที่หมากไปถึง", "info");
-      this.env.sfx.tone({ freq: 520, dur: 0.04, vol: 0.04 });
+      this.env.sfx.tone({ freq: 520, dur: 0.06, vol: 0.15 });
       return;
     }
     if (this.selected >= 0) {
@@ -343,8 +343,8 @@ class ChessGame implements GameInstance {
       this.env.sfx.chime(pentatonic(7), 0.09);
       return;
     }
-    if (m.captured) this.env.sfx.noise({ dur: 0.12, vol: 0.09, freq: 900, type: "bandpass" });
-    this.env.sfx.tone({ freq: m.captured ? 180 : 240, dur: 0.07, vol: 0.12, type: "triangle" });
+    if (m.captured) this.env.sfx.noise({ dur: 0.12, vol: 0.28, freq: 900, type: "bandpass" });
+    this.env.sfx.tone({ freq: m.captured ? 180 : 240, dur: 0.09, vol: 0.3, type: "triangle" });
     if (check) this.env.sfx.chime(pentatonic(8), 0.08);
     this.result = this.game.result();
     if (this.result) this.finishSoon();
@@ -454,7 +454,7 @@ class ChessGame implements GameInstance {
     if (pc && Math.sign(pc) === this.game.side) {
       this.selected = s;
       this.targets = this.game.moves().filter((m) => m.from === s);
-      this.env.sfx.tone({ freq: 520, dur: 0.04, vol: 0.04 });
+      this.env.sfx.tone({ freq: 520, dur: 0.04, vol: 0.15 });
     } else {
       this.selected = -1;
       this.targets = [];

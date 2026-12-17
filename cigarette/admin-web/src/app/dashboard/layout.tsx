@@ -23,9 +23,9 @@ export default function DashboardLayout({
   }, [pathname, router]);
 
   return (
-    <div className="flex min-h-screen bg-[#0b0f1a]">
+    <div className="flex min-h-screen bg-nb-bg">
       {/* Mobile Header (visible only on small screens) */}
-      <div className="fixed top-0 left-0 right-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.06] bg-[#0d1117] px-4 md:hidden">
+      <div className="fixed top-0 left-0 right-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.06] bg-nb-bg px-4 md:hidden">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden">
             <Image src="/logo.png" alt="Logo" width={32} height={32} className="object-cover" />

@@ -65,12 +65,12 @@ export default function UserDetailStats({ stats, smokingType }: StatsProps) {
         <div className="flex gap-4">
           <div>
             <p className="text-xl font-bold text-white">{stats.badgesEarned}</p>
-            <p className="text-[10px] text-white/40 mt-1">เหรียญตรา</p>
+            <p className="text-xs text-white/40 mt-1">เหรียญตรา</p>
           </div>
           <div className="w-[1px] h-full bg-white/10" />
           <div>
             <p className="text-xl font-bold text-white">{stats.quizzesCompleted}</p>
-            <p className="text-[10px] text-white/40 mt-1">แบบทดสอบ</p>
+            <p className="text-xs text-white/40 mt-1">แบบทดสอบ</p>
           </div>
         </div>
       </div>
@@ -83,17 +83,17 @@ export default function UserDetailStats({ stats, smokingType }: StatsProps) {
         <div className="flex gap-4 justify-between">
           <div>
             <p className="text-xl font-bold text-white">{stats.totalArticlesRead || 0}</p>
-            <p className="text-[10px] text-white/40 mt-1">อ่านคู่มือ</p>
+            <p className="text-xs text-white/40 mt-1">อ่านคู่มือ</p>
           </div>
           <div className="w-[1px] h-full bg-white/10" />
           <div>
             <p className="text-xl font-bold text-white">{stats.totalGamesPlayed || 0}</p>
-            <p className="text-[10px] text-white/40 mt-1">เล่นเกม</p>
+            <p className="text-xs text-white/40 mt-1">เล่นเกม</p>
           </div>
           <div className="w-[1px] h-full bg-white/10" />
           <div>
             <p className="text-xl font-bold text-white">{stats.totalSoundsListened || 0}</p>
-            <p className="text-[10px] text-white/40 mt-1">ฟังเสียง</p>
+            <p className="text-xs text-white/40 mt-1">ฟังเสียง</p>
           </div>
         </div>
       </div>

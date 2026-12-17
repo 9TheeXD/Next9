@@ -138,7 +138,7 @@ class SnakeGame implements GameInstance {
   private camX = 0;
   private camY = 0;
   private zoom = 1;
-  private steer: { id: number } | null = null;
+  private steer: { id: number; ax: number; ay: number } | null = null;
   private boostId: number | null = null;
   private keys = new Set<string>();
   private state: State = "intro";
@@ -522,10 +522,22 @@ class SnakeGame implements GameInstance {
     const onBoost = Math.hypot(p.x - this.boostBtn.x, p.y - this.boostBtn.y) < this.boostBtn.r * 1.2;
     if (p.type === "down") {
       if (onBoost) this.boostId = p.id;
-      else this.steer = { id: p.id };
+      else this.steer = { id: p.id, ax: p.x, ay: p.y };
     }
-    if ((p.type === "down" || p.type === "move") && this.steer && this.steer.id === p.id && this.player) {
-      this.player.target = Math.atan2(p.y - this.h / 2, p.x - this.w / 2);
+    // Steer by dragging: the heading follows the finger's recent movement, so a quick swipe anywhere
+    // turns the snake. The anchor trails 36px behind the finger so small wobbles do not twitch it.
+    if (p.type === "move" && this.steer && this.steer.id === p.id && this.player) {
+      const st = this.steer;
+      const dx = p.x - st.ax;
+      const dy = p.y - st.ay;
+      const d = Math.hypot(dx, dy);
+      if (d > 10) {
+        this.player.target = Math.atan2(dy, dx);
+        if (d > 36) {
+          st.ax += (dx / d) * (d - 36);
+          st.ay += (dy / d) * (d - 36);
+        }
+      }
     }
     if (p.type === "up" || p.type === "cancel") {
       if (this.boostId === p.id) this.boostId = null;
@@ -791,11 +803,14 @@ class SnakeGame implements GameInstance {
   // ── Simulation ───────────────────────────────────────────────────────────
 
   private moveSnake(s: Snake, dt: number) {
-    const turn = (s.elite ? 4.2 : s.bot ? 3 + s.skill * 1.5 : 4.2) * dt;
-    s.dir += clamp(angDiff(s.target, s.dir), -turn, turn);
+    // Players ease into a turn (fast for big angles, gentle near the target) instead of a constant-rate snap.
+    const diff = angDiff(s.target, s.dir);
+    const rate = s.elite ? 4.2 : s.bot ? 3 + s.skill * 1.5 : clamp(Math.abs(diff) * 7, 1.6, 6);
+    const turn = rate * dt;
+    s.dir += clamp(diff, -turn, turn);
     const boostLvl = s.bot ? 0 : wallet.level("snake_boost");
     const canBoost = s.boosting && s.len > 12;
-    const speed = canBoost ? 300 : 155;
+    const speed = canBoost ? 300 : s.bot ? 155 : 145;
     if (canBoost) {
       s.len -= dt * (s.bot ? 3 : 3.2 / (1 + boostLvl * 0.12));
       if (this.rand() < dt * 10) {
@@ -879,7 +894,7 @@ class SnakeGame implements GameInstance {
             if (d2 < reach * reach) {
               s.len += o.v * 0.7 * gain;
               o.v = 0;
-              if (s === pl && this.time % 0.08 < dt) this.env.sfx.tone({ freq: 700 + Math.random() * 400, dur: 0.04, vol: 0.025 });
+              if (s === pl && this.time % 0.08 < dt) this.env.sfx.tone({ freq: 700 + Math.random() * 400, dur: 0.06, vol: 0.1 });
             } else if (!s.bot && d2 < pull * pull) {
               // Orbs drift towards the player's mouth
               o.x -= dx * dt * 4;

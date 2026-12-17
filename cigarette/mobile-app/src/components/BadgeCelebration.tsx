@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Modal, Animated, Pressable, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { NB } from '@/constants/theme';
+import { BreathRings } from '@/components/DuskRings';
 
 interface Badge {
   id: string;
@@ -61,17 +63,20 @@ export default function BadgeCelebration({ badge, onClose }: BadgeCelebrationPro
         <Animated.View style={[styles.card, { transform: [{ scale: scaleAnim }] }]}>
           <View style={styles.titleContainer}>
             <Text style={styles.title}>ปลดล็อคความสำเร็จแล้ว! </Text>
-            <Feather name="award" size={18} color="#7FB58A" />
+            <Feather name="award" size={18} color={NB.amber} />
           </View>
           
-          <View style={styles.iconContainer}>
-            <Feather name={getBadgeFeatherIcon(badge.iconName)} size={64} color="#D9482B" />
+          <View style={styles.iconWrap}>
+            <BreathRings size={120} color={NB.amber} style={styles.iconRings} />
+            <View style={styles.iconContainer}>
+              <Feather name={getBadgeFeatherIcon(badge.iconName)} size={60} color={NB.amber} />
+            </View>
           </View>
           
           <Text style={styles.badgeName}>{badge.name}</Text>
           <Text style={styles.badgeDesc}>{badge.description}</Text>
           
-          <Pressable style={styles.button} onPress={onClose}>
+          <Pressable style={styles.button} onPress={onClose} accessibilityRole="button">
             <Text style={styles.buttonText}>สุดยอด!</Text>
           </Pressable>
         </Animated.View>
@@ -83,7 +88,7 @@ export default function BadgeCelebration({ badge, onClose }: BadgeCelebrationPro
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: NB.scrim,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
@@ -93,61 +98,30 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    backgroundColor: '#F6F0E4',
-    borderRadius: 24,
-    padding: 32,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.xl,
+    paddingHorizontal: 28,
+    paddingVertical: 32,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E6DFD0',
+    borderColor: NB.lineStrong,
   },
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#7FB58A',
-  },
+  titleContainer: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 28 },
+  title: { fontFamily: NB.font, fontSize: 16, fontWeight: '700', color: NB.amber },
+  iconWrap: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
+  iconRings: { position: 'absolute' },
   iconContainer: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(217,72,43,0.15)',
+    backgroundColor: NB.amberDim,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24,
     borderWidth: 2,
-    borderColor: '#D9482B',
+    borderColor: NB.amber,
   },
-  icon: {
-    fontSize: 64,
-  },
-  badgeName: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#1C2B26',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  badgeDesc: {
-    fontSize: 15,
-    color: '#4E5B55',
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 32,
-  },
-  button: {
-    width: '100%',
-    paddingVertical: 16,
-    backgroundColor: '#D9482B',
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  badgeName: { fontFamily: NB.font, fontSize: 28, fontWeight: '800', color: NB.text, marginBottom: 8, textAlign: 'center', lineHeight: 38 },
+  badgeDesc: { fontFamily: NB.font, fontSize: 16, color: NB.textDim, textAlign: 'center', lineHeight: 24, marginBottom: 32 },
+  button: { width: '100%', minHeight: 54, backgroundColor: NB.primary, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { fontFamily: NB.font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
 });

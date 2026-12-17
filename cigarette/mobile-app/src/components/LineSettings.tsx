@@ -3,6 +3,9 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Switch, TextInput, StyleSheet, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { api } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
+import * as Clipboard from "expo-clipboard";
+import { NB } from "@/constants/theme";
 
 const OA_URL = "https://lin.ee/xwrSHNg";
 const GREEN = "#06C755";
@@ -15,9 +18,9 @@ function Stepper({ label, value, min, max, step = 1, fmt, onChange }: { label: s
     <View style={st.row}>
       <Text style={st.label}>{label}</Text>
       <View style={st.stepper}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`ลด${label}`} style={st.stepBtn} onPress={() => set(-step)}><Feather name="minus" size={16} color="#34433C" /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={`ลด${label}`} style={st.stepBtn} onPress={() => set(-step)}><Feather name="minus" size={16} color={NB.text} /></Pressable>
         <Text style={st.stepVal}>{fmt ? fmt(value) : value}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`เพิ่ม${label}`} style={st.stepBtn} onPress={() => set(step)}><Feather name="plus" size={16} color="#34433C" /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={`เพิ่ม${label}`} style={st.stepBtn} onPress={() => set(step)}><Feather name="plus" size={16} color={NB.text} /></Pressable>
       </View>
     </View>
   );
@@ -28,8 +31,8 @@ const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 /** LINE: link code, reminder settings, and the 4-digit PIN. Drop it into the profile screen. */
 export default function LineSettings() {
   const [data, setData] = useState<{ linked: boolean; settings: S | null; hasPin: boolean } | null>(null);
-  const [code, setCode] = useState<{ code: string; expiresAt: number } | null>(null);
-  const [left, setLeft] = useState(0);
+  const { user } = useAuth();
+  const myId = user?.displayId || "";
   const [msg, setMsg] = useState("");
   const [pin, setPin] = useState("");
   const [curPin, setCurPin] = useState("");
@@ -45,17 +48,12 @@ export default function LineSettings() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  // While a code is showing: count down, and look for the link every 4 seconds.
+  // Until the account is linked, look for the link every 4 seconds (the user is in the LINE chat meanwhile).
   useEffect(() => {
-    if (!code || data?.linked) return;
-    const id = setInterval(() => {
-      const s = Math.max(0, Math.round((code.expiresAt - Date.now()) / 1000));
-      setLeft(s);
-      if (!s) setCode(null);
-    }, 1000);
+    if (!data || data.linked) return;
     const poll = setInterval(load, 4000);
-    return () => { clearInterval(id); clearInterval(poll); };
-  }, [code, data?.linked, load]);
+    return () => clearInterval(poll);
+  }, [data, load]);
 
   const say = (t: string) => {
     setMsg(t);
@@ -63,15 +61,12 @@ export default function LineSettings() {
     timer.current = setTimeout(() => setMsg(""), 3000);
   };
 
-  const getCode = async () => {
+  const copyId = async () => {
     try {
-      const r = await api.lineLinkCode();
-      if (r.data) {
-        setCode({ code: r.data.code, expiresAt: new Date(r.data.expiresAt).getTime() });
-        setLeft(600);
-      }
+      await Clipboard.setStringAsync(myId);
+      say("คัดลอกรหัสแล้ว");
     } catch {
-      say("รับรหัสไม่ได้ ตรวจสอบอินเทอร์เน็ต");
+      say("คัดลอกไม่ได้ จดรหัสไว้แทนนะ");
     }
   };
 
@@ -88,7 +83,6 @@ export default function LineSettings() {
   const unlink = async () => {
     try {
       await api.lineUnlink();
-      setCode(null);
       void load();
       say("ยกเลิกการเชื่อมต่อแล้ว");
     } catch {
@@ -111,7 +105,6 @@ export default function LineSettings() {
   };
 
   const s = data?.settings;
-  const mmss = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 
   return (
     <View style={st.card}>
@@ -125,24 +118,24 @@ export default function LineSettings() {
 
       {data && !data.linked && (
         <>
-          {code ? (
-            <View style={st.codeBox}>
-              <Text style={st.code} accessibilityLabel={`รหัส ${code.code.split("").join(" ")}`}>{code.code}</Text>
-              <Text style={st.sub}>พิมพ์รหัสนี้ส่งในแชท LINE OA · หมดอายุใน {mmss}</Text>
-              <Pressable style={st.greenBtn} onPress={() => Linking.openURL(OA_URL)}><Text style={st.greenText}>เปิด LINE OA</Text></Pressable>
+          <View style={st.codeBox}>
+            <Text style={st.code} accessibilityLabel={`รหัสของคุณ ${myId.split("").join(" ")}`}>{myId || "----"}</Text>
+            <Text style={st.sub}>ส่งรหัสนี้ให้บอท LINE เพื่อผูกบัญชี</Text>
+            <Text style={st.sub}>เพิ่มเพื่อน LINE OA ก่อน แล้วพิมพ์รหัสนี้ในแชท{data.hasPin ? " จากนั้นบอทจะขอ PIN ของคุณ" : ""}</Text>
+            <View style={{ flexDirection: "row", gap: 10, alignSelf: "stretch" }}>
+              <Pressable style={[st.ghostBtn, { flex: 1 }]} onPress={copyId} accessibilityRole="button"><Text style={st.ghostText}>คัดลอกรหัส</Text></Pressable>
+              <Pressable style={[st.greenBtn, { flex: 1 }]} onPress={() => Linking.openURL(OA_URL)} accessibilityRole="button"><Text style={st.greenText}>เปิด LINE OA</Text></Pressable>
             </View>
-          ) : (
-            <Pressable style={st.greenBtn} onPress={getCode} accessibilityRole="button"><Text style={st.greenText}>รับรหัส 4 หลัก</Text></Pressable>
-          )}
+          </View>
         </>
       )}
 
       {data?.linked && s && (
         <>
-          <View style={st.row}><Text style={st.label}>เปิดการแจ้งเตือน</Text><Switch value={!!s.enabled} onValueChange={(v) => save({ enabled: v })} trackColor={{ true: GREEN }} /></View>
+          <View style={st.row}><Text style={st.label}>เปิดการแจ้งเตือน</Text><Switch value={!!s.enabled} onValueChange={(v) => save({ enabled: v })} trackColor={{ true: NB.primary }} /></View>
           {s.enabled && (
             <>
-              <View style={st.row}><Text style={st.label}>เตือนเมื่อไม่ได้บันทึก</Text><Switch value={!!s.remindNoLog} onValueChange={(v) => save({ remindNoLog: v })} trackColor={{ true: GREEN }} /></View>
+              <View style={st.row}><Text style={st.label}>เตือนเมื่อไม่ได้บันทึก</Text><Switch value={!!s.remindNoLog} onValueChange={(v) => save({ remindNoLog: v })} trackColor={{ true: NB.primary }} /></View>
               {s.remindNoLog && (
                 <>
                   <Stepper label="หลังไม่บันทึก (วัน)" value={s.noLogDays} min={1} max={30} onChange={(v) => save({ noLogDays: v })} />
@@ -150,11 +143,11 @@ export default function LineSettings() {
                   <Stepper label="นาที" value={s.remindMinute} min={0} max={55} step={5} onChange={(v) => save({ remindMinute: v })} />
                 </>
               )}
-              <View style={st.row}><Text style={st.label}>เคล็ดลับช่วงอยากสูบ</Text><Switch value={!!s.remindCraving} onValueChange={(v) => save({ remindCraving: v })} trackColor={{ true: GREEN }} /></View>
+              <View style={st.row}><Text style={st.label}>เคล็ดลับช่วงอยากสูบ</Text><Switch value={!!s.remindCraving} onValueChange={(v) => save({ remindCraving: v })} trackColor={{ true: NB.primary }} /></View>
               {s.remindCraving && <Stepper label="เวลา" value={s.cravingHour} min={0} max={23} fmt={hh} onChange={(v) => save({ cravingHour: v })} />}
-              <View style={st.row}><Text style={st.label}>กำลังใจรายวัน</Text><Switch value={!!s.remindQuote} onValueChange={(v) => save({ remindQuote: v })} trackColor={{ true: GREEN }} /></View>
+              <View style={st.row}><Text style={st.label}>กำลังใจรายวัน</Text><Switch value={!!s.remindQuote} onValueChange={(v) => save({ remindQuote: v })} trackColor={{ true: NB.primary }} /></View>
               {s.remindQuote && <Stepper label="เวลา" value={s.quoteHour} min={0} max={23} fmt={hh} onChange={(v) => save({ quoteHour: v })} />}
-              <View style={st.row}><Text style={st.label}>แจ้งเมื่อครบหลักไมล์</Text><Switch value={!!s.remindMilestone} onValueChange={(v) => save({ remindMilestone: v })} trackColor={{ true: GREEN }} /></View>
+              <View style={st.row}><Text style={st.label}>แจ้งเมื่อครบหลักไมล์</Text><Switch value={!!s.remindMilestone} onValueChange={(v) => save({ remindMilestone: v })} trackColor={{ true: NB.primary }} /></View>
               <Stepper label="ห้ามรบกวน เริ่ม" value={s.quietStartHour} min={0} max={23} fmt={hh} onChange={(v) => save({ quietStartHour: v })} />
               <Stepper label="ห้ามรบกวน สิ้นสุด" value={s.quietEndHour} min={0} max={23} fmt={hh} onChange={(v) => save({ quietEndHour: v })} />
             </>
@@ -179,23 +172,23 @@ export default function LineSettings() {
 }
 
 const st = StyleSheet.create({
-  card: { padding: 18, borderRadius: 20, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "rgba(0,0,0,0.08)", marginBottom: 20 },
-  head: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
-  icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: GREEN, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 15, fontWeight: "700", color: "#1C2B26" },
-  sub: { fontSize: 12, color: "#6B776F", marginTop: 2 },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 6 },
-  label: { fontSize: 13, color: "#4E5B55", flexShrink: 1, paddingRight: 8 },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 6 },
-  stepBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#EFE8DA", alignItems: "center", justifyContent: "center" },
-  stepVal: { minWidth: 48, textAlign: "center", fontSize: 14, fontWeight: "700", color: "#1C2B26" },
-  codeBox: { alignItems: "center", paddingVertical: 8, gap: 8 },
-  code: { fontSize: 44, fontWeight: "800", letterSpacing: 10, color: "#1C2B26" },
-  greenBtn: { backgroundColor: GREEN, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, alignItems: "center" },
-  greenText: { color: "#fff", fontWeight: "700", fontSize: 14 },
-  ghostBtn: { borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, alignItems: "center", borderWidth: 1, borderColor: "rgba(0,0,0,0.12)", marginTop: 8 },
-  ghostText: { color: "#4E5B55", fontWeight: "600", fontSize: 14 },
-  divider: { height: 1, backgroundColor: "rgba(0,0,0,0.06)", marginVertical: 14 },
-  input: { borderWidth: 1, borderColor: "rgba(0,0,0,0.12)", borderRadius: 12, padding: 10, fontSize: 16, marginVertical: 6, color: "#1C2B26" },
-  msg: { marginTop: 10, fontSize: 13, color: "#4E5B55", textAlign: "center" },
+  card: { padding: 20, borderRadius: NB.r.xl, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
+  head: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 14 },
+  icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: GREEN, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 20, fontWeight: "800", color: NB.text },
+  sub: { fontSize: 14, color: NB.textMute, marginTop: 2 },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 48 },
+  label: { fontSize: 15, color: NB.textDim, flexShrink: 1, paddingRight: 8 },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 8 },
+  stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: NB.surfaceHi, alignItems: "center", justifyContent: "center" },
+  stepVal: { minWidth: 56, textAlign: "center", fontSize: 16, fontWeight: "700", color: NB.text },
+  codeBox: { alignItems: "center", paddingVertical: 12, gap: 8 },
+  code: { fontSize: 48, fontWeight: "800", letterSpacing: 10, color: NB.primary },
+  greenBtn: { backgroundColor: NB.primary, borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center" },
+  greenText: { color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
+  ghostBtn: { borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", borderWidth: 1, borderColor: NB.lineStrong, marginTop: 8 },
+  ghostText: { color: NB.textDim, fontWeight: "600", fontSize: 16 },
+  divider: { height: 1, backgroundColor: NB.line, marginVertical: 16 },
+  input: { borderWidth: 1, borderColor: NB.line, backgroundColor: NB.bg, borderRadius: NB.r.md, paddingHorizontal: 14, minHeight: 52, fontSize: 17, marginVertical: 6, color: NB.text },
+  msg: { marginTop: 10, fontSize: 14, color: NB.textDim, textAlign: "center" },
 });

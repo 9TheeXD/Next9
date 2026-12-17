@@ -35,7 +35,7 @@ function TrendTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="glass-card px-4 py-3 !bg-[#1a1f2e]/95 border border-white/10">
+    <div className="glass-card px-4 py-3 !bg-nb-surface/95 border border-white/10">
       <p className="text-xs font-semibold text-white/70 mb-2">{d.date}</p>
       <div className="space-y-1.5">
         <div className="flex items-center gap-1.5 text-sm text-emerald-400">
@@ -84,12 +84,12 @@ export default function SmokingTrendChart({ data }: Props) {
           <AreaChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="gradAvoided" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#34d399" stopOpacity={0.3} />
-                <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
+                <stop offset="0%" stopColor="#5EE0C1" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="#5EE0C1" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="gradSmoked" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f87171" stopOpacity={0.2} />
-                <stop offset="100%" stopColor="#f87171" stopOpacity={0} />
+                <stop offset="0%" stopColor="#FF7A6B" stopOpacity={0.2} />
+                <stop offset="100%" stopColor="#FF7A6B" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid
@@ -118,14 +118,14 @@ export default function SmokingTrendChart({ data }: Props) {
               type="monotone"
               dataKey="cigarettesAvoided"
               name="ลดได้"
-              stroke="#34d399"
+              stroke="#5EE0C1"
               strokeWidth={2.5}
               fill="url(#gradAvoided)"
               dot={false}
               activeDot={{
                 r: 5,
-                fill: "#34d399",
-                stroke: "#0b0f1a",
+                fill: "#5EE0C1",
+                stroke: "#0A1A22",
                 strokeWidth: 2,
               }}
             />
@@ -133,14 +133,14 @@ export default function SmokingTrendChart({ data }: Props) {
               type="monotone"
               dataKey="cigarettesSmoked"
               name="สูบจริง"
-              stroke="#f87171"
+              stroke="#FF7A6B"
               strokeWidth={2}
               fill="url(#gradSmoked)"
               dot={false}
               activeDot={{
                 r: 4,
-                fill: "#f87171",
-                stroke: "#0b0f1a",
+                fill: "#FF7A6B",
+                stroke: "#0A1A22",
                 strokeWidth: 2,
               }}
             />

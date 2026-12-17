@@ -1,3 +1,4 @@
+import { NB } from "@/constants/theme";
 import React, { createContext, useContext, useState, ReactNode, useCallback } from "react";
 import { Modal, View, Text, Pressable, StyleSheet, Dimensions, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -64,10 +65,10 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
 
   const getIcon = () => {
     if (!config) return null;
-    if (config.type === "error" || config.isDanger) return <Feather name="alert-circle" size={24} color="#ef4444" />;
-    if (config.type === "success") return <Feather name="check-circle" size={24} color="#10b981" />;
-    if (config.type === "warning") return <Feather name="alert-triangle" size={24} color="#f59e0b" />;
-    return <Feather name="info" size={24} color="#3b82f6" />;
+    if (config.type === "error" || config.isDanger) return <Feather name="alert-circle" size={24} color={NB.danger} />;
+    if (config.type === "success") return <Feather name="check-circle" size={24} color={NB.primary} />;
+    if (config.type === "warning") return <Feather name="alert-triangle" size={24} color={NB.amber} />;
+    return <Feather name="info" size={24} color={NB.sky} />;
   };
 
   return (
@@ -127,80 +128,31 @@ const { width } = Dimensions.get('window');
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    backgroundColor: NB.scrim,
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
-    ...(Platform.OS === 'web' ? { backdropFilter: "blur(4px)" } : {})
+    ...(Platform.OS === 'web' ? { backdropFilter: "blur(6px)" } : {})
   },
   alertBox: {
-    backgroundColor: "white",
-    borderRadius: 20,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.lg,
+    borderWidth: 1,
+    borderColor: NB.line,
     width: "100%",
     maxWidth: 360,
     padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 10,
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-    gap: 12,
-  },
-  iconContainer: {
-    padding: 8,
-    borderRadius: 50,
-    backgroundColor: "#f8fafc",
-  },
-  title: {
-    fontSize: 18,
-    fontFamily: "NotoSansThai-Bold",
-    color: "#1e293b",
-    flex: 1,
-  },
-  message: {
-    fontSize: 15,
-    fontFamily: "NotoSansThai-Regular",
-    color: "#475569",
-    lineHeight: 22,
-    marginBottom: 24,
-  },
-  actions: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 12,
-  },
-  button: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  cancelButton: {
-    backgroundColor: "#f1f5f9",
-  },
-  confirmButton: {
-    backgroundColor: "#3b82f6",
-  },
-  dangerButton: {
-    backgroundColor: "#ef4444",
-  },
-  successButton: {
-    backgroundColor: "#10b981",
-  },
-  buttonText: {
-    color: "white",
-    fontFamily: "NotoSansThai-Bold",
-    fontSize: 15,
-  },
-  cancelText: {
-    color: "#64748b",
-    fontFamily: "NotoSansThai-Bold",
-    fontSize: 15,
-  }
+  header: { flexDirection: "row", alignItems: "center", marginBottom: 14, gap: 12 },
+  iconContainer: { padding: 8, borderRadius: 50, backgroundColor: NB.surfaceHi },
+  title: { fontSize: 19, fontFamily: NB.font, fontWeight: "800", color: NB.text, flex: 1 },
+  message: { fontSize: 16, fontFamily: NB.font, color: NB.textDim, lineHeight: 24, marginBottom: 24 },
+  actions: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
+  button: { minHeight: 48, paddingHorizontal: 22, borderRadius: NB.r.pill, justifyContent: "center", alignItems: "center" },
+  cancelButton: { backgroundColor: "transparent", borderWidth: 1, borderColor: NB.lineStrong },
+  confirmButton: { backgroundColor: NB.primary },
+  dangerButton: { backgroundColor: NB.danger },
+  successButton: { backgroundColor: NB.primary },
+  buttonText: { color: NB.onPrimary, fontFamily: NB.font, fontWeight: "800", fontSize: 16 },
+  cancelText: { color: NB.textDim, fontFamily: NB.font, fontWeight: "700", fontSize: 16 },
 });

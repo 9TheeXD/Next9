@@ -21,6 +21,7 @@ import { useAppSounds } from "@/hooks/useAppSounds";
 import { api } from "@/lib/api";
 import type { APIResponse } from "@/types";
 import * as Clipboard from "expo-clipboard";
+import { NB } from "@/constants/theme";
 
 interface ChatUser {
   id: string;
@@ -351,7 +352,7 @@ export default function ChatScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => { playNav(); router.replace('/(tabs)'); }} style={styles.backButton}>
-            <Feather name="chevron-left" size={28} color="#1C2B26" />
+            <Feather name="chevron-left" size={28} color={NB.text} />
           </Pressable>
           <View style={styles.headerTitleContainer}>
             <Text style={styles.headerTitle}>OpenChat</Text>
@@ -370,7 +371,7 @@ export default function ChatScreen() {
                 value={aliasInput}
                 onChangeText={setAliasInput}
                 placeholder={defaultAlias}
-                placeholderTextColor="#A3ACA5"
+                placeholderTextColor={NB.textMute}
                 maxLength={30}
               />
               <View style={styles.aliasButtons}>
@@ -413,7 +414,7 @@ export default function ChatScreen() {
                   </Pressable>
                   <View style={styles.actionDivider} />
                   <Pressable style={styles.actionBtn} onPress={handleUnsend}>
-                    <Text style={[styles.actionText, { color: "#C93B2E" }]}>ยกเลิกข้อความ</Text>
+                    <Text style={[styles.actionText, { color: NB.danger }]}>ยกเลิกข้อความ</Text>
                   </Pressable>
                 </>
               )}
@@ -448,7 +449,7 @@ export default function ChatScreen() {
         <View style={styles.chatArea}>
           {loading ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#D9482B" />
+              <ActivityIndicator size="large" color={NB.primary} />
             </View>
           ) : (
             <FlatList
@@ -463,10 +464,10 @@ export default function ChatScreen() {
               }}
               onEndReachedThreshold={0.5}
               showsVerticalScrollIndicator={false}
-              ListFooterComponent={fetchingMore ? <ActivityIndicator size="small" color="#D9482B" style={{ margin: 16 }} /> : null}
+              ListFooterComponent={fetchingMore ? <ActivityIndicator size="small" color={NB.primary} style={{ margin: 16 }} /> : null}
               ListEmptyComponent={
                 <View style={styles.emptyContainer}>
-                  <Feather name="message-circle" size={48} color="#E6DFD0" />
+                  <Feather name="message-circle" size={48} color={NB.textDim} />
                   <Text style={styles.emptyText}>ยังไม่มีข้อความ เริ่มทักทายได้เลย!</Text>
                 </View>
               }
@@ -479,7 +480,7 @@ export default function ChatScreen() {
           <TextInput
             style={styles.textInput}
             placeholder="พิมพ์ข้อความ..."
-            placeholderTextColor="#6B776F"
+            placeholderTextColor={NB.textMute}
             value={inputText}
             onChangeText={setInputText}
             multiline
@@ -492,9 +493,9 @@ export default function ChatScreen() {
             disabled={!inputText.trim() || sending || showAliasModal}
           >
             {sending ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={NB.onPrimary} />
             ) : (
-              <Feather name="send" size={20} color="#fff" />
+              <Feather name="send" size={20} color={NB.onPrimary} />
             )}
           </Pressable>
         </View>
@@ -504,84 +505,83 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
+  safeArea: { flex: 1, backgroundColor: NB.bg },
   container: { flex: 1 },
   header: {
     flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: "rgba(0,0,0,0.08)", backgroundColor: "#ffffff",
+    borderBottomWidth: 1, borderBottomColor: NB.line, backgroundColor: NB.bg,
   },
-  backButton: { padding: 8, marginRight: 8 },
+  backButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", marginRight: 4 },
   headerTitleContainer: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: "700", color: "#1C2B26" },
-  headerSubtitle: { fontSize: 12, color: "#4E5B55", marginTop: 2 },
+  headerTitle: { fontSize: 20, fontWeight: "800", color: NB.text },
+  headerSubtitle: { fontSize: 14, color: NB.textDim, marginTop: 2 },
   
   modalOverlay: {
-    flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", alignItems: "center", padding: 20
+    flex: 1, backgroundColor: NB.scrim, justifyContent: "center", alignItems: "center", padding: 20
   },
   aliasModal: {
-    width: "100%", backgroundColor: "#fff", borderRadius: 16, padding: 24,
-    shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 8
+    width: "100%", backgroundColor: NB.surface, borderRadius: NB.r.xl, padding: 24, borderWidth: 1, borderColor: NB.line
   },
-  aliasModalTitle: { fontSize: 18, fontWeight: "700", color: "#1C2B26", marginBottom: 8, textAlign: "center" },
-  aliasModalSubtitle: { fontSize: 14, color: "#6B776F", marginBottom: 20, textAlign: "center" },
+  aliasModalTitle: { fontSize: 18, fontWeight: "700", color: NB.text, marginBottom: 8, textAlign: "center" },
+  aliasModalSubtitle: { fontSize: 14, color: NB.textMute, marginBottom: 20, textAlign: "center" },
   aliasInput: {
-    backgroundColor: "#FAF6EE", borderWidth: 1, borderColor: "#D8D2C4", borderRadius: 12, padding: 16, fontSize: 16, color: "#1C2B26", marginBottom: 24
+    backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, borderRadius: 12, padding: 16, fontSize: 16, color: NB.text, marginBottom: 24
   },
   aliasButtons: { flexDirection: "row", gap: 12 },
-  aliasResetBtn: { flex: 1, backgroundColor: "#EFE8DA", padding: 14, borderRadius: 12, alignItems: "center" },
-  aliasResetText: { color: "#4E5B55", fontWeight: "600", fontSize: 16 },
-  aliasConfirmBtn: { flex: 1, backgroundColor: "#D9482B", padding: 14, borderRadius: 12, alignItems: "center" },
-  aliasConfirmText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
+  aliasResetBtn: { flex: 1, backgroundColor: NB.surfaceHi, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center" },
+  aliasResetText: { color: NB.textDim, fontWeight: "600", fontSize: 16 },
+  aliasConfirmBtn: { flex: 1, backgroundColor: NB.primary, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center" },
+  aliasConfirmText: { color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
 
   actionModal: {
-    backgroundColor: "#fff", borderRadius: 16, width: 250, overflow: "hidden",
+    backgroundColor: NB.surface, borderRadius: NB.r.lg, width: 260, overflow: "hidden", borderWidth: 1, borderColor: NB.line,
   },
   actionBtn: { padding: 16, alignItems: "center" },
-  actionText: { fontSize: 16, color: "#1C2B26", fontWeight: "500" },
-  actionDivider: { height: 1, backgroundColor: "#EFE8DA" },
+  actionText: { fontSize: 16, color: NB.text, fontWeight: "500" },
+  actionDivider: { height: 1, backgroundColor: NB.surfaceHi },
 
-  chatArea: { flex: 1, backgroundColor: "#F6F0E4" },
+  chatArea: { flex: 1, backgroundColor: NB.bg },
   listContent: { padding: 16, gap: 16 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   emptyContainer: { flex: 1, justifyContent: "center", alignItems: "center", marginTop: 100 },
-  emptyText: { color: "#4E5B55", marginTop: 12, fontSize: 14 },
+  emptyText: { color: NB.textDim, marginTop: 12, fontSize: 14 },
   
   separatorContainer: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
-  separatorLine: { flex: 1, height: 1, backgroundColor: "#C93B2E", opacity: 0.5 },
-  separatorText: { marginHorizontal: 12, color: "#C93B2E", fontSize: 12, fontWeight: "600" },
+  separatorLine: { flex: 1, height: 1, backgroundColor: NB.danger, opacity: 0.5 },
+  separatorText: { marginHorizontal: 12, color: NB.danger, fontSize: 13, fontWeight: "600" },
 
   dateSeparatorContainer: { flexDirection: "row", alignItems: "center", marginVertical: 24 },
-  dateSeparatorLine: { flex: 1, height: 1, backgroundColor: "#E6DFD0" },
-  dateSeparatorText: { marginHorizontal: 12, color: "#6B776F", fontSize: 12, fontWeight: "500" },
+  dateSeparatorLine: { flex: 1, height: 1, backgroundColor: NB.surfaceHi },
+  dateSeparatorText: { marginHorizontal: 12, color: NB.textMute, fontSize: 13, fontWeight: "500" },
 
   messageRow: { flexDirection: "row", alignItems: "flex-end", marginBottom: 4 },
   messageRowMe: { justifyContent: "flex-end" },
   messageRowOther: { justifyContent: "flex-start" },
-  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#E6DFD0", justifyContent: "center", alignItems: "center", marginRight: 8 },
-  avatarText: { color: "#1C2B26", fontSize: 14, fontWeight: "700" },
+  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: NB.surfaceHi, justifyContent: "center", alignItems: "center", marginRight: 8 },
+  avatarText: { color: NB.text, fontSize: 14, fontWeight: "700" },
   messageContainerMe: { alignItems: "flex-end", maxWidth: "80%" },
   messageContainerOther: { alignItems: "flex-start", maxWidth: "80%" },
-  senderName: { fontSize: 12, color: "#4E5B55", marginBottom: 4, marginLeft: 4 },
-  bubble: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 20 },
-  bubbleMe: { backgroundColor: "#D9482B", borderBottomRightRadius: 4 },
-  bubbleOther: { backgroundColor: "#ffffff", borderBottomLeftRadius: 4, borderWidth: 1, borderColor: "rgba(0,0,0,0.05)" },
-  bubbleDeleted: { backgroundColor: "#EFE8DA", borderWidth: 1, borderColor: "#E6DFD0", borderStyle: "dashed" },
-  messageText: { fontSize: 15, lineHeight: 22 },
-  messageTextMe: { color: "#ffffff" },
-  messageTextOther: { color: "#1C2B26" },
-  messageDeletedText: { fontSize: 15, fontStyle: "italic", color: "#A3ACA5" },
-  editedText: { fontSize: 10, color: "#A3ACA5", marginTop: 4, marginHorizontal: 4 },
-  timestamp: { fontSize: 10, color: "#6B776F", marginTop: 4, marginHorizontal: 4 },
+  senderName: { fontSize: 13, color: NB.textDim, marginBottom: 4, marginLeft: 4 },
+  bubble: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: NB.r.lg },
+  bubbleMe: { backgroundColor: NB.primary, borderBottomRightRadius: 4 },
+  bubbleOther: { backgroundColor: NB.surface, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: NB.line },
+  bubbleDeleted: { backgroundColor: NB.surfaceHi, borderWidth: 1, borderColor: NB.line, borderStyle: "dashed" },
+  messageText: { fontSize: 16, lineHeight: 24 },
+  messageTextMe: { color: NB.onPrimary },
+  messageTextOther: { color: NB.text },
+  messageDeletedText: { fontSize: 15, fontStyle: "italic", color: NB.textMute },
+  editedText: { fontSize: 12, color: NB.textMute, marginTop: 4, marginHorizontal: 4 },
+  timestamp: { fontSize: 12, color: NB.textMute, marginTop: 4, marginHorizontal: 4 },
 
   inputArea: {
     flexDirection: "row", padding: 12, paddingBottom: Platform.OS === "ios" ? 24 : 12,
-    backgroundColor: "#ffffff", borderTopWidth: 1, borderTopColor: "rgba(0,0,0,0.08)", alignItems: "flex-end"
+    backgroundColor: NB.surface, borderTopWidth: 1, borderTopColor: NB.line, alignItems: "flex-end"
   },
   textInput: {
-    flex: 1, backgroundColor: "#F6F0E4", color: "#1C2B26", borderRadius: 20, paddingHorizontal: 16,
-    paddingTop: 12, paddingBottom: 12, minHeight: 44, maxHeight: 120, fontSize: 15, marginRight: 12,
-    borderWidth: 1, borderColor: "rgba(0,0,0,0.08)"
+    flex: 1, backgroundColor: NB.bg, color: NB.text, borderRadius: NB.r.lg, paddingHorizontal: 18,
+    paddingTop: 12, paddingBottom: 12, minHeight: 48, maxHeight: 120, fontSize: 16, marginRight: 12,
+    borderWidth: 1, borderColor: NB.line
   },
-  sendButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#D9482B", justifyContent: "center", alignItems: "center" },
-  sendButtonDisabled: { backgroundColor: "#A3ACA5", opacity: 0.5 },
+  sendButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.primary, justifyContent: "center", alignItems: "center" },
+  sendButtonDisabled: { backgroundColor: NB.textMute, opacity: 0.5 },
 });

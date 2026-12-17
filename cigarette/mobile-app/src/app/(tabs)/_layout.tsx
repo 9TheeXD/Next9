@@ -5,6 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAppSounds } from "@/hooks/useAppSounds";
 import PinLock from "@/components/PinLock";
+import { NB } from "@/constants/theme";
 
 export default function TabsLayout() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -13,7 +14,7 @@ export default function TabsLayout() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#D9482B" />
+        <ActivityIndicator size="large" color={NB.primary} />
       </View>
     );
   }
@@ -32,8 +33,8 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: "#B33A20",
-        tabBarInactiveTintColor: "rgba(28,43,38,0.55)",
+        tabBarActiveTintColor: NB.primary,
+        tabBarInactiveTintColor: NB.textMute,
         tabBarLabelStyle: styles.tabBarLabel,
       }}
       screenListeners={{
@@ -91,7 +92,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <View style={styles.fabContainer}>
               <View style={[styles.fab, focused && styles.fabFocused]}>
-                <Feather name={family || explorer ? "home" : "activity"} size={32} color="#ffffff" />
+                <Feather name={family || explorer ? "home" : "activity"} size={32} color={NB.onPrimary} />
               </View>
             </View>
           ),
@@ -133,48 +134,36 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    backgroundColor: '#F6F0E4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  loadingContainer: { flex: 1, backgroundColor: NB.bg, alignItems: "center", justifyContent: "center" },
   tabBar: {
-    backgroundColor: "#F6F0E4",
-    borderTopColor: "rgba(0,0,0,0.04)",
+    backgroundColor: NB.bg2,
+    borderTopColor: NB.line,
     borderTopWidth: 1,
-    height: 65,
-    paddingBottom: 8,
-    paddingTop: 6,
+    height: 68,
+    paddingBottom: 10,
+    paddingTop: 8,
   },
-  tabBarLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-  },
-  tabIcon: {
-    fontSize: 20,
-  },
+  tabBarLabel: { fontSize: 11, fontWeight: "600", fontFamily: NB.font },
+  tabIcon: { fontSize: 20 },
   fabContainer: {
-    top: Platform.OS === 'ios' ? -20 : -30,
-    justifyContent: 'center',
-    alignItems: 'center',
+    top: Platform.OS === "ios" ? -20 : -28,
+    justifyContent: "center",
+    alignItems: "center",
   },
   fab: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: '#D9482B',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#D9482B',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-    elevation: 10,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: NB.primary,
+    justifyContent: "center",
+    alignItems: "center",
     borderWidth: 5,
-    borderColor: '#F6F0E4', // Match app background
+    borderColor: NB.bg,
+    shadowColor: NB.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 8,
   },
-  fabFocused: {
-    backgroundColor: '#D9482B',
-  },
+  fabFocused: { backgroundColor: NB.primary, transform: [{ scale: 1.06 }] },
 });

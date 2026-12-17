@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { NB } from "@/constants/theme";
 import { View, Text, StyleSheet, Pressable, TextInput, Platform, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useGamification } from '@/contexts/GamificationContext';
@@ -120,7 +121,7 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
       </View>
 
       <Pressable style={styles.saveButton} onPress={handleSave}>
-        <Feather name="save" size={20} color="#fff" />
+        <Feather name="save" size={20} color={NB.onPrimary} />
         <Text style={styles.saveButtonText}>บันทึกข้อมูล</Text>
       </Pressable>
     </View>
@@ -134,12 +135,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#1C2B26',
+    color: NB.text,
     marginBottom: 8,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#6B776F',
+    color: NB.textMute,
     marginBottom: 32,
     lineHeight: 20,
   },
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#E6DFD0',
+    color: NB.textDim,
     marginBottom: 16,
   },
   intensityRow: {
@@ -161,27 +162,27 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.04)',
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: '#E6DFD0',
+    borderColor: NB.line,
     justifyContent: 'center',
     alignItems: 'center',
   },
   intensityBtnActive: {
     backgroundColor: 'rgba(244, 114, 182, 0.2)',
-    borderColor: '#E27468',
+    borderColor: NB.danger,
   },
   intensityText: {
-    color: '#6B776F',
+    color: NB.textMute,
     fontWeight: '700',
     fontSize: 16,
   },
   intensityTextActive: {
-    color: '#E27468',
+    color: NB.danger,
   },
   intensityDesc: {
     fontSize: 12,
-    color: '#E27468',
+    color: NB.danger,
     textAlign: 'center',
     marginTop: 8,
   },
@@ -194,35 +195,35 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.04)',
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: '#E6DFD0',
+    borderColor: NB.line,
   },
   triggerBtnActive: {
     backgroundColor: 'rgba(217, 72, 43, 0.2)',
-    borderColor: '#D9482B',
+    borderColor: NB.danger,
   },
   triggerText: {
-    color: '#4E5B55',
+    color: NB.textDim,
     fontSize: 14,
   },
   triggerTextActive: {
-    color: '#D9482B',
+    color: NB.danger,
     fontWeight: '600',
   },
   textInput: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     borderWidth: 1,
-    borderColor: '#E6DFD0',
+    borderColor: NB.line,
     borderRadius: 12,
     padding: 16,
-    color: '#1C2B26',
+    color: NB.text,
     minHeight: 100,
     textAlignVertical: 'top',
   },
   saveButton: {
     flexDirection: 'row',
-    backgroundColor: '#D9482B',
+    backgroundColor: NB.primary,
     padding: 16,
     borderRadius: 16,
     justifyContent: 'center',
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   saveButtonText: {
-    color: '#ffffff',
+    color: NB.onPrimary,
     fontSize: 16,
     fontWeight: '700',
   },

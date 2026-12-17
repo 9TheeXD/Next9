@@ -5,6 +5,7 @@ import { useGamification } from '@/contexts/GamificationContext';
 import { useAlert } from '@/contexts/AlertContext';
 import { Audio } from 'expo-av';
 import { api } from '@/lib/api';
+import { NB } from "@/constants/theme";
 
 interface SoundItem {
   id: string;
@@ -129,7 +130,7 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
 
       {loading ? (
         <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color="#3F8F66" />
+          <ActivityIndicator size="large" color={NB.primary} />
           <Text style={styles.loadingText}>กำลังโหลดข้อความเสียง...</Text>
         </View>
       ) : error ? (
@@ -158,12 +159,12 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
             >
               <View style={[styles.iconContainer, (isActive || isThisLoading) ? styles.playingIcon : {}]}>
                 {isThisLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={NB.primary} />
                 ) : (
                   <Feather 
                     name={isActive ? "square" : "play"} 
                     size={20} 
-                    color={isActive ? "#fff" : "#3F8F66"} 
+                    color={isActive ? NB.onPrimary : NB.primary} 
                   />
                 )}
               </View>
@@ -174,7 +175,7 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
                 </Text>
               </View>
               {isActive && (
-                <Feather name="volume-2" size={20} color="#3F8F66" />
+                <Feather name="volume-2" size={20} color={NB.primary} />
               )}
             </Pressable>
           );
@@ -192,83 +193,86 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#1C2B26',
+    color: NB.text,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#4E5B55',
+    color: NB.textDim,
     marginBottom: 24,
   },
   centerBox: {
     padding: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.02)',
-    borderRadius: 16,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.lg,
   },
   loadingText: {
     marginTop: 12,
-    color: '#6B776F',
+    color: NB.textMute,
     fontSize: 14,
   },
   errorText: {
-    color: '#C93B2E',
+    color: NB.danger,
     fontSize: 14,
     marginBottom: 16,
   },
   emptyText: {
-    color: '#6B776F',
+    color: NB.textMute,
     fontSize: 14,
   },
   retryBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: '#3F8F66',
-    borderRadius: 8,
+    paddingHorizontal: 20,
+    minHeight: 48,
+    justifyContent: 'center',
+    backgroundColor: NB.primary,
+    borderRadius: NB.r.pill,
   },
   retryText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
+    color: NB.onPrimary,
+    fontWeight: '700',
+    fontSize: 16,
   },
   messageCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.04)',
-    padding: 16,
-    borderRadius: 16,
+    backgroundColor: NB.surface,
+    padding: 18,
+    minHeight: 80,
+    borderRadius: NB.r.lg,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.04)',
+    borderColor: NB.line,
   },
   playingCard: {
-    borderColor: 'rgba(16, 185, 129, 0.5)',
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderColor: NB.primaryLine,
+    backgroundColor: NB.primaryDim,
   },
   iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: NB.primaryDim,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
   },
   playingIcon: {
-    backgroundColor: '#3F8F66',
+    backgroundColor: NB.primary,
   },
   textContent: {
     flex: 1,
   },
   messageTitle: {
-    color: '#1C2B26',
-    fontSize: 16,
+    color: NB.text,
+    fontSize: 18,
     fontWeight: '700',
     marginBottom: 4,
   },
   messagePreview: {
-    color: '#6B776F',
-    fontSize: 13,
+    color: NB.textDim,
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

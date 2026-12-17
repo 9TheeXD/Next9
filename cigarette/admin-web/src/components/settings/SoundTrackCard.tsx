@@ -147,12 +147,12 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
               <div className="flex items-center gap-2">
                 <h4 className="font-semibold text-white">{sound.name}</h4>
                 {sound.isSystem && (
-                  <span className="text-[10px] bg-white/10 text-white/60 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-xs bg-white/10 text-white/60 px-2 py-0.5 rounded-full">
                     System
                   </span>
                 )}
                 {isCustomizedSystem && (
-                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full">
                     Customized
                   </span>
                 )}

@@ -300,7 +300,7 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
                   </button>
                 </div>
               </div>
-              <div className="text-[10px] text-white/30 text-right mt-1">
+              <div className="text-xs text-white/30 text-right mt-1">
                 File size: {trimmedAudioBlob ? (trimmedAudioBlob.size / 1024).toFixed(2) : 0} KB
               </div>
             </div>

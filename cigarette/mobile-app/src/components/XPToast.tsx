@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Text, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { NB } from '@/constants/theme';
 import { useGamification } from '@/contexts/GamificationContext';
 
 export default function XPToast() {
@@ -52,7 +53,7 @@ export default function XPToast() {
   return (
     <Animated.View style={[styles.container, { opacity, transform: [{ translateY }] }]}>
       <View style={styles.iconContainer}>
-        <Feather name="star" size={24} color="#E9A23B" />
+        <Feather name="star" size={22} color={NB.amber} />
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.amountText}>+{activeToast.amount} พลังใจ</Text>
@@ -68,41 +69,17 @@ const styles = StyleSheet.create({
     top: 0,
     left: 24,
     right: 24,
-    backgroundColor: '#f9fafb',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: NB.surfaceHi,
+    borderRadius: NB.r.lg,
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: NB.lineStrong,
     zIndex: 9999,
   },
-  iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  textContainer: {
-    flex: 1,
-  },
-  amountText: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#d97706', // Darker amber for contrast
-    marginBottom: 4,
-  },
-  messageText: {
-    fontSize: 13,
-    color: '#4E5B55', // Dark gray for readability
-    lineHeight: 18,
-  },
+  iconContainer: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.amberDim, justifyContent: 'center', alignItems: 'center', marginRight: 14 },
+  textContainer: { flex: 1 },
+  amountText: { fontFamily: NB.font, fontSize: 20, fontWeight: '800', color: NB.amber, marginBottom: 2 },
+  messageText: { fontFamily: NB.font, fontSize: 14, color: NB.textDim, lineHeight: 20 },
 });

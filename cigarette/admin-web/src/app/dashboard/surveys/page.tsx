@@ -435,7 +435,7 @@ export default function SurveysPage() {
       {/* Dialog Modal Portal */}
       {mounted && dialog.isOpen && createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
-          <div className="bg-[#1a1a2e] border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+          <div className="bg-nb-surface border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
             <h3 className="text-xl font-bold text-white mb-2">{dialog.title}</h3>
             <p className="text-white/60 mb-6">{dialog.message}</p>
             <div className="flex justify-end gap-3">

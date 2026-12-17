@@ -254,11 +254,14 @@ model LineLinkCode {
   @@index([code])
 }
 
-// Wrong-code attempts per LINE account, so the 4-digit code cannot be brute-forced.
+// Wrong-ID / wrong-PIN attempts per LINE account, so the 4-digit ID cannot be brute-forced.
 model LineAttempt {
-  lineUserId  String    @id
-  fails       Int       @default(0)
-  lockedUntil DateTime?
+  lineUserId    String    @id
+  fails         Int       @default(0)
+  lockedUntil   DateTime?
+  // The account whose ID was sent and now waits for its PIN (only accounts that set a PIN).
+  pendingUserId String?
+  pendingUntil  DateTime?
 }
 
 // 4-digit lock for the app and the LINE web page (hashed; wrong tries lock it for a while).

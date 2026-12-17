@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { View, StyleSheet, Animated, DimensionValue, StyleProp, ViewStyle } from "react-native";
+import { NB } from "@/constants/theme";
 
 interface SkeletonProps {
   width?: DimensionValue;
@@ -66,14 +67,14 @@ export function SkeletonCard({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const styles = StyleSheet.create({
   skeleton: {
-    backgroundColor: "#D8D2C4",
+    backgroundColor: NB.lineStrong,
   },
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: NB.surface,
     borderRadius: 20,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)",
+    borderColor: NB.line,
   },
 });

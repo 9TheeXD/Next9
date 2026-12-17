@@ -14,6 +14,8 @@ import {
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import { Feather } from "@expo/vector-icons";
+import { NB } from "@/constants/theme";
+import BreathRing from "@/components/BreathRing";
 
 function getOrGenerateDisplayId() {
   if (Platform.OS === 'web') {
@@ -73,7 +75,8 @@ export default function RegisterScreen() {
           {/* Logo */}
           <View style={styles.logoContainer}>
             <View style={styles.logoCircle}>
-              <Feather name="heart" size={32} color="#D9482B" />
+              <BreathRing size={150} rings={3} style={styles.logoRing} />
+              <Feather name="heart" size={30} color={NB.primary} />
             </View>
             <Text style={styles.appName}>Next Breath</Text>
             <Text style={styles.tagline}>เริ่มการเดินทางเลิกบุหรี่ของคุณวันนี้</Text>
@@ -130,7 +133,7 @@ export default function RegisterScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="เช่น 1234"
-                    placeholderTextColor="#6B776F"
+                    placeholderTextColor={NB.textMute}
                     value={targetDisplayId}
                     onChangeText={setTargetDisplayId}
                     keyboardType="numeric"
@@ -148,7 +151,7 @@ export default function RegisterScreen() {
               accessibilityLabel="Create account"
             >
               {loading ? (
-                <ActivityIndicator color="#fff" size="small" />
+                <ActivityIndicator color={NB.onPrimary} size="small" />
               ) : (
                 <Text style={styles.submitButtonText}>สร้างบัญชี</Text>
               )}
@@ -170,170 +173,38 @@ export default function RegisterScreen() {
   );
 }
 
+const font = NB.font;
+
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#F6F0E4",
-  },
+  safeArea: { flex: 1, backgroundColor: NB.bg },
   flex: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 40,
-  },
-  logoContainer: {
-    alignItems: "center",
-    marginBottom: 28,
-  },
-  logoCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: "rgba(217,72,43,0.2)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  appName: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: "#1C2B26",
-    letterSpacing: -0.5,
-  },
-  tagline: {
-    fontSize: 13,
-    color: "#4E5B55",
-    marginTop: 4,
-  },
-  formCard: {
-    borderRadius: 24,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
-    padding: 24,
-    marginBottom: 20,
-  },
-  formTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#1C2B26",
-    marginBottom: 20,
-  },
-  errorBox: {
-    backgroundColor: "rgba(248,113,113,0.15)",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "rgba(248,113,113,0.3)",
-  },
-  errorText: {
-    color: "#E27468",
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  inputGroup: {
-    marginBottom: 14,
-  },
-  roleContainer: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 16,
-  },
-  roleButton: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
-    backgroundColor: "#ffffff",
-    alignItems: "center",
-  },
-  roleButtonActive: {
-    borderColor: "#D9482B",
-    backgroundColor: "#D9482B",
-  },
-  roleButtonText: {
-    color: "#4E5B55",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  roleButtonTextActive: {
-    color: "#ffffff",
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#4E5B55",
-    marginBottom: 6,
-  },
-  input: {
-    borderRadius: 14,
-    backgroundColor: "#F6F0E4",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 15,
-    color: "#1C2B26",
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#F6F0E4",
-    marginVertical: 16,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: "rgba(0,0,0,0.6)",
-    marginBottom: 4,
-  },
-  sectionDesc: {
-    fontSize: 12,
-    color: "rgba(0,0,0,0.55)",
-    marginBottom: 14,
-  },
-  rowInputs: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  halfInput: {
-    flex: 1,
-  },
-  submitButton: {
-    marginTop: 8,
-    paddingVertical: 16,
-    borderRadius: 16,
-    backgroundColor: "#D9482B",
-    alignItems: "center",
-    shadowColor: "#D9482B",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  submitButtonDisabled: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#ffffff",
-    letterSpacing: 0.3,
-  },
-  switchRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  switchText: {
-    fontSize: 14,
-    color: "#4E5B55",
-  },
-  switchLink: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#F0866B",
-  },
+  scrollContent: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 40, width: "100%", maxWidth: 480, alignSelf: "center" },
+  logoContainer: { alignItems: "flex-start", marginBottom: 28 },
+  logoCircle: { width: 72, height: 72, alignItems: "center", justifyContent: "center", marginBottom: 20 },
+  logoRing: { position: "absolute", top: -39, left: -39 },
+  appName: { fontFamily: font, fontSize: 34, fontWeight: "800", color: NB.text },
+  tagline: { fontFamily: font, fontSize: 16, color: NB.textDim, marginTop: 6 },
+  formCard: { borderRadius: NB.r.xl, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, padding: 24, marginBottom: 24 },
+  formTitle: { fontFamily: font, fontSize: 22, fontWeight: "700", color: NB.text, marginBottom: 20 },
+  errorBox: { backgroundColor: NB.dangerDim, borderRadius: NB.r.md, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: NB.danger },
+  errorText: { fontFamily: font, color: NB.danger, fontSize: 14, lineHeight: 20 },
+  inputGroup: { marginBottom: 14 },
+  roleContainer: { flexDirection: "row", gap: 10, marginBottom: 16 },
+  roleButton: { flex: 1, minHeight: 52, paddingVertical: 12, paddingHorizontal: 8, borderRadius: NB.r.md, borderWidth: 1, borderColor: NB.lineStrong, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
+  roleButtonActive: { borderColor: NB.primary, backgroundColor: NB.primary },
+  roleButtonText: { fontFamily: font, color: NB.textDim, fontSize: 15, fontWeight: "600", textAlign: "center" },
+  roleButtonTextActive: { color: NB.onPrimary },
+  label: { fontFamily: font, fontSize: 14, fontWeight: "600", color: NB.textDim, marginBottom: 8 },
+  input: { fontFamily: font, borderRadius: NB.r.md, backgroundColor: NB.bg2, borderWidth: 1, borderColor: NB.lineStrong, paddingHorizontal: 16, minHeight: 52, fontSize: 18, color: NB.text },
+  divider: { height: 1, backgroundColor: NB.line, marginVertical: 16 },
+  sectionTitle: { fontFamily: font, fontSize: 17, fontWeight: "700", color: NB.text, marginBottom: 4 },
+  sectionDesc: { fontFamily: font, fontSize: 14, lineHeight: 21, color: NB.textDim, marginBottom: 14 },
+  rowInputs: { flexDirection: "row", gap: 12 },
+  halfInput: { flex: 1 },
+  submitButton: { marginTop: 8, minHeight: 56, borderRadius: NB.r.pill, backgroundColor: NB.primary, alignItems: "center", justifyContent: "center" },
+  submitButtonDisabled: { opacity: 0.6 },
+  submitButtonText: { fontFamily: font, fontSize: 17, fontWeight: "800", color: NB.onPrimary },
+  switchRow: { flexDirection: "row", justifyContent: "flex-start", alignItems: "center", flexWrap: "wrap" },
+  switchText: { fontFamily: font, fontSize: 15, color: NB.textDim },
+  switchLink: { fontFamily: font, fontSize: 15, fontWeight: "700", color: NB.primary },
 });

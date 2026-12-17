@@ -106,7 +106,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
     
     ctx.clearRect(0, 0, width, height);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#4f46e5";
+    ctx.strokeStyle = "#3FC4A5";
     
     if (!buffer) {
        ctx.beginPath();
@@ -138,7 +138,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
 
     ctx.clearRect(0, 0, width, height);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#4f46e5";
+    ctx.strokeStyle = "#3FC4A5";
     
     ctx.beginPath();
     for (let i = 0; i < width; i++) {
@@ -341,7 +341,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
           />
         </div>
 
-        <div className="text-center mt-3 text-white font-mono text-lg tracking-wider">
+        <div className="text-center mt-3 text-white font-mono text-lg">
           {formatTime(currentTime)}
         </div>
       </div>
@@ -349,7 +349,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
       <div className="flex items-center justify-center gap-6 mb-8 w-full">
         <button onClick={() => skip(-10)} className="text-white/60 hover:text-white transition">
           <LuRotateCcw size={24} />
-          <span className="text-[10px] block text-center mt-1">-10s</span>
+          <span className="text-xs block text-center mt-1">-10s</span>
         </button>
 
         <button
@@ -361,7 +361,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
 
         <button onClick={() => skip(10)} className="text-white/60 hover:text-white transition">
           <LuRotateCw size={24} />
-          <span className="text-[10px] block text-center mt-1">+10s</span>
+          <span className="text-xs block text-center mt-1">+10s</span>
         </button>
       </div>
 
@@ -381,7 +381,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
           </div>
           <button 
             onClick={() => setStartTime(Math.min(endTime - 0.5, currentTime))}
-            className="text-[10px] bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full flex items-center gap-1 hover:bg-indigo-500/40 transition"
+            className="text-xs bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full flex items-center gap-1 hover:bg-indigo-500/40 transition"
           >
             <LuMapPin size={10} /> Set to current
           </button>
@@ -402,7 +402,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
           </div>
           <button 
             onClick={() => setEndTime(Math.max(startTime + 0.5, currentTime))}
-            className="text-[10px] bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full flex items-center gap-1 hover:bg-indigo-500/40 transition"
+            className="text-xs bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full flex items-center gap-1 hover:bg-indigo-500/40 transition"
           >
             <LuMapPin size={10} /> Set to current
           </button>

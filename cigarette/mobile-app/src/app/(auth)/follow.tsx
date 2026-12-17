@@ -3,6 +3,8 @@ import { View, Text, Pressable, StyleSheet, SafeAreaView, TextInput, ActivityInd
 import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import { Feather } from "@expo/vector-icons";
+import { NB } from "@/constants/theme";
+import BreathRing from "@/components/BreathRing";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -51,13 +53,14 @@ export default function FollowScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <Feather name="arrow-left" size={24} color="#1C2B26" />
+            <Feather name="arrow-left" size={24} color={NB.text} />
           </Pressable>
         </View>
 
         <View style={styles.logoContainer}>
           <View style={styles.logoCircle}>
-            <Feather name="users" size={32} color="#D9482B" />
+            <BreathRing size={150} rings={3} style={styles.logoRing} />
+            <Feather name="users" size={30} color={NB.primary} />
           </View>
           <Text style={styles.appName}>ติดตามผู้สูบ</Text>
         </View>
@@ -72,7 +75,7 @@ export default function FollowScreen() {
           <Text style={styles.promptText}>กรุณาระบุรหัส 4 หลักของผู้สูบ</Text>
           
           <View style={styles.instructionBox}>
-            <Feather name="info" size={20} color="#B33A20" style={{ marginTop: 2 }} />
+            <Feather name="info" size={20} color={NB.primary} style={{ marginTop: 2 }} />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.instructionTitle}>วิธีดูรหัส 4 หลัก:</Text>
               <Text style={styles.instructionText}>
@@ -84,7 +87,7 @@ export default function FollowScreen() {
           <TextInput
             style={styles.input}
             placeholder="เช่น 1234"
-            placeholderTextColor="#D8D2C4"
+            placeholderTextColor={NB.textMute}
             value={targetId}
             onChangeText={setTargetId}
             keyboardType="numeric"
@@ -96,7 +99,7 @@ export default function FollowScreen() {
             onPress={handleFamilySelect}
             disabled={loading}
           >
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>ยืนยันเพื่อติดตาม</Text>}
+            {loading ? <ActivityIndicator color={NB.onPrimary} /> : <Text style={styles.primaryButtonText}>ยืนยันเพื่อติดตาม</Text>}
           </Pressable>
         </View>
       </View>
@@ -104,23 +107,26 @@ export default function FollowScreen() {
   );
 }
 
+const font = NB.font;
+
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
-  container: { flex: 1, padding: 24, paddingTop: 40 },
-  header: { marginBottom: 20 },
-  backButton: { padding: 8, marginLeft: -8 },
-  logoContainer: { alignItems: "center", marginBottom: 36 },
-  logoCircle: { width: 72, height: 72, borderRadius: 22, backgroundColor: "rgba(217,72,43,0.2)", alignItems: "center", justifyContent: "center", marginBottom: 16 },
-  appName: { fontSize: 28, fontWeight: "800", color: "#1C2B26" },
-  card: { backgroundColor: "#fff", padding: 24, borderRadius: 16, elevation: 4, shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
-  promptText: { fontSize: 18, fontWeight: "600", color: "#1C2B26", textAlign: "center", marginBottom: 16 },
-  instructionBox: { flexDirection: "row", backgroundColor: "#FBE3DA", padding: 16, borderRadius: 12, marginBottom: 24 },
-  instructionTitle: { fontSize: 14, fontWeight: "700", color: "#8F2B17", marginBottom: 4 },
-  instructionText: { fontSize: 14, color: "#0c4a6e", lineHeight: 20 },
-  button: { paddingVertical: 16, borderRadius: 12, alignItems: "center" },
-  primaryButton: { backgroundColor: "#D9482B" },
-  primaryButtonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-  errorBox: { backgroundColor: "rgba(248,113,113,0.1)", padding: 12, borderRadius: 8, marginBottom: 16 },
-  errorText: { color: "#C93B2E", textAlign: "center", fontSize: 14 },
-  input: { backgroundColor: "#FAF6EE", borderWidth: 1, borderColor: "#E6DFD0", padding: 16, borderRadius: 12, fontSize: 24, fontWeight: "700", textAlign: "center", marginBottom: 24, letterSpacing: 4 }
+  safeArea: { flex: 1, backgroundColor: NB.bg },
+  container: { flex: 1, padding: 24, paddingTop: 32, width: "100%", maxWidth: 480, alignSelf: "center" },
+  header: { marginBottom: 16 },
+  backButton: { width: 48, height: 48, marginLeft: -12, alignItems: "center", justifyContent: "center" },
+  logoContainer: { alignItems: "flex-start", marginBottom: 28 },
+  logoCircle: { width: 72, height: 72, alignItems: "center", justifyContent: "center", marginBottom: 20 },
+  logoRing: { position: "absolute", top: -39, left: -39 },
+  appName: { fontFamily: font, fontSize: 34, fontWeight: "800", color: NB.text },
+  card: { backgroundColor: NB.surface, padding: 24, borderRadius: NB.r.xl, borderWidth: 1, borderColor: NB.line },
+  promptText: { fontFamily: font, fontSize: 19, fontWeight: "700", color: NB.text, marginBottom: 16 },
+  instructionBox: { flexDirection: "row", backgroundColor: NB.primaryDim, padding: 16, borderRadius: NB.r.md, marginBottom: 24 },
+  instructionTitle: { fontFamily: font, fontSize: 15, fontWeight: "700", color: NB.primary, marginBottom: 4 },
+  instructionText: { fontFamily: font, fontSize: 14, color: NB.textDim, lineHeight: 21 },
+  button: { minHeight: 56, borderRadius: NB.r.pill, alignItems: "center", justifyContent: "center" },
+  primaryButton: { backgroundColor: NB.primary },
+  primaryButtonText: { fontFamily: font, color: NB.onPrimary, fontSize: 17, fontWeight: "800" },
+  errorBox: { backgroundColor: NB.dangerDim, padding: 12, borderRadius: NB.r.md, marginBottom: 16, borderWidth: 1, borderColor: NB.danger },
+  errorText: { fontFamily: font, color: NB.danger, fontSize: 14, lineHeight: 20 },
+  input: { fontFamily: font, backgroundColor: NB.bg2, borderWidth: 1, borderColor: NB.lineStrong, minHeight: 64, paddingHorizontal: 16, borderRadius: NB.r.md, fontSize: 28, fontWeight: "700", color: NB.text, textAlign: "center", marginBottom: 24, letterSpacing: 8 },
 });

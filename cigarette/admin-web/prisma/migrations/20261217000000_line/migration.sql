@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS "LineAttempt" (
     CONSTRAINT "LineAttempt_pkey" PRIMARY KEY ("lineUserId")
 );
 
+ALTER TABLE "LineAttempt" ADD COLUMN IF NOT EXISTS "pendingUserId" TEXT;
+ALTER TABLE "LineAttempt" ADD COLUMN IF NOT EXISTS "pendingUntil" TIMESTAMP(3);
+
 CREATE TABLE IF NOT EXISTS "UserPin" (
     "userId" TEXT NOT NULL,
     "hash" TEXT NOT NULL,

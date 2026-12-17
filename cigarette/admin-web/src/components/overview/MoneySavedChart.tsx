@@ -37,7 +37,7 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="glass-card px-4 py-3 !bg-[#1a1f2e]/95 border border-white/10">
+    <div className="glass-card px-4 py-3 !bg-nb-surface/95 border border-white/10">
       <p className="text-xs font-semibold text-white/70 mb-2">{d.month}</p>
       <div className="space-y-1">
         <p className="text-sm text-amber-400">
@@ -74,8 +74,8 @@ export default function MoneySavedChart({ data }: Props) {
           <ComposedChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="gradBar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.8} />
-                <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.3} />
+                <stop offset="0%" stopColor="#FFB347" stopOpacity={0.8} />
+                <stop offset="100%" stopColor="#FFB347" stopOpacity={0.3} />
               </linearGradient>
             </defs>
             <CartesianGrid
@@ -119,10 +119,10 @@ export default function MoneySavedChart({ data }: Props) {
               yAxisId="line"
               type="monotone"
               dataKey="cumulative"
-              stroke="#34d399"
+              stroke="#5EE0C1"
               strokeWidth={2.5}
               dot={false}
-              activeDot={{ r: 4, fill: "#34d399", stroke: "#0b0f1a", strokeWidth: 2 }}
+              activeDot={{ r: 4, fill: "#5EE0C1", stroke: "#0A1A22", strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>

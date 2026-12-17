@@ -54,7 +54,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
       {/* Sidebar Container */}
       <aside 
-        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-white/[0.06] bg-[#0d1117] transition-transform duration-300 md:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-white/[0.06] bg-nb-bg transition-transform duration-300 md:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -65,13 +65,13 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         </div>
         <div>
           <h1 className="text-sm font-bold text-white">Next Breath</h1>
-          <p className="text-[10px] text-white/40">แดชบอร์ดผู้ดูแลระบบ</p>
+          <p className="text-xs text-white/55">แดชบอร์ดผู้ดูแลระบบ</p>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="mt-6 flex-1 space-y-1 px-3">
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-wider text-white/30">
+        <p className="mb-3 px-3 text-xs font-semibold text-white/50">
           การวิเคราะห์
         </p>
         {navItems.map((item) => {
@@ -93,19 +93,19 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       {/* Footer */}
       <div className="border-t border-white/[0.06] p-4">
         <div className="flex items-center gap-3 mb-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-500/20 text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-nb-surface-hi text-nb-primary">
             <LuUser size={16} />
           </div>
           <div className="flex-1 overflow-hidden">
             <p className="truncate text-xs font-medium text-white/70">
               Student Council
             </p>
-            <p className="truncate text-[10px] text-white/30">ผู้ดูแลระบบ</p>
+            <p className="truncate text-xs text-white/50">ผู้ดูแลระบบ</p>
           </div>
         </div>
         <button
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-white/5 py-2 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-white/5 min-h-11 py-2 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
         >
           <LuLogOut size={16} /> <span>ออกจากระบบ</span>
         </button>

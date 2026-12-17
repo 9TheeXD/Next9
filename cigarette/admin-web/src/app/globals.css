@@ -16,31 +16,65 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-muted: var(--muted);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-prompt), var(--font-sarabun), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-kanit: var(--font-kanit), sans-serif;
+  --font-kanit: var(--font-prompt), sans-serif;
   --font-prompt: var(--font-prompt), sans-serif;
   --font-sarabun: var(--font-sarabun), sans-serif;
 }
 
+/* Dusk Breath: Tailwind's colour scales are re-pointed at the app's palette, so every existing
+   utility (bg-indigo-600, text-red-400 ...) lands on a token. Mint = primary, amber = reward,
+   coral = danger only, sky = secondary data. */
+@theme {
+  --color-nb-bg: #0A1A22;
+  --color-nb-bg2: #0F2530;
+  --color-nb-surface: #14303B;
+  --color-nb-surface-hi: #1B3B48;
+  --color-nb-text: #F4EEE2;
+  --color-nb-dim: #B7C4C4;
+  --color-nb-mute: #7E9598;
+  --color-nb-primary: #5EE0C1;
+  --color-nb-on-primary: #05231C;
+  --color-nb-amber: #FFB347;
+  --color-nb-danger: #FF7A6B;
+  --color-nb-sky: #8FD3FF;
+
+  --color-indigo-300: #A8F0DD; --color-indigo-400: #7FE8CE; --color-indigo-500: #5EE0C1; --color-indigo-600: #1C8A74; --color-indigo-700: #17705F;
+  --color-violet-300: #BFE6FF; --color-violet-400: #8FD3FF; --color-violet-500: #6BBDF0; --color-violet-600: #3F95CC;
+  --color-purple-400: #8FD3FF; --color-purple-500: #6BBDF0; --color-purple-300: #BFE6FF;
+  --color-blue-400: #8FD3FF; --color-blue-500: #6BBDF0; --color-blue-600: #1C8A74;
+  --color-sky-300: #BFE6FF; --color-sky-400: #8FD3FF; --color-sky-500: #6BBDF0;
+  --color-emerald-300: #A8F0DD; --color-emerald-400: #5EE0C1; --color-emerald-500: #3FC4A5; --color-emerald-600: #1C8A74;
+  --color-green-400: #5EE0C1; --color-green-600: #1C8A74;
+  --color-teal-300: #A8F0DD; --color-teal-400: #5EE0C1; --color-teal-500: #3FC4A5; --color-teal-600: #1C8A74;
+  --color-red-300: #FFB3A8; --color-red-400: #FF7A6B; --color-red-500: #F2604F; --color-red-600: #D94A3A;
+  --color-rose-300: #FFB3A8; --color-rose-400: #FF7A6B; --color-rose-500: #F2604F;
+  --color-pink-300: #FFB3A8; --color-pink-400: #FF7A6B; --color-pink-500: #F2604F;
+  --color-amber-400: #FFB347; --color-amber-500: #F2A03A;
+  --color-gray-300: #B7C4C4; --color-gray-400: #7E9598; --color-gray-500: #7E9598; --color-gray-600: #5E777B; --color-gray-900: #0A1A22;
+  --color-slate-50: #F4EEE2; --color-slate-100: #E6E1D6; --color-slate-200: #B7C4C4; --color-slate-600: #5E777B; --color-slate-800: #14303B; --color-slate-900: #0F2530;
+}
+
 :root {
-  --background: #0b0f1a;
-  --foreground: #e8ecf4;
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-hover: rgba(255, 255, 255, 0.08);
-  --border-color: rgba(255, 255, 255, 0.08);
-  --accent: #6c63ff;
-  --accent-light: #a78bfa;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --muted: #6b7280;
+  --background: #0A1A22;
+  --foreground: #F4EEE2;
+  --surface: #14303B;
+  --surface-hover: #1B3B48;
+  --border-color: rgba(244, 238, 226, 0.10);
+  --accent: #5EE0C1;
+  --accent-light: #8FD3FF;
+  --success: #5EE0C1;
+  --warning: #FFB347;
+  --danger: #FF7A6B;
+  --muted: #7E9598;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  font-family: var(--font-prompt), var(--font-sarabun), system-ui, sans-serif;
+  line-height: 1.6;
 }
 
 /* ============================================
@@ -67,21 +101,13 @@ body {
    Gradient Cards
    ============================================ */
 
-.gradient-emerald {
-  background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
-}
+.gradient-emerald { background: linear-gradient(160deg, rgba(94,224,193,0.16), rgba(94,224,193,0.04)); border: 1px solid rgba(94,224,193,0.25); }
 
-.gradient-violet {
-  background: linear-gradient(135deg, #312e81 0%, #3b2f80 50%, #4c1d95 100%);
-}
+.gradient-violet { background: linear-gradient(160deg, rgba(143,211,255,0.16), rgba(143,211,255,0.04)); border: 1px solid rgba(143,211,255,0.25); }
 
-.gradient-amber {
-  background: linear-gradient(135deg, #78350f 0%, #92400e 50%, #b45309 100%);
-}
+.gradient-amber { background: linear-gradient(160deg, rgba(255,179,71,0.16), rgba(255,179,71,0.04)); border: 1px solid rgba(255,179,71,0.25); }
 
-.gradient-rose {
-  background: linear-gradient(135deg, #881337 0%, #9f1239 50%, #be123c 100%);
-}
+.gradient-rose { background: linear-gradient(160deg, rgba(255,122,107,0.16), rgba(255,122,107,0.04)); border: 1px solid rgba(255,122,107,0.25); }
 
 /* ============================================
    Animated Counter
@@ -108,10 +134,10 @@ body {
 
 @keyframes pulse-glow {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(108, 99, 255, 0.2);
+    box-shadow: 0 0 20px rgba(94, 224, 193, 0.14);
   }
   50% {
-    box-shadow: 0 0 40px rgba(108, 99, 255, 0.4);
+    box-shadow: 0 0 40px rgba(94, 224, 193, 0.35);
   }
 }
 
@@ -127,8 +153,9 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
-  border-radius: 10px;
+  padding: 12px 16px;
+  min-height: 44px;
+  border-radius: 14px;
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
@@ -142,8 +169,9 @@ body {
 }
 
 .sidebar-link.active {
-  background: rgba(108, 99, 255, 0.15);
-  color: #a78bfa;
+  background: rgba(94, 224, 193, 0.14);
+  color: #5EE0C1;
+  font-weight: 600;
 }
 
 /* ============================================
@@ -239,8 +267,8 @@ body {
 }
 
 .time-range-btn.active {
-  background: rgba(108, 99, 255, 0.2);
-  color: #a78bfa;
+  background: rgba(94, 224, 193, 0.14);
+  color: #5EE0C1;
   font-weight: 600;
 }
 
@@ -305,8 +333,8 @@ body {
 }
 
 .tab-btn.active {
-  background: rgba(108, 99, 255, 0.2);
-  color: #a78bfa;
+  background: rgba(94, 224, 193, 0.14);
+  color: #5EE0C1;
   font-weight: 600;
 }
 
@@ -327,7 +355,7 @@ body {
 }
 
 .modal-card {
-  background: #1a1f2e;
+  background: #14303B;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 20px;
   padding: 24px;
@@ -360,11 +388,9 @@ body {
 
 .data-table th {
   padding: 12px 16px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--muted);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -376,7 +402,7 @@ body {
 }
 
 .data-table th.sorted {
-  color: #a78bfa;
+  color: #5EE0C1;
 }
 
 .data-table tbody tr {
@@ -408,18 +434,18 @@ body {
 }
 
 .status-badge.smoke-free {
-  background: rgba(52, 211, 153, 0.1);
-  color: #34d399;
+  background: rgba(94, 224, 193, 0.12);
+  color: #5EE0C1;
 }
 
 .status-badge.reducing {
-  background: rgba(251, 191, 36, 0.1);
-  color: #fbbf24;
+  background: rgba(255, 179, 71, 0.12);
+  color: #FFB347;
 }
 
 .status-badge.struggling {
-  background: rgba(248, 113, 113, 0.1);
-  color: #f87171;
+  background: rgba(255, 122, 107, 0.12);
+  color: #FF7A6B;
 }
 
 .status-badge.no-data {
@@ -442,7 +468,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(to right, #10b981, #06b6d4);
+  background: linear-gradient(to right, #5EE0C1, #8FD3FF);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -495,4 +521,19 @@ body {
 .animate-bg-shift {
   background-size: 200% 200%;
   animation: bg-shift 15s ease infinite;
+}
+
+
+/* Focus ring for every control, appearing instantly */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* The breath: concentric rings that swell and settle (4s in, 4s out) */
+@keyframes nb-breathe { 0%, 100% { transform: scale(0.86); opacity: 0.55; } 50% { transform: scale(1.08); opacity: 1; } }
+.nb-ring { border-radius: 9999px; border: 1px solid rgba(94, 224, 193, 0.35); animation: nb-breathe 8s ease-in-out infinite; }
+.nb-ring:nth-child(2) { animation-delay: -1.2s; border-color: rgba(94, 224, 193, 0.22); }
+.nb-ring:nth-child(3) { animation-delay: -2.4s; border-color: rgba(143, 211, 255, 0.16); }
+.nb-ring:nth-child(4) { animation-delay: -3.6s; border-color: rgba(94, 224, 193, 0.10); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }

@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { Pressable } from "react-native";
 import type { DailyLog } from "@/types";
 import { SkeletonCard, Skeleton } from "@/components/Skeleton";
+import { NB } from "@/constants/theme";
 
 interface FamilySummary {
   smokerName: string;
@@ -85,20 +86,20 @@ export default function FamilyDashboard() {
     const isNotLinked = error.includes("No linked smoker found") || error.includes("404");
     return (
       <View style={styles.center}>
-        <Feather name={isNotLinked ? "link" : "alert-circle"} size={48} color={isNotLinked ? "#D9482B" : "#E27468"} style={{ marginBottom: 16 }} />
-        <Text style={[styles.errorText, isNotLinked && { color: "#1C2B26", fontSize: 18, fontWeight: "600", marginBottom: 8 }]}>
+        <Feather name={isNotLinked ? "link" : "alert-circle"} size={48} color={isNotLinked ? NB.primary : NB.danger} style={{ marginBottom: 16 }} />
+        <Text style={[styles.errorText, isNotLinked && { color: NB.text, fontSize: 18, fontWeight: "600", marginBottom: 8 }]}>
           {isNotLinked ? "คุณยังไม่ได้เชื่อมต่อกับผู้สูบ" : error}
         </Text>
         {isNotLinked && (
           <>
-            <Text style={{ textAlign: "center", color: "#6B776F", marginBottom: 24, paddingHorizontal: 32 }}>
+            <Text style={{ textAlign: "center", color: NB.textMute, marginBottom: 24, paddingHorizontal: 32 }}>
               กรุณาเชื่อมต่อรหัสประจำตัวของผู้สูบ เพื่อเริ่มติดตามข้อมูล
             </Text>
             <Pressable 
-              style={{ backgroundColor: "#D9482B", paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 }}
+              style={{ backgroundColor: NB.primary, paddingHorizontal: 28, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill }}
               onPress={() => router.push("/(auth)/follow" as any)}
             >
-              <Text style={{ color: "#fff", fontWeight: "600", fontSize: 16 }}>ไปที่หน้าเชื่อมต่อ</Text>
+              <Text style={{ color: NB.onPrimary, fontWeight: "700", fontSize: 16 }}>ไปที่หน้าเชื่อมต่อ</Text>
             </Pressable>
           </>
         )}
@@ -111,7 +112,7 @@ export default function FamilyDashboard() {
   return (
     <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.container}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchSummary} tintColor="#D9482B" />}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchSummary} tintColor={NB.primary} />}
     >
       {summary.followedSmokers && summary.followedSmokers.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.smokerList}>
@@ -136,7 +137,7 @@ export default function FamilyDashboard() {
 
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Feather name="activity" size={24} color="#D9482B" />
+          <Feather name="activity" size={24} color={NB.primary} />
           <Text style={styles.cardTitle}>จำนวนบุหรี่ที่สูบวันนี้</Text>
         </View>
         <Text style={styles.bigValue}>
@@ -147,19 +148,19 @@ export default function FamilyDashboard() {
 
       <View style={styles.rowCards}>
         <View style={[styles.card, styles.halfCard]}>
-          <Feather name="star" size={20} color="#fcd34d" style={{ marginBottom: 8 }} />
+          <Feather name="star" size={20} color={NB.amber} style={{ marginBottom: 8 }} />
           <Text style={styles.cardTitle}>XP สะสม</Text>
           <Text style={styles.cardValue}>{summary.xp} XP</Text>
         </View>
         <View style={[styles.card, styles.halfCard]}>
-          <Feather name="alert-triangle" size={20} color="#E27468" style={{ marginBottom: 8 }} />
+          <Feather name="alert-triangle" size={20} color={NB.danger} style={{ marginBottom: 8 }} />
           <Text style={styles.cardTitle}>ความอยากสูบ</Text>
           <Text style={styles.cardValue}>{summary.cravingCount} ครั้ง</Text>
         </View>
       </View>
       <View style={styles.rowCards}>
         <View style={[styles.card, { flex: 1, marginBottom: 0 }]}>
-          <Feather name="smile" size={20} color="#7FB58A" style={{ marginBottom: 8 }} />
+          <Feather name="smile" size={20} color={NB.primary} style={{ marginBottom: 8 }} />
           <Text style={styles.cardTitle}>อารมณ์/ความรู้สึก</Text>
           <Text style={styles.cardValue}>{summary.mood}</Text>
         </View>
@@ -168,7 +169,7 @@ export default function FamilyDashboard() {
       {summary.notes ? (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Feather name="file-text" size={20} color="#F0866B" />
+            <Feather name="file-text" size={20} color={NB.primary} />
             <Text style={styles.cardTitle}>โน้ตจากผู้สูบ</Text>
           </View>
           <Text style={styles.noteText}>{summary.notes}</Text>
@@ -179,7 +180,7 @@ export default function FamilyDashboard() {
       {recentLogs.length > 0 && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Feather name="bar-chart-2" size={20} color="#8A6A4F" />
+            <Feather name="bar-chart-2" size={20} color={NB.amber} />
             <Text style={styles.cardTitle}>แนวโน้ม 7 วันล่าสุด (มวน)</Text>
           </View>
           <View style={styles.chartContainer}>
@@ -194,7 +195,7 @@ export default function FamilyDashboard() {
                 <View key={index} style={styles.barCol}>
                   <Text style={styles.barValue}>{log.cigarettesSmoked}</Text>
                   <View style={styles.barTrack}>
-                    <View style={[styles.barFill, { height: `${heightPct}%`, backgroundColor: isOverTarget ? '#E27468' : '#D9482B' }]} />
+                    <View style={[styles.barFill, { height: `${heightPct}%`, backgroundColor: isOverTarget ? NB.danger : NB.primary }]} />
                   </View>
                   <Text style={styles.barDate}>{dateStr}</Text>
                 </View>
@@ -209,7 +210,7 @@ export default function FamilyDashboard() {
         style={styles.chatFloatingButton}
         onPress={() => router.push('/chat' as any)}
       >
-        <Feather name="message-circle" size={24} color="#ffffff" />
+        <Feather name="message-circle" size={24} color={NB.text} />
       </Pressable>
     </ScrollView>
   );
@@ -220,11 +221,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#F6F0E4",
+    backgroundColor: NB.bg,
     padding: 24,
   },
   errorText: {
-    color: "#E27468",
+    color: NB.danger,
     fontSize: 16,
     textAlign: "center",
   },
@@ -233,30 +234,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   smokerChip: {
-    backgroundColor: '#FBE3DA',
+    backgroundColor: NB.dangerDim,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: NB.r.lg,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#E6DFD0',
+    borderColor: NB.line,
   },
   smokerChipActive: {
-    backgroundColor: '#D9482B',
-    borderColor: '#B33A20',
+    backgroundColor: NB.primary,
+    borderColor: NB.primary,
   },
   smokerChipText: {
-    color: '#8F2B17',
+    color: NB.primary,
     fontWeight: '600',
     fontSize: 14,
   },
   smokerChipTextActive: {
-    color: '#ffffff',
+    color: NB.onPrimary,
   },
   container: {
     flexGrow: 1,
     padding: 20,
-    backgroundColor: "#F6F0E4",
+    backgroundColor: NB.bg,
   },
   header: {
     marginBottom: 24,
@@ -264,20 +265,20 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#1C2B26",
+    color: NB.text,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: "#4E5B55",
+    color: NB.textDim,
   },
   card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 20,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.lg,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
+    borderColor: NB.line,
   },
   cardHeader: {
     flexDirection: "row",
@@ -287,17 +288,17 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    color: "#4E5B55",
+    color: NB.textDim,
     fontWeight: "500",
   },
   bigValue: {
     fontSize: 48,
     fontWeight: "800",
-    color: "#1C2B26",
+    color: NB.text,
   },
   targetText: {
     fontSize: 20,
-    color: "#4E5B55",
+    color: NB.textDim,
     fontWeight: "600",
   },
   rowCards: {
@@ -312,14 +313,14 @@ const styles = StyleSheet.create({
   cardValue: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#1C2B26",
+    color: NB.text,
   },
   noteText: {
     fontSize: 16,
-    color: "#4E5B55",
+    color: NB.textDim,
     lineHeight: 24,
     fontStyle: "italic",
-    backgroundColor: "#FAF6EE",
+    backgroundColor: NB.bg2,
     padding: 16,
     borderRadius: 12,
   },
@@ -327,17 +328,17 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 24,
     right: 24,
-    backgroundColor: "#D9482B",
+    backgroundColor: NB.primary,
     width: 60,
     height: 60,
     borderRadius: 30,
     justifyContent: "center",
     alignItems: "center",
     elevation: 5,
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: NB.primary,
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 0 },
   },
   chartContainer: {
     flexDirection: 'row',
@@ -353,7 +354,7 @@ const styles = StyleSheet.create({
   barTrack: {
     height: 120,
     width: 20,
-    backgroundColor: '#EFE8DA',
+    backgroundColor: NB.bg2,
     borderRadius: 10,
     justifyContent: 'flex-end',
     overflow: 'hidden',
@@ -364,13 +365,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   barValue: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
-    color: '#4E5B55',
+    color: NB.textDim,
   },
   barDate: {
-    fontSize: 11,
-    color: '#6B776F',
+    fontSize: 13,
+    color: NB.textMute,
     fontWeight: '500',
   },
   barWrapper: {
@@ -386,8 +387,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   barLabel: {
-    fontSize: 10,
-    color: '#A3ACA5',
+    fontSize: 13,
+    color: NB.textMute,
     marginTop: 4,
   }
 });

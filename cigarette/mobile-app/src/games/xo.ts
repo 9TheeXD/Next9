@@ -108,7 +108,7 @@ class XoGame implements GameInstance {
   private layout() {
     const top = 70;
     const bottom = 130;
-    this.bs = Math.floor(Math.min(this.w - 24, this.h - top - bottom));
+    this.bs = Math.floor(Math.min(this.w - 24, this.h - top - bottom) / this.n) * this.n; // whole-pixel cells keep grid lines straight
     this.bx = Math.round((this.w - this.bs) / 2);
     this.by = Math.round(top + (this.h - top - bottom - this.bs) / 2);
   }

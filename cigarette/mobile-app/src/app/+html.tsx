@@ -8,7 +8,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#D9482B" />
+        <meta name="theme-color" content="#5EE0C1" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         
@@ -78,7 +78,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             padding: 0;
           }
           html, body {
-            background-color: #F6F0E4;
+            background-color: #0A1A22;
             height: 100%;
             min-height: 100%;
             overflow-x: hidden;
@@ -102,7 +102,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: #F6F0E4;
+            background: #0A1A22;
             padding: 48px 28px;
             overflow-y: auto;
             text-align: center;
@@ -117,7 +117,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             width: 120px;
             height: 120px;
             border-radius: 28px;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(20, 48, 59, 0.92);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -164,7 +164,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             max-width: 360px;
           }
           .shell-start-button {
-            background-color: #ffffff;
+            background-color: #14303B;
             color: #B33A20;
             border: none;
             padding: 18px 64px;
@@ -180,7 +180,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
           }
           .shell-start-button:active {
             transform: scale(0.97);
-            background-color: rgba(255, 255, 255, 0.92);
+            background-color: rgba(20, 48, 59, 0.95);
           }
 
           /* Global Crash Protection */
@@ -189,7 +189,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             position: fixed;
             inset: 0;
             z-index: 100000;
-            background: #F6F0E4;
+            background: #0A1A22;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -241,7 +241,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
               }}
               style={{
                 width: '100%',
-                backgroundColor: '#D9482B',
+                backgroundColor: '#5EE0C1',
                 color: '#fff',
                 border: 'none',
                 padding: '14px',

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { NB } from "@/constants/theme";
 import { View, Text, StyleSheet, ScrollView, SafeAreaView, Pressable, DeviceEventEmitter, BackHandler, Platform } from "react-native";
 import { useFocusEffect, useNavigation } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -11,8 +12,8 @@ import VoiceMessages from "@/components/VoiceMessages";
 type View_ = "MENU" | "GAME" | "VOICE_MSG";
 
 const TAB_BAR = {
-  backgroundColor: "#F6F0E4",
-  borderTopColor: "rgba(0,0,0,0.04)",
+  backgroundColor: NB.bg,
+  borderTopColor: NB.line,
   borderTopWidth: 1,
   height: 65,
   paddingBottom: 8,
@@ -84,7 +85,7 @@ export default function GamesScreen() {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.subViewHeader}>
           <Pressable onPress={() => changeView("MENU")} style={styles.backButton} accessibilityRole="button">
-            <Feather name="chevron-left" size={22} color="#1F4D3F" />
+            <Feather name="chevron-left" size={22} color={NB.primary} />
             <Text style={styles.backButtonText}>กลับ</Text>
           </Pressable>
           <Text style={styles.subViewTitle}>ข้อความให้กำลังใจ</Text>
@@ -114,14 +115,14 @@ export default function GamesScreen() {
         />
         <Text style={styles.sectionHeader}>อื่นๆ</Text>
         <Pressable style={styles.card} onPress={() => { playClick(); changeView("VOICE_MSG"); }} accessibilityRole="button">
-          <View style={[styles.icon, { backgroundColor: "rgba(16,185,129,0.15)" }]}>
-            <Feather name="mic" size={22} color="#3F8F66" />
+          <View style={[styles.icon, { backgroundColor: NB.primaryDim }]}>
+            <Feather name="mic" size={22} color={NB.primary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>ข้อความให้กำลังใจ</Text>
             <Text style={styles.cardDesc}>ฟังเสียงให้กำลังใจ</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#A3ACA5" />
+          <Feather name="chevron-right" size={18} color={NB.textMute} />
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -129,17 +130,17 @@ export default function GamesScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
+  safeArea: { flex: 1, backgroundColor: NB.bg },
   scrollContent: { padding: 20, paddingBottom: 48 },
-  title: { fontSize: 26, fontWeight: "800", color: "#1C2B26", marginTop: 4 },
-  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 6, lineHeight: 21 },
-  sectionHeader: { fontSize: 18, fontWeight: "800", color: "#1C2B26", marginTop: 26, marginBottom: 12 },
-  card: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 16, backgroundColor: "#fff", borderWidth: 1, borderColor: "rgba(0,0,0,0.06)", gap: 14 },
+  title: { fontSize: 26, fontWeight: "800", color: NB.text, marginTop: 4 },
+  subtitle: { fontSize: 14, color: NB.textDim, marginTop: 6, lineHeight: 21 },
+  sectionHeader: { fontSize: 18, fontWeight: "800", color: NB.text, marginTop: 26, marginBottom: 12 },
+  card: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 16, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, gap: 14 },
   icon: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: "#1C2B26" },
-  cardDesc: { fontSize: 12, color: "#6B776F", marginTop: 3 },
-  subViewHeader: { flexDirection: "row", alignItems: "center", padding: 12, borderBottomWidth: 1, borderBottomColor: "rgba(0,0,0,0.08)" },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: NB.text },
+  cardDesc: { fontSize: 12, color: NB.textMute, marginTop: 3 },
+  subViewHeader: { flexDirection: "row", alignItems: "center", padding: 12, borderBottomWidth: 1, borderBottomColor: NB.line },
   backButton: { flexDirection: "row", alignItems: "center", padding: 6 },
-  backButtonText: { color: "#1F4D3F", fontSize: 16, fontWeight: "700" },
-  subViewTitle: { color: "#1C2B26", fontSize: 18, fontWeight: "800", marginLeft: 10 },
+  backButtonText: { color: NB.primary, fontSize: 16, fontWeight: "700" },
+  subViewTitle: { color: NB.text, fontSize: 18, fontWeight: "800", marginLeft: 10 },
 });

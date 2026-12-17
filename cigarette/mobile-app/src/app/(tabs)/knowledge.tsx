@@ -7,6 +7,7 @@ import { QUIZ_BANK } from "@/utils/quizBank";
 import { ACTION_STEPS, ARTICLES, RECOVERY_TIMELINE } from "@/utils/planContent";
 import { useAppSounds } from "@/hooks/useAppSounds";
 import QuitToolkit from "@/components/QuitToolkit";
+import { NB } from "@/constants/theme";
 
 type PlanTab = "MINE" | "PLAN" | "QUIZ";
 const PLAN_TABS: PlanTab[] = ["MINE", "PLAN", "QUIZ"];
@@ -78,7 +79,7 @@ export default function PlanDashboardScreen() {
               <Text style={styles.stepTitle}>{step.title}</Text>
               <Text style={styles.stepShortDesc}>{step.shortDesc}</Text>
             </View>
-            <Feather name="chevron-right" size={20} color="#6b7280" />
+            <Feather name="chevron-right" size={20} color={NB.textMute} />
           </Pressable>
         ))}
       </View>
@@ -98,7 +99,7 @@ export default function PlanDashboardScreen() {
               {index < RECOVERY_TIMELINE.length - 1 && <View style={styles.timelineLineVertical} />}
             </View>
             <View style={styles.timelineEventContent}>
-              <Text style={[styles.timelineTime, event.milestone && { color: '#3F8F66' }]}>{event.time}</Text>
+              <Text style={[styles.timelineTime, event.milestone && { color: NB.primary }]}>{event.time}</Text>
               <Text style={styles.timelineTitle}>{event.title}</Text>
               <Text style={styles.timelineDesc}>{event.description}</Text>
             </View>
@@ -153,9 +154,12 @@ export default function PlanDashboardScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <View pointerEvents="none" style={styles.glow} />
       <View style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Feather name="compass" size={28} color="#D9482B" />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View style={styles.titleIcon}>
+            <Feather name="compass" size={20} color={NB.primary} />
+          </View>
           <Text style={styles.title}>แผนลงมือทำ</Text>
         </View>
         <Text style={styles.subtitle}>คู่มือสุขภาพจิตวิทยาเพื่ออิสรภาพของคุณ</Text>
@@ -202,39 +206,39 @@ export default function PlanDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
-  header: { 
-    padding: 24, 
-    paddingBottom: 16,
-    backgroundColor: "#ffffff",
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(0,0,0,0.04)"
-  },
-  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 4 },
+  safeArea: { flex: 1, backgroundColor: NB.bg },
+  glow: { position: "absolute", top: -140, right: -120, width: 360, height: 360, borderRadius: 180, backgroundColor: NB.primaryDim, opacity: 0.45 },
+  header: { paddingHorizontal: 24, paddingTop: 28, paddingBottom: 12 },
+  titleIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: NB.primaryDim, borderWidth: 1, borderColor: NB.primaryLine, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 34, fontWeight: "800", color: NB.text, letterSpacing: -0.5 },
+  subtitle: { fontSize: 16, lineHeight: 24, color: NB.textDim, marginTop: 8 },
   tabContainer: {
     flexDirection: "row",
-    backgroundColor: "rgba(0,0,0,0.05)",
-    borderRadius: 12,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.pill,
+    borderWidth: 1,
+    borderColor: NB.line,
     padding: 4,
     marginTop: 20,
   },
   tab: {
     flex: 1,
-    paddingVertical: 10,
+    minHeight: 48,
+    justifyContent: "center",
     alignItems: "center",
-    borderRadius: 8,
+    borderRadius: NB.r.pill,
   },
   activeTab: {
-    backgroundColor: "#D9482B",
+    backgroundColor: NB.primary,
   },
   tabText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "600",
-    color: "#4E5B55",
+    color: NB.textDim,
   },
   activeTabText: {
-    color: "#ffffff",
+    color: NB.onPrimary,
+    fontWeight: "800",
   },
   scroll: { flex: 1 },
   scrollContent: { paddingBottom: 40 },
@@ -245,15 +249,16 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#1C2B26",
+    fontSize: 24,
+    fontWeight: "800",
+    color: NB.text,
     paddingHorizontal: 24,
     marginBottom: 4,
   },
   sectionDesc: {
-    fontSize: 14,
-    color: "#4E5B55",
+    fontSize: 16,
+    lineHeight: 24,
+    color: NB.textDim,
     paddingHorizontal: 24,
     marginBottom: 16,
   },
@@ -266,25 +271,28 @@ const styles = StyleSheet.create({
   stepCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#ffffff",
-    padding: 16,
-    borderRadius: 16,
+    backgroundColor: NB.surface,
+    padding: 18,
+    minHeight: 72,
+    borderRadius: NB.r.lg,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)",
+    borderColor: NB.line,
   },
   stepNumberContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(217,72,43, 0.15)",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: NB.primaryDim,
+    borderWidth: 1,
+    borderColor: NB.primaryLine,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 16,
   },
   stepNumber: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#D9482B",
+    fontSize: 18,
+    fontWeight: "800",
+    color: NB.primary,
   },
   stepContent: {
     flex: 1,
@@ -292,12 +300,13 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#1C2B26",
+    color: NB.text,
     marginBottom: 2,
   },
   stepShortDesc: {
-    fontSize: 13,
-    color: "#4E5B55",
+    fontSize: 14,
+    lineHeight: 20,
+    color: NB.textDim,
   },
   
   // Article Card Styles
@@ -306,16 +315,18 @@ const styles = StyleSheet.create({
   },
   articleCard: {
     width: 240,
-    backgroundColor: "#ffffff",
+    backgroundColor: NB.surface,
     padding: 20,
-    borderRadius: 16,
-    marginRight: 16,
-    borderTopWidth: 4,
+    borderRadius: NB.r.lg,
+    marginRight: 14,
+    borderWidth: 1,
+    borderColor: NB.line,
+    borderTopWidth: 3,
   },
   articleIconBg: {
     width: 48,
     height: 48,
-    borderRadius: 12,
+    borderRadius: 24,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
@@ -323,14 +334,14 @@ const styles = StyleSheet.create({
   articleTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1C2B26",
+    color: NB.text,
     marginBottom: 8,
     lineHeight: 22,
   },
   articleExcerpt: {
-    fontSize: 13,
-    color: "#4E5B55",
-    lineHeight: 20,
+    fontSize: 14,
+    color: NB.textDim,
+    lineHeight: 21,
   },
   
   // Timeline Styles
@@ -350,12 +361,12 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: "#4b5563",
+    backgroundColor: NB.surfaceHi,
     marginTop: 4,
   },
   timelineDotActive: {
-    backgroundColor: "#3F8F66",
-    shadowColor: "#3F8F66",
+    backgroundColor: NB.primary,
+    shadowColor: NB.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 6,
@@ -363,7 +374,7 @@ const styles = StyleSheet.create({
   timelineLineVertical: {
     flex: 1,
     width: 2,
-    backgroundColor: "rgba(0,0,0,0.08)",
+    backgroundColor: NB.line,
     marginVertical: 4,
   },
   timelineEventContent: {
@@ -373,18 +384,18 @@ const styles = StyleSheet.create({
   timelineTime: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#4E5B55",
+    color: NB.textDim,
     marginBottom: 4,
   },
   timelineTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#1C2B26",
+    color: NB.text,
     marginBottom: 4,
   },
   timelineDesc: {
     fontSize: 14,
-    color: "rgba(0,0,0,0.6)",
+    color: NB.textDim,
     lineHeight: 22,
   },
   

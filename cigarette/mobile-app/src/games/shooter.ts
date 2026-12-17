@@ -844,7 +844,12 @@ class ShooterGame implements GameInstance {
       c.textAlign = right ? "left" : "right";
       const tx = n.x + (right ? 1 : -1) * (r + 14);
       c.font = `700 ${selected ? 15 : 13}px ${FONT_DISPLAY}`;
-      c.strokeText(locked ? "ยังล็อกอยู่" : mapSpec(m).name, tx, n.y - 7);
+      if (!locked) {
+        c.lineJoin = "round";
+        c.lineWidth = 3;
+        c.strokeStyle = "rgba(4,8,24,0.55)";
+        c.strokeText(mapSpec(m).name, tx, n.y - 7);
+      }
       c.fillStyle = locked ? "rgba(255,255,255,0.55)" : selected ? "#ffffff" : "rgba(255,255,255,0.85)";
       c.fillText(locked ? "ยังล็อกอยู่" : mapSpec(m).name, tx, n.y - 7);
       c.font = `500 11px ${FONT_BODY}`;

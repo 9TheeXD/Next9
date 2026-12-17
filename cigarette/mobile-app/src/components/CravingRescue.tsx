@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { NB } from "@/constants/theme";
 import { View, Text, Pressable, StyleSheet, ScrollView, Linking, TextInput } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import Svg, { Path, Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 import { useRouter } from "expo-router";
@@ -28,7 +28,7 @@ type Step = "rate" | "tools" | "game" | "move" | "reasons" | "talk" | "after" | 
 const WAVE_SECONDS = 300;
 
 function strengthColor(n: number) {
-  const stops = ["#7FB58A", "#a3e635", "#facc15", "#fb923c", "#E27468"];
+  const stops = [NB.primary, "#B5E86A", NB.amber, "#FF9A5C", NB.danger];
   return stops[Math.min(4, Math.floor((n - 1) / 2))];
 }
 
@@ -113,14 +113,14 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <LinearGradient colors={["#0B1613", "#12241E", "#1B3D33"]} style={styles.root}>
+    <View style={[styles.root, { backgroundColor: NB.bg }]}>
       <View style={styles.top}>
         <Pressable onPress={close} style={styles.close} accessibilityRole="button" accessibilityLabel="ปิด">
-          <Feather name="x" size={22} color="#fff" />
+          <Feather name="x" size={22} color={NB.text} />
         </Pressable>
         <Text style={styles.topTitle}>ผ่านความอยากไปด้วยกัน</Text>
         <View style={styles.timerPill}>
-          <Feather name="clock" size={12} color="#CFE3CF" />
+          <Feather name="clock" size={12} color={NB.primary} />
           <Text style={styles.timerText}>
             {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
           </Text>
@@ -148,7 +148,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                     accessibilityRole="button"
                     accessibilityState={{ selected: trigger === t.id }}
                   >
-                    <Feather name={t.icon as any} size={13} color={trigger === t.id ? "#12241E" : "#D8D2C4"} />
+                    <Feather name={t.icon as any} size={13} color={trigger === t.id ? NB.onPrimary : NB.textDim} />
                     <Text style={[styles.chipText, trigger === t.id && styles.chipTextOn]}>{t.label}</Text>
                   </Pressable>
                 ))}
@@ -160,7 +160,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                 accessibilityRole="button"
               >
                 <Text style={styles.primaryText}>ไปต่อ</Text>
-                <Feather name="arrow-right" size={18} color="#fff" />
+                <Feather name="arrow-right" size={18} color={NB.text} />
               </Pressable>
             </View>
           )}
@@ -179,7 +179,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               <Text style={styles.h2}>เลือกสิ่งที่จะทำตอนนี้</Text>
               <ToolCard
                 icon="grid"
-                color="#8A6A4F"
+                color={NB.primary}
                 title="เล่นเกม 3 นาที"
                 desc="กดเพื่อเล่นเกมต่อบล็อก (มีงานวิจัยว่าช่วย) หรือเลือกเกมอื่นด้านล่าง"
                 onPress={() => {
@@ -208,7 +208,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="wind"
-                color="#E9A23B"
+                color={NB.amber}
                 title="หายใจช้าๆ 2 นาที"
                 desc="หายใจเข้า 4 ออก 6 ร่างกายจะสงบลง"
                 onPress={() => {
@@ -219,7 +219,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="activity"
-                color="#2E7A5C"
+                color={NB.primary}
                 title="ขยับร่างกาย 4 นาที"
                 desc="6 ท่าง่ายๆ ทำในห้องได้ ออกกำลังสั้นๆ ช่วยลดความอยาก"
                 onPress={() => {
@@ -229,7 +229,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="heart"
-                color="#C93B52"
+                color={NB.danger}
                 title="เหตุผลที่ฉันอยากเลิก"
                 desc="อ่านทวนสิ่งที่สำคัญกับคุณ"
                 onPress={() => {
@@ -239,7 +239,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="phone"
-                color="#C23E22"
+                color={NB.danger}
                 title="คุยกับใครสักคน"
                 desc="สายเลิกบุหรี่ 1600 · คนสนิท · ครอบครัว"
                 onPress={() => {
@@ -253,7 +253,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                 <QuickTip icon="log-out" text="ลุกออกจากที่นี่" onPress={() => markTool("leave")} active={tools.includes("leave")} />
               </View>
               <Pressable style={styles.secondary} onPress={() => setStep("after")} accessibilityRole="button">
-                <Feather name="check" size={18} color="#fff" />
+                <Feather name="check" size={18} color={NB.text} />
                 <Text style={styles.secondaryText}>ความอยากเบาลงแล้ว</Text>
               </Pressable>
             </View>
@@ -270,8 +270,8 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
           {step === "talk" && (
             <View>
               <Text style={styles.h1}>ไม่ต้องผ่านมันคนเดียว</Text>
-              <Pressable style={[styles.talkCard, { backgroundColor: "#be123c" }]} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
-                <Feather name="phone-call" size={24} color="#fff" />
+              <Pressable style={[styles.talkCard, { backgroundColor: NB.dangerDim }]} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
+                <Feather name="phone-call" size={24} color={NB.text} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.talkTitle}>โทร 1600 สายเลิกบุหรี่</Text>
                   <Text style={styles.talkSub}>โทรฟรี มีผู้เชี่ยวชาญช่วยวางแผนและให้กำลังใจ</Text>
@@ -285,7 +285,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                 }}
                 accessibilityRole="button"
               >
-                <Feather name="user" size={22} color="#CFE3CF" />
+                <Feather name="user" size={22} color={NB.primary} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.talkTitle}>โทรหาคนสนิท</Text>
                   <Text style={styles.talkSub}>{user?.emergencyContact ? user.emergencyContact : "ยังไม่ได้ตั้งค่า"}</Text>
@@ -303,21 +303,21 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                 }}
                 accessibilityRole="button"
               >
-                <Feather name="bell" size={22} color="#fde68a" />
+                <Feather name="bell" size={22} color={NB.amber} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.talkTitle}>ขอกำลังใจจากครอบครัว</Text>
                   <Text style={styles.talkSub}>ส่งแจ้งเตือนไปหาคนที่ติดตามคุณในแอป</Text>
                 </View>
               </Pressable>
               <Pressable style={styles.talkCard} onPress={() => router.push("/chat" as any)} accessibilityRole="button">
-                <Feather name="message-circle" size={22} color="#c4b5fd" />
+                <Feather name="message-circle" size={22} color={NB.sky} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.talkTitle}>คุยในชุมชน</Text>
                   <Text style={styles.talkSub}>เพื่อนที่กำลังเลิกเหมือนกัน</Text>
                 </View>
               </Pressable>
               <Pressable style={styles.secondary} onPress={() => setStep("tools")} accessibilityRole="button">
-                <Feather name="arrow-left" size={18} color="#fff" />
+                <Feather name="arrow-left" size={18} color={NB.text} />
                 <Text style={styles.secondaryText}>กลับไปเลือกวิธีอื่น</Text>
               </Pressable>
             </View>
@@ -363,7 +363,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
           )}
         </ScrollView>
       )}
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -418,15 +418,15 @@ function UrgeWave({ seconds }: { seconds: number }) {
       <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
         <Defs>
           <SvgGradient id="wv" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#fb923c" />
-            <Stop offset="0.3" stopColor="#E27468" />
-            <Stop offset="1" stopColor="#A8CBA6" />
+            <Stop offset="0" stopColor={NB.amber} />
+            <Stop offset="0.3" stopColor={NB.danger} />
+            <Stop offset="1" stopColor={NB.primary} />
           </SvgGradient>
         </Defs>
-        <Path d={`${d} L ${W} ${H} L 0 ${H} Z`} fill="rgba(94,234,212,0.08)" />
+        <Path d={`${d} L ${W} ${H} L 0 ${H} Z`} fill={NB.primaryDim} />
         <Path d={d} stroke="url(#wv)" strokeWidth={4} fill="none" strokeLinecap="round" />
-        <Circle cx={k * W} cy={f(k)} r={9} fill="#fff" />
-        <Circle cx={k * W} cy={f(k)} r={15} fill="rgba(255,255,255,0.2)" />
+        <Circle cx={k * W} cy={f(k)} r={9} fill={NB.text} />
+        <Circle cx={k * W} cy={f(k)} r={15} fill={NB.surfaceHi} />
       </Svg>
       <Text style={styles.waveSub}>
         {left > 0 ? `ความอยากส่วนใหญ่เบาลงภายในไม่กี่นาที · อีกราว ${Math.ceil(left / 60)} นาที` : "เก่งมาก คุณอยู่กับมันได้จนมันผ่านไป"}
@@ -440,13 +440,13 @@ function ToolCard({ icon, color, title, desc, onPress, extra }: { icon: string; 
     <Pressable onPress={onPress} style={({ pressed }) => [styles.tool, pressed && { opacity: 0.85 }]} accessibilityRole="button">
       <View style={styles.toolRow}>
         <View style={[styles.toolIcon, { backgroundColor: color }]}>
-          <Feather name={icon as any} size={22} color="#fff" />
+          <Feather name={icon as any} size={22} color={NB.text} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.toolTitle}>{title}</Text>
           <Text style={styles.toolDesc}>{desc}</Text>
         </View>
-        <Feather name="chevron-right" size={20} color="rgba(255,255,255,0.5)" />
+        <Feather name="chevron-right" size={20} color={NB.lineStrong} />
       </View>
       {extra}
     </Pressable>
@@ -456,7 +456,7 @@ function ToolCard({ icon, color, title, desc, onPress, extra }: { icon: string; 
 function QuickTip({ icon, text, onPress, active }: { icon: string; text: string; onPress: () => void; active: boolean }) {
   return (
     <Pressable onPress={onPress} style={[styles.quick, active && styles.quickOn]} accessibilityRole="button" accessibilityState={{ selected: active }}>
-      <Feather name={(active ? "check" : icon) as any} size={16} color={active ? "#A8CBA6" : "#E6DFD0"} />
+      <Feather name={(active ? "check" : icon) as any} size={16} color={active ? NB.primary : NB.textDim} />
       <Text style={styles.quickText}>{text}</Text>
     </Pressable>
   );
@@ -478,7 +478,7 @@ function Reasons({ plan, onChange, onBack }: { plan: QuitPlan | null; onChange: 
         <View style={{ gap: 10, marginBottom: 16 }}>
           {reasons.map((r) => (
             <View key={r} style={styles.reason}>
-              <Feather name="heart" size={18} color="#fda4af" />
+              <Feather name="heart" size={18} color={NB.danger} />
               <Text style={styles.reasonText}>{r}</Text>
             </View>
           ))}
@@ -491,25 +491,25 @@ function Reasons({ plan, onChange, onBack }: { plan: QuitPlan | null; onChange: 
           value={text}
           onChangeText={setText}
           placeholder="พิมพ์เหตุผลของคุณ"
-          placeholderTextColor="rgba(255,255,255,0.4)"
+          placeholderTextColor={NB.textMute}
           style={styles.input}
           onSubmitEditing={() => add(text)}
           maxLength={80}
         />
         <Pressable style={styles.addBtn} onPress={() => add(text)} accessibilityRole="button" accessibilityLabel="เพิ่มเหตุผล">
-          <Feather name="plus" size={20} color="#fff" />
+          <Feather name="plus" size={20} color={NB.text} />
         </Pressable>
       </View>
       <View style={[styles.chips, { marginTop: 12 }]}>
         {REASON_IDEAS.filter((r) => !reasons.includes(r)).map((r) => (
           <Pressable key={r} style={styles.chip} onPress={() => add(r)} accessibilityRole="button">
-            <Feather name="plus" size={12} color="#D8D2C4" />
+            <Feather name="plus" size={12} color={NB.textDim} />
             <Text style={styles.chipText}>{r}</Text>
           </Pressable>
         ))}
       </View>
       <Pressable style={styles.secondary} onPress={onBack} accessibilityRole="button">
-        <Feather name="arrow-left" size={18} color="#fff" />
+        <Feather name="arrow-left" size={18} color={NB.text} />
         <Text style={styles.secondaryText}>กลับไปเลือกวิธีรับมือ</Text>
       </Pressable>
     </View>
@@ -521,8 +521,8 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
   const mins = Math.max(1, Math.round(seconds / 60));
   return (
     <View style={{ alignItems: "center" }}>
-      <View style={[styles.resultBadge, { backgroundColor: dropped ? "#2E7A5C" : "#8A6A4F" }]}>
-        <Feather name={dropped ? "trending-down" : "anchor"} size={40} color="#fff" />
+      <View style={[styles.resultBadge, { backgroundColor: dropped ? NB.primary : NB.primary }]}>
+        <Feather name={dropped ? "trending-down" : "anchor"} size={40} color={NB.text} />
       </View>
       <Text style={styles.h1c}>{dropped ? "คุณผ่านมันมาได้!" : "คุณยังไม่ได้สูบ และนั่นสำคัญที่สุด"}</Text>
       <View style={styles.compare}>
@@ -530,7 +530,7 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
           <Text style={[styles.compareNum, { color: strengthColor(before) }]}>{before}</Text>
           <Text style={styles.compareLabel}>ตอนเริ่ม</Text>
         </View>
-        <Feather name="arrow-right" size={26} color="rgba(255,255,255,0.6)" />
+        <Feather name="arrow-right" size={26} color={NB.textDim} />
         <View style={styles.compareItem}>
           <Text style={[styles.compareNum, { color: strengthColor(after) }]}>{after}</Text>
           <Text style={styles.compareLabel}>ตอนนี้</Text>
@@ -550,7 +550,7 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
         </Pressable>
       ) : null}
       <Pressable style={styles.linkBtn} onPress={onSlip} accessibilityRole="button">
-        <Text style={[styles.link, { color: "rgba(253,164,175,0.9)" }]}>ฉันเผลอสูบไปแล้ว</Text>
+        <Text style={[styles.link, { color: NB.dangerDim }]}>ฉันเผลอสูบไปแล้ว</Text>
       </Pressable>
     </View>
   );
@@ -559,65 +559,65 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
 const styles = StyleSheet.create({
   root: { flex: 1 },
   top: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 },
-  close: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
-  topTitle: { flex: 1, color: "rgba(255,255,255,0.85)", fontSize: 15, fontWeight: "700", textAlign: "center" },
-  timerPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(165,243,252,0.12)", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, minWidth: 64, justifyContent: "center" },
-  timerText: { color: "#CFE3CF", fontWeight: "700", fontSize: 13 },
+  close: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: NB.surface },
+  topTitle: { flex: 1, color: NB.textDim, fontSize: 15, fontWeight: "700", textAlign: "center" },
+  timerPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: NB.skyDim, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, minWidth: 64, justifyContent: "center" },
+  timerText: { color: NB.primary, fontWeight: "700", fontSize: 13 },
   scroll: { padding: 22, paddingBottom: 60 },
-  h1: { color: "#fff", fontSize: 26, fontWeight: "800", lineHeight: 34, marginTop: 6 },
-  h1c: { color: "#fff", fontSize: 24, fontWeight: "800", lineHeight: 32, textAlign: "center", marginTop: 8 },
-  h2: { color: "#fff", fontSize: 19, fontWeight: "800", marginTop: 18, marginBottom: 12 },
-  h3: { color: "rgba(255,255,255,0.9)", fontSize: 15, fontWeight: "700", marginTop: 26, marginBottom: 10 },
-  lead: { color: "rgba(255,255,255,0.75)", fontSize: 15, lineHeight: 23, marginTop: 8, marginBottom: 18 },
-  leadC: { color: "rgba(255,255,255,0.8)", fontSize: 15, lineHeight: 23, marginTop: 14, textAlign: "center" },
+  h1: { color: NB.text, fontSize: 26, fontWeight: "800", lineHeight: 34, marginTop: 6 },
+  h1c: { color: NB.text, fontSize: 24, fontWeight: "800", lineHeight: 32, textAlign: "center", marginTop: 8 },
+  h2: { color: NB.text, fontSize: 19, fontWeight: "800", marginTop: 18, marginBottom: 12 },
+  h3: { color: NB.text, fontSize: 15, fontWeight: "700", marginTop: 26, marginBottom: 10 },
+  lead: { color: NB.textDim, fontSize: 15, lineHeight: 23, marginTop: 8, marginBottom: 18 },
+  leadC: { color: NB.textDim, fontSize: 15, lineHeight: 23, marginTop: 14, textAlign: "center" },
   scaleWrap: { marginTop: 6 },
   scale: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   scaleItem: { width: "18%", aspectRatio: 1, maxWidth: 58, borderRadius: 999, borderWidth: 2, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.04)" },
-  scaleText: { color: "#fff", fontSize: 18, fontWeight: "800" },
-  scaleTextOn: { color: "#0B1613" },
+  scaleText: { color: NB.text, fontSize: 18, fontWeight: "800" },
+  scaleTextOn: { color: NB.onPrimary },
   scaleLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
-  scaleLabel: { color: "rgba(255,255,255,0.55)", fontSize: 12 },
+  scaleLabel: { color: NB.textMute, fontSize: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
-  chipOn: { backgroundColor: "#E6DFD0", borderColor: "#E6DFD0" },
-  chipText: { color: "#E6DFD0", fontSize: 13, fontWeight: "600" },
-  chipTextOn: { color: "#12241E" },
-  primary: { flexDirection: "row", gap: 8, backgroundColor: "#8A6A4F", paddingVertical: 16, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: 26 },
-  primaryText: { color: "#fff", fontSize: 17, fontWeight: "800" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: NB.surface, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
+  chipOn: { backgroundColor: NB.textDim, borderColor: NB.textDim },
+  chipText: { color: NB.textDim, fontSize: 13, fontWeight: "600" },
+  chipTextOn: { color: NB.onPrimary },
+  primary: { flexDirection: "row", gap: 8, backgroundColor: NB.primary, paddingVertical: 16, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: 26 },
+  primaryText: { color: NB.onPrimary, fontSize: 17, fontWeight: "800" },
   disabled: { opacity: 0.35 },
-  secondary: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", paddingVertical: 15, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", marginTop: 18 },
-  secondaryText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  secondary: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", paddingVertical: 15, borderRadius: 999, borderWidth: 1, borderColor: NB.lineStrong, marginTop: 18 },
+  secondaryText: { color: NB.text, fontSize: 16, fontWeight: "700" },
   linkBtn: { alignSelf: "center", padding: 12, marginTop: 4 },
-  link: { color: "rgba(255,255,255,0.7)", fontSize: 14, textDecorationLine: "underline" },
-  waveCard: { backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 20, padding: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
-  waveTitle: { color: "#fff", fontSize: 17, fontWeight: "800", marginBottom: 6 },
-  waveSub: { color: "rgba(255,255,255,0.7)", fontSize: 13, marginTop: 6, lineHeight: 19 },
-  planCard: { backgroundColor: "rgba(94,234,212,0.1)", borderRadius: 16, padding: 14, borderWidth: 1, borderColor: "rgba(94,234,212,0.35)", marginTop: 14 },
-  planLabel: { color: "#A8CBA6", fontSize: 12, fontWeight: "800", marginBottom: 3 },
-  planText: { color: "#fff", fontSize: 16, lineHeight: 24 },
-  tool: { backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
+  link: { color: NB.textDim, fontSize: 14, textDecorationLine: "underline" },
+  waveCard: { backgroundColor: NB.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: NB.line },
+  waveTitle: { color: NB.text, fontSize: 17, fontWeight: "800", marginBottom: 6 },
+  waveSub: { color: NB.textDim, fontSize: 13, marginTop: 6, lineHeight: 19 },
+  planCard: { backgroundColor: NB.primaryDim, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: NB.primaryDim, marginTop: 14 },
+  planLabel: { color: NB.primary, fontSize: 12, fontWeight: "800", marginBottom: 3 },
+  planText: { color: NB.text, fontSize: 16, lineHeight: 24 },
+  tool: { backgroundColor: NB.surface, borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: NB.line },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   toolIcon: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  toolTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
-  toolDesc: { color: "rgba(255,255,255,0.65)", fontSize: 13, marginTop: 2, lineHeight: 18 },
+  toolTitle: { color: NB.text, fontSize: 16, fontWeight: "800" },
+  toolDesc: { color: NB.textDim, fontSize: 13, marginTop: 2, lineHeight: 18 },
   miniRow: { flexDirection: "row", gap: 8, marginTop: 12, paddingLeft: 60, paddingRight: 8 },
-  mini: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: "rgba(139,92,246,0.25)" },
-  miniText: { color: "#ddd6fe", fontSize: 12, fontWeight: "700" },
+  mini: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: NB.skyDim },
+  miniText: { color: NB.sky, fontSize: 12, fontWeight: "700" },
   quickRow: { flexDirection: "row", gap: 8, marginTop: 4 },
-  quick: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 12, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
-  quickOn: { borderColor: "#A8CBA6", backgroundColor: "rgba(94,234,212,0.08)" },
-  quickText: { color: "#E6DFD0", fontSize: 12, fontWeight: "600", textAlign: "center" },
-  talkCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.07)", marginTop: 12 },
-  talkTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
-  talkSub: { color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 2 },
-  reason: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "rgba(253,164,175,0.1)", padding: 14, borderRadius: 14 },
-  reasonText: { flex: 1, color: "#fff", fontSize: 16, fontWeight: "600", lineHeight: 23 },
+  quick: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 12, borderRadius: 14, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.surface },
+  quickOn: { borderColor: NB.primary, backgroundColor: NB.primaryDim },
+  quickText: { color: NB.textDim, fontSize: 12, fontWeight: "600", textAlign: "center" },
+  talkCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 18, backgroundColor: NB.surface, marginTop: 12 },
+  talkTitle: { color: NB.text, fontSize: 16, fontWeight: "800" },
+  talkSub: { color: NB.textDim, fontSize: 13, marginTop: 2 },
+  reason: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: NB.dangerDim, padding: 14, borderRadius: 14 },
+  reasonText: { flex: 1, color: NB.text, fontSize: 16, fontWeight: "600", lineHeight: 23 },
   addRow: { flexDirection: "row", gap: 8, alignItems: "center" },
-  input: { flex: 1, backgroundColor: "rgba(255,255,255,0.08)", color: "#fff", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 },
-  addBtn: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#C93B52", alignItems: "center", justifyContent: "center" },
+  input: { flex: 1, backgroundColor: NB.surface, color: NB.text, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 },
+  addBtn: { width: 48, height: 48, borderRadius: 14, backgroundColor: NB.danger, alignItems: "center", justifyContent: "center" },
   resultBadge: { width: 90, height: 90, borderRadius: 45, alignItems: "center", justifyContent: "center", marginTop: 12 },
-  compare: { flexDirection: "row", alignItems: "center", gap: 26, marginTop: 20, backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 28, paddingVertical: 16, borderRadius: 20 },
+  compare: { flexDirection: "row", alignItems: "center", gap: 26, marginTop: 20, backgroundColor: NB.surface, paddingHorizontal: 28, paddingVertical: 16, borderRadius: 20 },
   compareItem: { alignItems: "center" },
   compareNum: { fontSize: 48, fontWeight: "900" },
-  compareLabel: { color: "rgba(255,255,255,0.6)", fontSize: 12 },
+  compareLabel: { color: NB.textDim, fontSize: 12 },
 });

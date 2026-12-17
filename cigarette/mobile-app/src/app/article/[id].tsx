@@ -5,6 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import { ARTICLES, ACTION_STEPS } from "@/utils/planContent";
 import { useGamification } from "@/contexts/GamificationContext";
 import { api } from "@/lib/api";
+import { NB } from "@/constants/theme";
 
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -17,7 +18,7 @@ export default function ArticleScreen() {
 
   const title = articleData ? articleData.title : (stepData ? `Step ${stepData.stepNumber}: ${stepData.title}` : "ไม่พบเนื้อหา");
   const content = articleData ? articleData.content : (stepData ? stepData.content : "");
-  const color = articleData ? articleData.color : "#D9482B";
+  const color = articleData ? articleData.color : NB.primary;
 
   // Grant XP for reading an article
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function ArticleScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.topNav}>
         <Pressable onPress={() => router.replace('/(tabs)/knowledge')} style={styles.backButton}>
-          <Feather name="arrow-left" size={24} color="#1C2B26" />
+          <Feather name="arrow-left" size={24} color={NB.text} />
         </Pressable>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
@@ -76,44 +77,44 @@ export default function ArticleScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
+  safeArea: { flex: 1, backgroundColor: NB.bg },
   topNav: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 8,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(0,0,0,0.08)",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: NB.surface,
+    borderWidth: 1,
+    borderColor: NB.line,
     justifyContent: "center",
     alignItems: "center",
   },
   scroll: { flex: 1 },
-  scrollContent: { padding: 24, paddingBottom: 60 },
+  scrollContent: { padding: 24, paddingBottom: 80, width: "100%", maxWidth: 680, alignSelf: "center" },
   headerIconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 1,
+    borderColor: NB.primaryLine,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 24,
   },
-  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", marginBottom: 16, lineHeight: 36 },
+  title: { fontSize: 34, fontWeight: "800", color: NB.text, marginBottom: 16, lineHeight: 44 },
   divider: { height: 4, width: 40, borderRadius: 2, marginBottom: 24 },
   contentContainer: {
-    backgroundColor: "#ffffff",
-    padding: 20,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)"
+    paddingTop: 4,
   },
   paragraph: {
-    fontSize: 16,
-    color: "rgba(0,0,0,0.6)",
-    lineHeight: 28,
-    marginBottom: 12,
+    fontSize: 17,
+    color: NB.textDim,
+    lineHeight: 30,
+    marginBottom: 14,
   },
   listItem: {
     paddingLeft: 12,
@@ -121,6 +122,6 @@ const styles = StyleSheet.create({
   },
   boldText: {
     fontWeight: "bold",
-    color: "#1C2B26",
+    color: NB.text,
   }
 });

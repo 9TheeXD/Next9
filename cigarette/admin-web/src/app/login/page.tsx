@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { LuActivity } from "react-icons/lu";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -51,47 +50,50 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0b0f1a] px-4">
-      <div className="w-full max-w-md space-y-8 glass-card p-8 sm:p-12">
-        <div className="text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl overflow-hidden shadow-lg shadow-indigo-500/20">
-            <Image src="/logo.png" alt="Logo" width={80} height={80} className="object-cover" />
-          </div>
-          <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-white">
-            พอร์ทัลผู้ดูแลระบบ
-          </h2>
-          <p className="mt-2 text-sm text-white/50">
-            ลงชื่อเข้าใช้เพื่อเข้าถึงการวิเคราะห์ผลกระทบ
-          </p>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-nb-bg px-4">
+      {/* the breath: rings behind the card */}
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2">
+        <div className="nb-ring absolute inset-[0%]" />
+        <div className="nb-ring absolute inset-[12%]" />
+        <div className="nb-ring absolute inset-[24%]" />
+        <div className="nb-ring absolute inset-[36%]" />
+      </div>
+      <div className="relative w-full max-w-md rounded-[28px] border border-white/10 bg-nb-surface p-8 sm:p-12">
+        <div className="h-14 w-14 overflow-hidden rounded-2xl">
+          <Image src="/logo.png" alt="Next Breath" width={56} height={56} className="object-cover" />
         </div>
+        <h2 className="mt-8 text-4xl font-extrabold leading-tight text-nb-text">
+          พอร์ทัลผู้ดูแลระบบ
+        </h2>
+        <p className="mt-3 text-base text-nb-dim">
+          ลงชื่อเข้าใช้เพื่อเข้าถึงการวิเคราะห์ผลกระทบ
+        </p>
 
-        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
+        <form className="mt-10 space-y-6" onSubmit={handleLogin}>
           {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
+            <div role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
               {error}
             </div>
           )}
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-white/70">
-                รหัสผ่านผู้ดูแลระบบ
-              </label>
-              <input
-                type="password"
-                required
-                className="mt-1 block w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-white/20 outline-none transition-all focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+          <div>
+            <label htmlFor="pw" className="block text-sm font-medium text-nb-dim">
+              รหัสผ่านผู้ดูแลระบบ
+            </label>
+            <input
+              id="pw"
+              type="password"
+              required
+              autoComplete="current-password"
+              className="mt-2 block min-h-12 w-full rounded-2xl border border-white/15 bg-nb-bg px-4 py-3 text-nb-text placeholder-white/25 outline-none transition-colors focus:border-nb-primary"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
-
           <button
             type="submit"
             disabled={loading}
-            className="group relative flex w-full justify-center rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0f1a] disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center rounded-full bg-nb-primary px-4 py-3 text-base font-bold text-nb-on-primary transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "กำลังลงชื่อเข้าใช้..." : "ลงชื่อเข้าใช้"}
           </button>

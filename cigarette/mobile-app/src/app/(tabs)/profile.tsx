@@ -24,6 +24,7 @@ import { calculateStreak } from "@/utils/calculations";
 import type { APIResponse, UserProfile } from "@/types";
 import QRCode from "react-native-qrcode-svg";
 import LineSettings from "@/components/LineSettings";
+import { NB } from "@/constants/theme";
 
 interface Badge {
   id: string;
@@ -153,23 +154,23 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.scrollContent}
         
       >
+        <View pointerEvents="none" style={styles.glow} />
         <View style={styles.header}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Feather name="user" size={28} color="#1F4D3F" />
-            <Text style={styles.title}>โปรไฟล์</Text>
-          </View>
+          <Text style={styles.title}>โปรไฟล์</Text>
         </View>
 
         {/* User card */}
         <View style={styles.userCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarEmoji}>
-              🚬
-            </Text>
+          <View style={styles.avatarRing}>
+            <View style={styles.avatar}>
+              <Feather name="wind" size={30} color={NB.primary} />
+            </View>
           </View>
-          <Text style={styles.userName}>{user?.displayId}</Text>
-          <Text style={styles.userEmail}>{user?.role === "SMOKER" ? "รหัสประจำตัวผู้สูบ" : "รหัสประจำตัว"}</Text>
-          <Text style={styles.memberSince}>เป็นสมาชิกตั้งแต่ {memberSince}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.userEmail}>{user?.role === "SMOKER" ? "รหัสประจำตัวผู้สูบ" : "รหัสประจำตัว"}</Text>
+            <Text style={styles.userName}>{user?.displayId}</Text>
+            <Text style={styles.memberSince}>เป็นสมาชิกตั้งแต่ {memberSince}</Text>
+          </View>
         </View>
 
         {user?.role === "SMOKER" && (
@@ -200,15 +201,15 @@ export default function ProfileScreen() {
               onPress={() => { playClick(); router.push('/badges'); }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(167, 139, 250, 0.15)', justifyContent: 'center', alignItems: 'center' }}>
-                  <Feather name="award" size={20} color="#F0866B" />
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: NB.amberDim, justifyContent: 'center', alignItems: 'center' }}>
+                  <Feather name="award" size={20} color={NB.amber} />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#1C2B26' }}>เหรียญตราและภารกิจ</Text>
-                  <Text style={{ fontSize: 12, color: '#6B776F', marginTop: 2 }}>ดูความสำเร็จและภารกิจของคุณ</Text>
+                  <Text style={{ fontSize: 16, fontWeight: '700', color: NB.text }}>เหรียญตราและภารกิจ</Text>
+                  <Text style={{ fontSize: 14, color: NB.textMute, marginTop: 2 }}>ดูความสำเร็จและภารกิจของคุณ</Text>
                 </View>
               </View>
-              <Feather name="chevron-right" size={20} color="rgba(255,255,255,0.3)" />
+              <Feather name="chevron-right" size={20} color={NB.textMute} />
             </Pressable>
           </>
         )}
@@ -276,12 +277,12 @@ export default function ProfileScreen() {
         {/* QR Code Section */}
         <View style={[styles.settingsCard, user?.role === "EXPLORER" && { display: "none" }]}>
           <Text style={styles.settingsTitle}>สแกนเพื่อติดตาม</Text>
-          <Text style={{ fontSize: 13, color: '#6B776F', marginBottom: 16, textAlign: 'center' }}>
+          <Text style={{ fontSize: 13, color: NB.textMute, marginBottom: 16, textAlign: 'center' }}>
             {user?.role === "FAMILY" 
               ? "ให้ผู้สูบสแกน QR Code นี้เพื่อเพิ่มคุณเป็นผู้ติดตาม"
               : "ให้ผู้ติดตามสแกน QR Code นี้เพื่อเพิ่มคุณ"}
           </Text>
-          <View style={{ alignItems: 'center', backgroundColor: '#fff', padding: 16, borderRadius: 12 }}>
+          <View style={{ alignItems: 'center', backgroundColor: NB.text, padding: 16, borderRadius: NB.r.md }}>
             <QRCode 
               value={`${typeof window !== "undefined" && window.location?.origin?.startsWith("http") ? window.location.origin : process.env.EXPO_PUBLIC_APP_URL || "https://app-ciga-next9.vercel.app"}/?target=${user?.displayId}`}
               size={150}
@@ -300,7 +301,7 @@ export default function ProfileScreen() {
           }}
         >
           <View style={styles.lineIconCircle}>
-            <Feather name="message-circle" size={20} color="#ffffff" />
+            <Feather name="message-circle" size={20} color={NB.text} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.lineOaText}>คุยกับเจ้าหน้าที่ช่วยเหลือ</Text>
@@ -347,7 +348,7 @@ export default function ProfileScreen() {
               setEditing(true);
             }}
           >
-            <Feather name="edit-2" size={16} color="#F0866B" />
+            <Feather name="edit-2" size={16} color={NB.primary} />
             <Text style={styles.editButtonText}>แก้ไขโปรไฟล์</Text>
           </Pressable>
         )}
@@ -370,7 +371,7 @@ export default function ProfileScreen() {
               <Feather 
                 name={getBadgeFeatherIcon(selectedBadge?.iconName ?? "")} 
                 size={56} 
-                color="#F0866B" 
+                color={NB.primary} 
               />
             </View>
             <Text style={styles.modalName}>{selectedBadge?.name}</Text>
@@ -400,119 +401,122 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
+  safeArea: { flex: 1, backgroundColor: NB.bg },
   scroll: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 40 },
-  header: { marginBottom: 20 },
-  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", letterSpacing: -0.5 },
+  glow: { position: "absolute", top: -160, left: -120, width: 380, height: 380, borderRadius: 190, backgroundColor: NB.primaryDim, opacity: 0.45 },
+  header: { marginBottom: 20, marginTop: 8 },
+  title: { fontSize: 36, fontWeight: "800", color: NB.text, letterSpacing: -0.5 },
 
   userCard: {
+    flexDirection: "row",
     alignItems: "center",
-    padding: 24,
-    borderRadius: 24,
-    backgroundColor: "#ffffff",
+    gap: 18,
+    padding: 22,
+    borderRadius: NB.r.xl,
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
+    borderColor: NB.line,
     marginBottom: 16,
   },
   avatar: {
     width: 64,
     height: 64,
-    borderRadius: 20,
-    backgroundColor: "rgba(217,72,43,0.2)",
+    borderRadius: 32,
+    backgroundColor: NB.surfaceHi,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
   },
-  avatarEmoji: { fontSize: 28, fontWeight: "800", color: "#F0866B" },
-  userName: { fontSize: 20, fontWeight: "800", color: "#1C2B26" },
-  userEmail: { fontSize: 13, color: "#4E5B55", marginTop: 2 },
-  memberSince: { fontSize: 11, color: "rgba(0,0,0,0.3)", marginTop: 4 },
+  avatarRing: { width: 84, height: 84, borderRadius: 42, borderWidth: 1, borderColor: NB.primaryLine, backgroundColor: NB.primaryDim, alignItems: "center", justifyContent: "center" },
+  userName: { fontSize: 34, fontWeight: "800", color: NB.primary, letterSpacing: 2 },
+  userEmail: { fontSize: 14, color: NB.textDim },
+  memberSince: { fontSize: 13, color: NB.textMute, marginTop: 2 },
   editContainer: { width: "100%", marginTop: 8 },
 
   statsCard: {
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: "#ffffff",
+    padding: 20,
+    borderRadius: NB.r.xl,
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
+    borderColor: NB.line,
     marginBottom: 16,
   },
   statRow: { flexDirection: "row", alignItems: "center" },
   statItem: { flex: 1, alignItems: "center" },
-  statValue: { fontSize: 22, fontWeight: "800", color: "#1C2B26" },
-  statLabel: { fontSize: 10, color: "rgba(0,0,0,0.55)", fontWeight: "600", marginTop: 2 },
-  statDivider: { width: 1, height: 30, backgroundColor: "rgba(0,0,0,0.06)" },
+  statValue: { fontSize: 34, fontWeight: "800", color: NB.amber },
+  statLabel: { fontSize: 13, color: NB.textDim, marginTop: 2, textAlign: "center" },
+  statDivider: { width: 1, height: 40, backgroundColor: NB.line },
 
   settingsCard: {
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: "#ffffff",
+    padding: 20,
+    borderRadius: NB.r.xl,
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
-    marginBottom: 20,
+    borderColor: NB.line,
+    marginBottom: 16,
   },
-  settingsTitle: { fontSize: 15, fontWeight: "700", color: "rgba(0,0,0,0.6)", marginBottom: 14 },
+  settingsTitle: { fontSize: 20, fontWeight: "800", color: NB.text, marginBottom: 12 },
   settingRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: 8,
   },
-  settingLabel: { fontSize: 13, color: "#4E5B55" },
-  settingValue: { fontSize: 14, fontWeight: "700", color: "#1C2B26" },
+  settingLabel: { fontSize: 15, color: NB.textDim, flex: 1, paddingRight: 12 },
+  settingValue: { fontSize: 16, fontWeight: "700", color: NB.text },
   settingInput: {
     borderRadius: 10,
-    backgroundColor: "#F6F0E4",
+    backgroundColor: NB.bg,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
+    borderColor: NB.line,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
-    color: "#1C2B26",
-    width: 100,
+    paddingVertical: 10,
+    minHeight: 48,
+    fontSize: 16,
+    color: NB.text,
+    width: 120,
     textAlign: "right",
   },
 
   input: {
     borderRadius: 14,
-    backgroundColor: "#F6F0E4",
+    backgroundColor: NB.bg,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
+    borderColor: NB.line,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 15,
-    color: "#1C2B26",
+    color: NB.text,
   },
 
   editActions: { flexDirection: "row", gap: 12, marginBottom: 12 },
-  actionButton: { paddingVertical: 14, borderRadius: 16, alignItems: "center" },
-  editButton: { backgroundColor: "rgba(217,72,43,0.15)", borderWidth: 1, borderColor: "rgba(217,72,43,0.3)" },
-  editButtonText: { fontSize: 14, fontWeight: "700", color: "#F0866B" },
-  saveButton: { flex: 1, backgroundColor: "#D9482B" },
-  saveButtonText: { fontSize: 14, fontWeight: "700", color: "#ffffff" },
-  cancelButton: { flex: 1, backgroundColor: "#F6F0E4" },
-  cancelButtonText: { fontSize: 14, fontWeight: "700", color: "#4E5B55" },
+  actionButton: { minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center" },
+  editButton: { backgroundColor: "rgba(94,224,193,0.15)", borderWidth: 1, borderColor: "rgba(94,224,193,0.3)" },
+  editButtonText: { fontSize: 16, fontWeight: "700", color: NB.primary },
+  saveButton: { flex: 1, backgroundColor: NB.primary },
+  saveButtonText: { fontSize: 16, fontWeight: "800", color: NB.onPrimary },
+  cancelButton: { flex: 1, backgroundColor: NB.bg },
+  cancelButtonText: { fontSize: 16, fontWeight: "700", color: NB.textDim },
   logoutButton: {
-    backgroundColor: "rgba(248,113,113,0.1)",
+    backgroundColor: "rgba(255,122,107,0.1)",
     borderWidth: 1,
-    borderColor: "rgba(248,113,113,0.25)",
+    borderColor: "rgba(255,122,107,0.25)",
     marginTop: 4,
   },
 
-  logoutButtonText: { fontSize: 14, fontWeight: "700", color: "#E27468" },
+  logoutButtonText: { fontSize: 16, fontWeight: "700", color: NB.danger },
 
   progressBar: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#F6F0E4",
+    backgroundColor: NB.bg,
     marginBottom: 20,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
     borderRadius: 3,
-    backgroundColor: "#F0866B",
+    backgroundColor: NB.primaryDim,
   },
   grid: {
     flexDirection: "row",
@@ -523,24 +527,24 @@ const styles = StyleSheet.create({
     width: "47%",
     padding: 16,
     borderRadius: 18,
-    backgroundColor: "#ffffff",
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
+    borderColor: NB.line,
     alignItems: "center",
     gap: 6,
   },
   badgeCardEarned: {
-    backgroundColor: "rgba(167,139,250,0.08)",
-    borderColor: "rgba(167,139,250,0.2)",
+    backgroundColor: "rgba(143,211,255,0.08)",
+    borderColor: "rgba(143,211,255,0.2)",
   },
   badgeIcon: { alignItems: "center", justifyContent: "center" },
   badgeIconLocked: { opacity: 0.3 },
-  badgeName: { fontSize: 13, fontWeight: "700", color: "#1C2B26", textAlign: "center" },
-  badgeNameLocked: { color: "rgba(0,0,0,0.55)" },
+  badgeName: { fontSize: 14, fontWeight: "700", color: NB.text, textAlign: "center" },
+  badgeNameLocked: { color: NB.textDim },
   
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: NB.scrim,
     justifyContent: "center",
     alignItems: "center",
     padding: 32,
@@ -548,20 +552,20 @@ const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     borderRadius: 24,
-    backgroundColor: "#ffffff",
+    backgroundColor: NB.surface,
     padding: 28,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
+    borderColor: NB.line,
   },
   modalIcon: { marginBottom: 12 },
-  modalName: { fontSize: 22, fontWeight: "800", color: "#1C2B26", marginBottom: 8 },
-  modalDesc: { fontSize: 14, color: "#4E5B55", textAlign: "center", lineHeight: 20 },
-  modalDivider: { height: 1, backgroundColor: "rgba(0,0,0,0.06)", width: "100%", marginVertical: 16 },
-  modalCriteria: { fontSize: 13, color: "#F0866B", fontWeight: "600" },
-  modalCategory: { fontSize: 11, color: "#6B776F", marginTop: 4, textTransform: "uppercase", letterSpacing: 1 },
-  modalClose: { marginTop: 20, paddingVertical: 12, paddingHorizontal: 32, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.06)" },
-  modalCloseText: { fontSize: 14, fontWeight: "600", color: "#1C2B26" },
+  modalName: { fontSize: 22, fontWeight: "800", color: NB.text, marginBottom: 8 },
+  modalDesc: { fontSize: 16, color: NB.textDim, textAlign: "center", lineHeight: 24 },
+  modalDivider: { height: 1, backgroundColor: "rgba(244,238,226,0.06)", width: "100%", marginVertical: 16 },
+  modalCriteria: { fontSize: 13, color: NB.primary, fontWeight: "600" },
+  modalCategory: { fontSize: 13, color: NB.textMute, marginTop: 4 },
+  modalClose: { marginTop: 20, minHeight: 48, justifyContent: "center", paddingHorizontal: 32, borderRadius: NB.r.pill, backgroundColor: "rgba(244,238,226,0.06)" },
+  modalCloseText: { fontSize: 16, fontWeight: "600", color: NB.text },
   lineOaButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -582,13 +586,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   lineOaText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "700",
-    color: "#1C2B26",
+    color: NB.text,
   },
   lineOaSubText: {
-    fontSize: 12,
-    color: "#6B776F",
+    fontSize: 14,
+    color: NB.textMute,
     marginTop: 2,
   },
 });

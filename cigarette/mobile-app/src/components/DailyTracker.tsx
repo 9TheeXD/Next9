@@ -19,9 +19,11 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 import { getMotivationalMessage } from "@/utils/calculations";
 import { api } from "@/lib/api";
+import { NB } from "@/constants/theme";
+import { BreathRings, DuskGlow } from "@/components/DuskRings";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const COUNTER_SIZE = Math.min(SCREEN_WIDTH * 0.55, 240);
+const COUNTER_SIZE = Math.min(SCREEN_WIDTH * 0.58, 240);
 
 interface DailyTrackerProps {
   baseline: number | null;
@@ -70,7 +72,7 @@ export default function DailyTracker({
     borderColor: interpolateColor(
       colorProgress.value,
       [0, 0.5, 1],
-      ["#3F8F66", "#E9A23B", "#C93B2E"]
+      [NB.primary, NB.amber, NB.danger]
     ),
   }));
 
@@ -134,10 +136,10 @@ export default function DailyTracker({
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      {/* Header: left-aligned, the date sits under the title */}
       <View style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Feather name="activity" size={28} color="#D9482B" />
+        <View style={styles.titleRow}>
+          <Feather name="activity" size={22} color={NB.primary} />
           <Text style={styles.title}>ตัวติดตามวันนี้</Text>
         </View>
         <Text style={styles.subtitle}>
@@ -149,15 +151,17 @@ export default function DailyTracker({
         </Text>
       </View>
 
-      {/* Counter Circle */}
+      {/* The dial: breath rings behind, ring colour follows how today compares to the baseline */}
       <View style={styles.counterWrapper}>
+        <DuskGlow size={COUNTER_SIZE * 2.1} style={styles.glow} />
+        <BreathRings size={COUNTER_SIZE} style={styles.rings} />
         <Animated.View
           style={[styles.counterOuter, counterBorderStyle, counterAnimatedStyle]}
         >
           <View style={styles.counterInner}>
             <Text style={styles.counterLabel}>{smokingType === "POD" ? "จำนวนพัฟ (Pod)" : "จำนวนบุหรี่"}</Text>
             {isLoading ? (
-              <ActivityIndicator size="large" color="#D9482B" style={{ marginVertical: 10 }} />
+              <ActivityIndicator size="large" color={NB.primary} style={{ marginVertical: 10 }} />
             ) : (
               <Text style={styles.counterNumber}>{count}</Text>
             )}
@@ -166,52 +170,26 @@ export default function DailyTracker({
         </Animated.View>
       </View>
 
-      {/* +/- Buttons */}
+      {/* +/- buttons */}
       <View style={styles.buttonRow}>
         <AnimatedPressable
           onPress={handleDecrement}
-          style={[styles.circleButton, styles.decrementButton]}
+          style={styles.circleButton}
           accessibilityLabel="Decrease cigarette count"
           accessibilityRole="button"
         >
-          <Text style={styles.circleButtonText}>−</Text>
+          <Feather name="minus" size={26} color={NB.text} />
         </AnimatedPressable>
 
         <AnimatedPressable
           onPress={handleIncrement}
-          style={[styles.circleButton, styles.incrementButton]}
+          style={styles.circleButton}
           accessibilityLabel="Increase cigarette count"
           accessibilityRole="button"
         >
-          <Text style={styles.circleButtonText}>+</Text>
+          <Feather name="plus" size={26} color={NB.text} />
         </AnimatedPressable>
       </View>
-
-      {/* Motivational Message */}
-      <View style={styles.messageContainer}>
-        <Text style={styles.message}>{message}</Text>
-      </View>
-
-      {/* Save Button */}
-      <AnimatedPressable
-        onPress={handleSave}
-        disabled={isSaving}
-        style={[
-          styles.saveButton,
-          saved && styles.saveButtonSaved,
-          saveButtonStyle,
-        ]}
-        accessibilityLabel="Save today's log"
-        accessibilityRole="button"
-      >
-        {isSaving ? (
-          <ActivityIndicator color="#fff" size="small" />
-        ) : (
-          <Text style={styles.saveButtonText}>
-            {saved ? "✓ บันทึกแล้ว" : "บันทึกข้อมูลวันนี้"}
-          </Text>
-        )}
-      </AnimatedPressable>
 
       {/* Quick-set pills */}
       <View style={styles.quickSetRow}>
@@ -223,179 +201,102 @@ export default function DailyTracker({
               setSaved(false);
             }}
             style={[styles.quickPill, count === val && styles.quickPillActive]}
+            accessibilityRole="button"
+            accessibilityLabel={`ตั้งเป็น ${val}`}
           >
-            <Text
-              style={[
-                styles.quickPillText,
-                count === val && styles.quickPillTextActive,
-              ]}
-            >
-              {val}
-            </Text>
+            <Text style={[styles.quickPillText, count === val && styles.quickPillTextActive]}>{val}</Text>
           </Pressable>
         ))}
       </View>
+
+      {/* Motivational message */}
+      <View style={styles.messageContainer}>
+        <Text style={styles.message}>{message}</Text>
+      </View>
+
+      {/* Save */}
+      <AnimatedPressable
+        onPress={handleSave}
+        disabled={isSaving}
+        style={[styles.saveButton, saved && styles.saveButtonSaved, saveButtonStyle]}
+        accessibilityLabel="Save today's log"
+        accessibilityRole="button"
+      >
+        {isSaving ? (
+          <ActivityIndicator color={NB.onPrimary} size="small" />
+        ) : (
+          <>
+            {saved ? <Feather name="check" size={20} color={NB.primary} /> : null}
+            <Text style={[styles.saveButtonText, saved && styles.saveButtonTextSaved]}>
+              {saved ? "บันทึกแล้ว" : "บันทึกข้อมูลวันนี้"}
+            </Text>
+          </>
+        )}
+      </AnimatedPressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 24,
-    paddingTop: 16,
-  },
-  header: {
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: "#1C2B26",
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: "#4E5B55",
-    marginTop: 4,
-  },
-  counterWrapper: {
-    alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 20,
-  },
+  container: { flex: 1, paddingHorizontal: 24, paddingTop: 32, overflow: "hidden" },
+  header: { marginBottom: 8 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  title: { fontFamily: NB.font, fontSize: 34, fontWeight: "800", color: NB.text, letterSpacing: -0.5, lineHeight: 42 },
+  subtitle: { fontFamily: NB.font, fontSize: 15, color: NB.textMute, marginTop: 2 },
+  counterWrapper: { alignItems: "center", justifyContent: "center", marginTop: 36, marginBottom: 36, height: COUNTER_SIZE },
+  glow: { position: "absolute" },
+  rings: { position: "absolute" },
   counterOuter: {
     width: COUNTER_SIZE,
     height: COUNTER_SIZE,
     borderRadius: COUNTER_SIZE / 2,
-    borderWidth: 4,
+    borderWidth: 3,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#ffffff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
-    elevation: 10,
+    backgroundColor: NB.bg2,
   },
-  counterInner: {
-    alignItems: "center",
-  },
-  counterLabel: {
-    fontSize: 12,
-    color: "#4E5B55",
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 1.5,
-  },
-  counterNumber: {
-    fontSize: 72,
-    fontWeight: "900",
-    color: "#1C2B26",
-    lineHeight: 84,
-  },
-  counterToday: {
-    fontSize: 14,
-    color: "rgba(0,0,0,0.55)",
-    fontWeight: "500",
-  },
-  buttonRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 40,
-    marginVertical: 16,
-  },
+  counterInner: { alignItems: "center" },
+  counterLabel: { fontFamily: NB.font, fontSize: 14, color: NB.textDim, fontWeight: "600" },
+  counterNumber: { fontFamily: NB.font, fontSize: 88, fontWeight: "800", color: NB.text, lineHeight: 100 },
+  counterToday: { fontFamily: NB.font, fontSize: 15, color: NB.textMute, fontWeight: "500" },
+  buttonRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 56, marginBottom: 20 },
   circleButton: {
     width: 64,
     height: 64,
     borderRadius: 32,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  decrementButton: {
-    backgroundColor: "#C93B2E",
-    borderWidth: 0,
-    borderColor: "transparent",
-  },
-  incrementButton: {
-    backgroundColor: "#3F8F66",
-    borderWidth: 0,
-    borderColor: "transparent",
-  },
-  circleButtonText: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: "#ffffff",
-    lineHeight: 36,
-  },
-  messageContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderRadius: 16,
-    backgroundColor: "#ffffff",
-    marginVertical: 12,
-    maxWidth: 340,
-  },
-  message: {
-    fontSize: 14,
-    color: "rgba(0,0,0,0.6)",
-    textAlign: "center",
-    lineHeight: 20,
-  },
-  saveButton: {
-    marginTop: 16,
-    paddingVertical: 16,
-    paddingHorizontal: 48,
-    borderRadius: 16,
-    backgroundColor: "#D9482B",
-    shadowColor: "#D9482B",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 8,
-    minWidth: 220,
-    alignItems: "center",
-  },
-  saveButtonSaved: {
-    backgroundColor: "#2E7A5C",
-    shadowColor: "#2E7A5C",
-  },
-  saveButtonText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#ffffff",
-    letterSpacing: 0.3,
-  },
-  quickSetRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 20,
-  },
-  quickPill: {
-    paddingVertical: 8,
-    paddingHorizontal: 18,
-    borderRadius: 20,
-    backgroundColor: "#F6F0E4",
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
+    borderColor: NB.lineStrong,
   },
-  quickPillActive: {
-    backgroundColor: "rgba(217,72,43,0.2)",
-    borderColor: "rgba(217,72,43,0.4)",
+  quickSetRow: { flexDirection: "row", justifyContent: "center", gap: 10, marginBottom: 24 },
+  quickPill: {
+    minWidth: 48,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: NB.r.pill,
+    backgroundColor: NB.surface,
+    borderWidth: 1,
+    borderColor: NB.line,
   },
-  quickPillText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#4E5B55",
+  quickPillActive: { backgroundColor: NB.primaryDim, borderColor: NB.primaryLine },
+  quickPillText: { fontFamily: NB.font, fontSize: 16, fontWeight: "700", color: NB.textDim },
+  quickPillTextActive: { color: NB.primary },
+  messageContainer: { paddingLeft: 16, borderLeftWidth: 3, borderLeftColor: NB.primaryLine, marginBottom: 24 },
+  message: { fontFamily: NB.font, fontSize: 16, color: NB.textDim, lineHeight: 25 },
+  saveButton: {
+    minHeight: 58,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: NB.r.pill,
+    backgroundColor: NB.primary,
   },
-  quickPillTextActive: {
-    color: "#F0866B",
-  },
+  saveButtonSaved: { backgroundColor: NB.primaryDim, borderWidth: 1, borderColor: NB.primaryLine },
+  saveButtonText: { fontFamily: NB.font, fontSize: 18, fontWeight: "800", color: NB.onPrimary },
+  saveButtonTextSaved: { color: NB.primary },
 });

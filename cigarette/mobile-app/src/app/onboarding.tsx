@@ -5,6 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { useAlert } from "@/contexts/AlertContext";
 import { useAuth } from "@/contexts/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { NB } from "@/constants/theme";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/api";
 
@@ -184,11 +185,11 @@ function DynamicField({
   return (
     <View 
       nativeID={`field-${field.key}`}
-      style={[styles.formSection, hasError && { borderColor: '#C93B2E', borderWidth: 2 }]}
+      style={[styles.formSection, hasError && { borderColor: NB.danger, borderWidth: 2 }]}
     >
       <Text style={styles.question}>
         {field.label}{' '}
-        {field.required && <Text style={{ color: '#C93B2E' }}>(จำเป็น)</Text>}
+        {field.required && <Text style={{ color: NB.danger }}>(จำเป็น)</Text>}
       </Text>
       
       {field.type === 'text' ? (
@@ -216,7 +217,7 @@ function DynamicField({
       )}
 
       {hasError && (
-        <Text style={{ color: '#C93B2E', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+        <Text style={{ color: NB.danger, fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
           กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
         </Text>
       )}
@@ -228,9 +229,9 @@ function DynamicField({
               onChange('');
               if (onOtherChange) onOtherChange('');
             }}
-            style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EFE8DA', borderRadius: 6 }}
+            style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: NB.surfaceHi, borderRadius: 6 }}
           >
-            <Text style={{ color: '#6B776F', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+            <Text style={{ color: NB.textDim, fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
           </Pressable>
         </View>
       )}
@@ -670,7 +671,7 @@ export default function OnboardingWizard() {
       <View style={styles.page}>
         <Text style={styles.pageTitle}>{config.basicInfo.title}</Text>
         <View style={styles.privacyCard}>
-          <Feather name="shield" size={18} color="#1F4D3F" style={{ marginTop: 2 }} />
+          <Feather name="shield" size={18} color={NB.primary} style={{ marginTop: 2 }} />
           <Text style={styles.privacyCardText}>
             ตอบเท่าที่สบายใจ ข้อไหนไม่อยากตอบก็ข้ามได้ ไม่ต้องบอกชื่อจริง เบอร์โทร หรือที่อยู่ คำตอบใช้ปรับแอปให้เหมาะกับคุณ และดูเป็นภาพรวมโดยไม่ระบุตัวตน
           </Text>
@@ -727,11 +728,11 @@ export default function OnboardingWizard() {
           <View 
             key={q.key} 
             nativeID={`field-${q.key}`}
-            style={[styles.formSection, errors[q.key] && { borderColor: '#C93B2E', borderWidth: 2 }]}
+            style={[styles.formSection, errors[q.key] && { borderColor: NB.danger, borderWidth: 2 }]}
           >
             <Text style={styles.question}>
               {i + 1}. {q.label}{' '}
-              {q.required && <Text style={{ color: '#C93B2E' }}>(จำเป็น)</Text>}
+              {q.required && <Text style={{ color: NB.danger }}>(จำเป็น)</Text>}
             </Text>
             <RadioGroup
               options={q.options.map(o => o.text)}
@@ -740,7 +741,7 @@ export default function OnboardingWizard() {
             />
             
             {errors[q.key] && (
-              <Text style={{ color: '#C93B2E', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+              <Text style={{ color: NB.danger, fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
                 กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
               </Text>
             )}
@@ -749,9 +750,9 @@ export default function OnboardingWizard() {
               <View style={{ alignItems: 'flex-end', marginTop: 12 }}>
                 <Pressable 
                   onPress={() => updateForm(q.key, '')}
-                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EFE8DA', borderRadius: 6 }}
+                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: NB.surfaceHi, borderRadius: 6 }}
                 >
-                  <Text style={{ color: '#6B776F', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+                  <Text style={{ color: NB.textDim, fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
                 </Pressable>
               </View>
             )}
@@ -762,11 +763,11 @@ export default function OnboardingWizard() {
           <View 
             key={field.key} 
             nativeID={`field-${field.key}`}
-            style={[styles.formSection, errors[field.key] && { borderColor: '#C93B2E', borderWidth: 2 }]}
+            style={[styles.formSection, errors[field.key] && { borderColor: NB.danger, borderWidth: 2 }]}
           >
             <Text style={styles.question}>
               {ftnd.questions.length + i + 1}. {field.label}{' '}
-              {field.required && <Text style={{ color: '#C93B2E' }}>(จำเป็น)</Text>}
+              {field.required && <Text style={{ color: NB.danger }}>(จำเป็น)</Text>}
             </Text>
             <RadioGroup
               options={field.options || []}
@@ -775,7 +776,7 @@ export default function OnboardingWizard() {
             />
 
             {errors[field.key] && (
-              <Text style={{ color: '#C93B2E', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+              <Text style={{ color: NB.danger, fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
                 กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
               </Text>
             )}
@@ -784,9 +785,9 @@ export default function OnboardingWizard() {
               <View style={{ alignItems: 'flex-end', marginTop: 12 }}>
                 <Pressable 
                   onPress={() => updateForm(field.key, '')}
-                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EFE8DA', borderRadius: 6 }}
+                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: NB.surfaceHi, borderRadius: 6 }}
                 >
-                  <Text style={{ color: '#6B776F', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+                  <Text style={{ color: NB.textDim, fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
                 </Pressable>
               </View>
             )}
@@ -914,8 +915,8 @@ export default function OnboardingWizard() {
           {exposure.isHeavyDaily && (
             <View style={styles.heavyAlert}>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                <Feather name="alert-circle" size={16} color="#991b1b" style={{ marginRight: 6 }} />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#991b1b' }}>
+                <Feather name="alert-circle" size={16} color={NB.danger} style={{ marginRight: 6 }} />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: NB.danger }}>
                   ข้อสังเกตทางการแพทย์: กลุ่มสูบปริมาณสูง (Heavy Smoker)
                 </Text>
               </View>
@@ -972,7 +973,7 @@ export default function OnboardingWizard() {
     <View style={styles.page}>
       <Text style={styles.pageTitle}>สรุปข้อมูล</Text>
       <View style={styles.infoCard}>
-        <Feather name="heart" size={48} color="#C93B52" style={{ alignSelf: 'center', marginBottom: 16 }} />
+        <Feather name="heart" size={48} color={NB.danger} style={{ alignSelf: 'center', marginBottom: 16 }} />
         <Text style={styles.subtitle}>ขอบคุณที่ห่วงใยคนที่คุณรัก</Text>
 
         <Text style={styles.summaryText}>ความสัมพันธ์: {form.relationship}</Text>
@@ -982,11 +983,11 @@ export default function OnboardingWizard() {
           <Text style={styles.question}>รหัสเชื่อมต่อของผู้สูบ (4 หลัก)</Text>
           <Text style={styles.tipText}>หากยังไม่มีรหัส สามารถกดเริ่มติดตามแล้วกลับมาใส่ภายหลังได้</Text>
           <TextInput
-            style={[styles.textInput, { fontSize: 24, textAlign: 'center', letterSpacing: 8, color: '#34433C' }]}
+            style={[styles.textInput, { fontSize: 24, textAlign: 'center', letterSpacing: 8, color: NB.text }]}
             value={form.smokerCode || ''}
             onChangeText={(t: string) => updateForm('smokerCode', t.replace(/[^0-9]/g, ''))}
             placeholder="0000"
-            placeholderTextColor="#D8D2C4"
+            placeholderTextColor={NB.textMute}
             maxLength={4}
             keyboardType="number-pad"
           />
@@ -1029,7 +1030,7 @@ export default function OnboardingWizard() {
   if (!config) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
-        <Feather name="wifi-off" size={48} color="#A3ACA5" />
+        <Feather name="wifi-off" size={48} color={NB.textMute} />
         <Text style={[styles.pageTitle, { textAlign: 'center', marginTop: 16 }]}>ไม่สามารถโหลดแบบฟอร์มได้</Text>
         <Text style={[styles.subtitle, { textAlign: 'center' }]}>กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่</Text>
         <Pressable style={[styles.primaryButton, { marginTop: 24 }]} onPress={() => router.replace('/login')}>
@@ -1043,7 +1044,7 @@ export default function OnboardingWizard() {
     <View style={styles.container}>
       <View style={styles.headerArea}>
         <Pressable style={styles.backButton} onPress={handleBack} accessibilityLabel="ย้อนกลับ">
-          <Feather name="arrow-left" size={24} color="#10201B" />
+          <Feather name="arrow-left" size={24} color={NB.text} />
         </Pressable>
         <Text style={styles.headerTitle}>
           ขั้นตอนที่ {Math.max(1, stepList.indexOf(step) + 1)}/{stepList.length}
@@ -1089,7 +1090,7 @@ export default function OnboardingWizard() {
           ) : isSmoker ? (
             <View style={{ width: '100%', gap: 8 }}>
               <Pressable style={styles.primaryButton} onPress={handleSubmit} disabled={loading}>
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>เริ่มต้นเส้นทางเลิกบุหรี่</Text>}
+                {loading ? <ActivityIndicator color={NB.onPrimary} /> : <Text style={styles.primaryButtonText}>เริ่มต้นเส้นทางเลิกบุหรี่</Text>}
               </Pressable>
 
               {calculateFTND() >= config.riskAssessment.hotlineThreshold && (
@@ -1097,8 +1098,8 @@ export default function OnboardingWizard() {
                   style={styles.secondaryButton}
                   onPress={() => Linking.openURL(`tel:${config.riskAssessment.hotlineNumber}`)}
                 >
-                  <Feather name="phone-call" size={18} color="#C93B2E" style={{ marginRight: 8 }} />
-                  <Text style={[styles.secondaryButtonText, { color: '#C93B2E' }]}>
+                  <Feather name="phone-call" size={18} color={NB.danger} style={{ marginRight: 8 }} />
+                  <Text style={[styles.secondaryButtonText, { color: NB.danger }]}>
                     โทรสายด่วนเลิกบุหรี่ {config.riskAssessment.hotlineNumber} (โทรฟรี 24 ชม.)
                   </Text>
                 </Pressable>
@@ -1106,7 +1107,7 @@ export default function OnboardingWizard() {
             </View>
           ) : (
             <Pressable style={styles.primaryButton} onPress={handleSubmit} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>{form.smokerCode && form.smokerCode.length > 0 ? 'เริ่มติดตาม' : 'ข้าม'}</Text>}
+              {loading ? <ActivityIndicator color={NB.onPrimary} /> : <Text style={styles.primaryButtonText}>{form.smokerCode && form.smokerCode.length > 0 ? 'เริ่มติดตาม' : 'ข้าม'}</Text>}
             </Pressable>
           )}
         </View>
@@ -1115,116 +1116,79 @@ export default function OnboardingWizard() {
   );
 }
 
+const font = NB.font;
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F0E4' },
+  container: { flex: 1, backgroundColor: NB.bg },
   headerArea: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: Platform.OS === 'ios' ? 60 : 40, paddingBottom: 16 },
-  backButton: { position: 'absolute', left: 20, top: Platform.OS === 'ios' ? 60 : 40, zIndex: 10 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 'bold', color: '#6B776F' },
-  progressContainer: { height: 4, backgroundColor: '#E6DFD0', width: '100%' },
-  progressBar: { height: '100%', backgroundColor: '#D9482B' },
+  backButton: { position: 'absolute', left: 12, top: Platform.OS === 'ios' ? 54 : 28, zIndex: 10, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: font, fontSize: 15, fontWeight: '600', color: NB.textDim },
+  progressContainer: { height: 4, backgroundColor: NB.line, width: '100%' },
+  progressBar: { height: '100%', backgroundColor: NB.primary },
   scrollContainer: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 60, maxWidth: 600, alignSelf: 'center', width: '100%' },
   page: { flex: 1 },
-  pageTitle: { fontSize: 24, fontWeight: 'bold', color: '#10201B', marginBottom: 8 },
-  subtitle: { fontSize: 14, color: '#6B776F', marginBottom: 24 },
-  formSection: { backgroundColor: '#fff', padding: 20, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: '#E6DFD0' },
-  question: { fontSize: 16, fontWeight: '600', color: '#10201B', marginBottom: 12 },
-  radioGroup: { flexDirection: 'column', gap: 12 },
-  radioItem: { flexDirection: 'row', alignItems: 'center' },
-  radioCircle: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#D8D2C4', marginRight: 12 },
-  radioCircleSelected: { borderColor: '#D9482B', borderWidth: 6 },
-  checkboxSquare: { width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: '#D8D2C4', marginRight: 12 },
-  checkboxSquareSelected: { borderColor: '#D9482B', backgroundColor: '#D9482B' },
-  radioText: { fontSize: 16, color: '#34433C' },
+  pageTitle: { fontFamily: font, fontSize: 32, lineHeight: 42, fontWeight: '800', color: NB.text, marginBottom: 8 },
+  subtitle: { fontFamily: font, fontSize: 16, lineHeight: 24, color: NB.textDim, marginBottom: 24 },
+  formSection: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, marginBottom: 16, borderWidth: 1, borderColor: NB.line },
+  question: { fontFamily: font, fontSize: 17, lineHeight: 25, fontWeight: '600', color: NB.text, marginBottom: 14 },
+  radioGroup: { flexDirection: 'column', gap: 4 },
+  radioItem: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
+  radioCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: NB.lineStrong, marginRight: 14 },
+  radioCircleSelected: { borderColor: NB.primary, borderWidth: 7 },
+  checkboxSquare: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: NB.lineStrong, marginRight: 14 },
+  checkboxSquareSelected: { borderColor: NB.primary, backgroundColor: NB.primary },
+  radioText: { flex: 1, fontFamily: font, fontSize: 16, lineHeight: 24, color: NB.text },
   otherContainer: { flexDirection: 'column', marginTop: 4 },
-  textInput: { borderBottomWidth: 1, borderBottomColor: '#D8D2C4', paddingVertical: 8, fontSize: 16, color: '#34433C', marginTop: 8 },
-  nextButton: { backgroundColor: '#D9482B', paddingVertical: 16, borderRadius: 12, alignItems: 'center', marginTop: 24 },
-  nextButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  primaryButton: { 
-    backgroundColor: '#D9482B', 
-    paddingVertical: 16, 
-    borderRadius: 14, 
-    alignItems: 'center', 
-    width: '100%',
-    shadowColor: '#B33A20',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  skipButton: { paddingVertical: 10, alignItems: 'center' },
-  skipButtonText: { color: '#8F2B17', fontSize: 14, fontWeight: '600' },
-  privacyCard: { flexDirection: 'row', gap: 10, backgroundColor: 'rgba(15,118,110,0.08)', borderRadius: 12, padding: 14, marginBottom: 16 },
-  privacyCardText: { flex: 1, color: '#1F4D3F', fontSize: 13, lineHeight: 20 },
-  primaryButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  secondaryButton: { 
-    flexDirection: 'row', 
-    justifyContent: 'center', 
-    backgroundColor: '#fff', 
-    paddingVertical: 14, 
-    borderRadius: 14, 
-    alignItems: 'center', 
-    borderWidth: 1, 
-    borderColor: '#fca5a5',
-    width: '100%',
-  },
-  secondaryButtonText: { fontSize: 14, fontWeight: 'bold' },
-  stickyFooter: {
-    backgroundColor: '#ffffff',
-    borderTopWidth: 1,
-    borderTopColor: '#E6DFD0',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: Platform.OS === 'ios' ? 32 : 16,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: -5 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 10,
-    width: '100%',
-    zIndex: 50,
-  },
-  stickyFooterInner: {
-    maxWidth: 600,
-    width: '100%',
-    alignSelf: 'center',
-  },
+  textInput: { fontFamily: font, borderBottomWidth: 1, borderBottomColor: NB.lineStrong, paddingVertical: 10, fontSize: 17, color: NB.text, marginTop: 8 },
+  nextButton: { backgroundColor: NB.primary, minHeight: 56, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  nextButtonText: { fontFamily: font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
+  primaryButton: { backgroundColor: NB.primary, minHeight: 56, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center', width: '100%' },
+  skipButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  skipButtonText: { fontFamily: font, color: NB.primary, fontSize: 15, fontWeight: '600' },
+  privacyCard: { flexDirection: 'row', gap: 12, backgroundColor: NB.primaryDim, borderRadius: NB.r.md, padding: 16, marginBottom: 16 },
+  privacyCardText: { flex: 1, fontFamily: font, color: NB.textDim, fontSize: 14, lineHeight: 22 },
+  primaryButtonText: { fontFamily: font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
+  secondaryButton: { flexDirection: 'row', justifyContent: 'center', backgroundColor: 'transparent', minHeight: 52, borderRadius: NB.r.pill, alignItems: 'center', borderWidth: 1, borderColor: NB.danger, width: '100%' },
+  secondaryButtonText: { fontFamily: font, fontSize: 15, fontWeight: '700' },
+  stickyFooter: { backgroundColor: NB.bg2, borderTopWidth: 1, borderTopColor: NB.line, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Platform.OS === 'ios' ? 32 : 16, width: '100%', zIndex: 50 },
+  stickyFooterInner: { maxWidth: 600, width: '100%', alignSelf: 'center' },
   scoreContainer: { alignItems: 'center', marginVertical: 24 },
-  scoreCircle: { width: 120, height: 120, borderRadius: 60, borderWidth: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  scoreText: { fontSize: 32, fontWeight: 'bold', color: '#10201B' },
-  levelText: { fontSize: 20, fontWeight: 'bold' },
-  infoCard: { backgroundColor: '#fff', padding: 20, borderRadius: 12, borderWidth: 1, borderColor: '#E6DFD0', marginBottom: 16 },
-  detailText: { fontSize: 14, color: '#4E5B55', lineHeight: 22 },
-  tipsTitle: { fontSize: 16, fontWeight: '600', color: '#10201B', marginTop: 16, marginBottom: 8 },
-  tipRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-  tipText: { fontSize: 14, color: '#4E5B55', flex: 1 },
-  refText: { fontSize: 12, color: '#A3ACA5', marginTop: 16, fontStyle: 'italic' },
-  summaryText: { fontSize: 16, color: '#34433C', marginBottom: 8, fontWeight: '500' },
-  sectionHeader: { fontSize: 18, fontWeight: '700', color: '#10201B', marginTop: 24, marginBottom: 4 },
-  sectionSubheader: { fontSize: 13, color: '#6B776F', marginBottom: 14 },
-  exposureCard: { backgroundColor: '#FAF6EE', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#D8D2C4', marginBottom: 16 },
+  scoreCircle: { width: 128, height: 128, borderRadius: 64, borderWidth: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  scoreText: { fontFamily: font, fontSize: 36, fontWeight: '800', color: NB.text },
+  levelText: { fontFamily: font, fontSize: 22, fontWeight: '800' },
+  infoCard: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
+  detailText: { fontFamily: font, fontSize: 15, color: NB.textDim, lineHeight: 24 },
+  tipsTitle: { fontFamily: font, fontSize: 17, fontWeight: '700', color: NB.text, marginTop: 16, marginBottom: 8 },
+  tipRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  tipText: { fontFamily: font, fontSize: 15, color: NB.textDim, flex: 1, lineHeight: 22 },
+  refText: { fontFamily: font, fontSize: 13, color: NB.textMute, marginTop: 16 },
+  summaryText: { fontFamily: font, fontSize: 16, color: NB.text, marginBottom: 8, fontWeight: '500' },
+  sectionHeader: { fontFamily: font, fontSize: 20, fontWeight: '800', color: NB.text, marginTop: 28, marginBottom: 4 },
+  sectionSubheader: { fontFamily: font, fontSize: 14, color: NB.textDim, marginBottom: 14 },
+  exposureCard: { backgroundColor: NB.bg2, padding: 16, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
   exposureGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
   exposureItem: { flex: 1, alignItems: 'center' },
-  exposureValue: { fontSize: 17, fontWeight: '700', color: '#10201B' },
-  exposureLabel: { fontSize: 12, color: '#6B776F', marginTop: 4 },
-  heavyAlert: { backgroundColor: '#fef2f2', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#fecaca', marginTop: 12 },
-  heavyAlertText: { fontSize: 12, color: '#991b1b', lineHeight: 18, fontWeight: '500' },
-  diseaseCard: { backgroundColor: '#fff', padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#E6DFD0', marginBottom: 14, shadowColor: 'rgba(0,0,0,0.03)', shadowOffset: { width: 0, height: 2 }, shadowRadius: 6, elevation: 1 },
+  exposureValue: { fontFamily: font, fontSize: 20, fontWeight: '800', color: NB.text },
+  exposureLabel: { fontFamily: font, fontSize: 13, color: NB.textDim, marginTop: 4 },
+  heavyAlert: { backgroundColor: NB.dangerDim, padding: 12, borderRadius: NB.r.md, borderWidth: 1, borderColor: NB.danger, marginTop: 12 },
+  heavyAlertText: { fontFamily: font, fontSize: 13, color: NB.danger, lineHeight: 20, fontWeight: '500' },
+  diseaseCard: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 14 },
   diseaseHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  diseaseIconBox: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  diseaseTitle: { fontSize: 16, fontWeight: '700', color: '#10201B' },
-  diseaseSubtitle: { fontSize: 12, color: '#6B776F' },
-  riskBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, marginBottom: 10 },
-  riskBadgeText: { fontSize: 12, fontWeight: '700' },
-  diseaseDetails: { fontSize: 13, color: '#4E5B55', lineHeight: 20 },
-  sourceText: { fontSize: 11, color: '#A3ACA5', marginTop: 8, fontStyle: 'italic' },
-  timelineContainer: { backgroundColor: '#fff', padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#E6DFD0', marginBottom: 16 },
+  diseaseIconBox: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  diseaseTitle: { fontFamily: font, fontSize: 17, fontWeight: '700', color: NB.text },
+  diseaseSubtitle: { fontFamily: font, fontSize: 13, color: NB.textDim },
+  riskBadge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: NB.r.pill, marginBottom: 10 },
+  riskBadgeText: { fontFamily: font, fontSize: 13, fontWeight: '700' },
+  diseaseDetails: { fontFamily: font, fontSize: 14, color: NB.textDim, lineHeight: 22 },
+  sourceText: { fontFamily: font, fontSize: 12, color: NB.textMute, marginTop: 8 },
+  timelineContainer: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
   timelineRow: { flexDirection: 'row', marginBottom: 14, alignItems: 'flex-start' },
-  timelineBullet: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#D9482B', marginTop: 6, marginRight: 12 },
-  timelineTime: { fontSize: 14, fontWeight: '700', color: '#B33A20', width: 95 },
-  timelineBenefit: { fontSize: 13, color: '#34433C', flex: 1, lineHeight: 19 },
-  skeletonTitle: { width: '50%', height: 24, borderRadius: 8, backgroundColor: '#E6DFD0', marginBottom: 16 },
-  skeletonCard: { backgroundColor: '#fff', padding: 20, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: '#E6DFD0' },
-  skeletonLine: { width: '80%', height: 14, borderRadius: 6, backgroundColor: '#E6DFD0', marginBottom: 12 },
-  skeletonRadio: { width: '70%', height: 22, borderRadius: 11, backgroundColor: '#EFE8DA', marginBottom: 10, marginLeft: 34 },
+  timelineBullet: { width: 10, height: 10, borderRadius: 5, backgroundColor: NB.primary, marginTop: 7, marginRight: 12 },
+  timelineTime: { fontFamily: font, fontSize: 15, fontWeight: '700', color: NB.primary, width: 95 },
+  timelineBenefit: { fontFamily: font, fontSize: 14, color: NB.textDim, flex: 1, lineHeight: 21 },
+  skeletonTitle: { width: '50%', height: 24, borderRadius: 8, backgroundColor: NB.surfaceHi, marginBottom: 16 },
+  skeletonCard: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, marginBottom: 16, borderWidth: 1, borderColor: NB.line },
+  skeletonLine: { width: '80%', height: 14, borderRadius: 6, backgroundColor: NB.surfaceHi, marginBottom: 12 },
+  skeletonRadio: { width: '70%', height: 22, borderRadius: 11, backgroundColor: NB.surfaceHi, marginBottom: 10, marginLeft: 34 },
 });

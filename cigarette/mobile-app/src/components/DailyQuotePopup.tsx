@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, View, Text, StyleSheet, Pressable, Animated } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { NB } from '@/constants/theme';
+import { BreathRings } from '@/components/DuskRings';
 import { useAppSounds } from '@/hooks/useAppSounds';
 import { GENERAL_QUOTES, COMPLIMENT_QUOTES } from '@/constants/quotes';
 import { useGamification } from '@/contexts/GamificationContext';
@@ -77,22 +78,22 @@ export default function DailyQuotePopup({ visible, onClose }: Props) {
     <Modal transparent visible={true} animationType="none">
       <View style={styles.overlay}>
         <Animated.View style={[styles.modalContainer, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
-          <LinearGradient
-            colors={['#F6F0E4', '#ffffff']}
-            style={styles.card}
-          >
-            <View style={styles.iconContainer}>
-              <Feather name="sun" size={32} color="#E9A23B" />
+          <View style={styles.card}>
+            <View style={styles.sunWrap}>
+              <BreathRings size={64} color={NB.amber} style={styles.sunRings} />
+              <View style={styles.iconContainer}>
+                <Feather name="sun" size={30} color={NB.amber} />
+              </View>
             </View>
-            
+
             <Text style={styles.title}>ข้อความกำลังใจวันนี้</Text>
-            
-            <Text style={styles.quoteText}>"{quote}"</Text>
-            
-            <Pressable style={styles.button} onPress={handleClose}>
+
+            <Text style={styles.quoteText}>{quote}</Text>
+
+            <Pressable style={styles.button} onPress={handleClose} accessibilityRole="button">
               <Text style={styles.buttonText}>ขอบคุณนะ!</Text>
             </Pressable>
-          </LinearGradient>
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -100,62 +101,22 @@ export default function DailyQuotePopup({ visible, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  modalContainer: {
-    width: '100%',
-    maxWidth: 340,
-    borderRadius: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 10,
-  },
+  overlay: { flex: 1, backgroundColor: NB.scrim, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  modalContainer: { width: '100%', maxWidth: 360, borderRadius: NB.r.xl },
   card: {
-    borderRadius: 24,
-    padding: 24,
-    alignItems: 'center',
+    borderRadius: NB.r.xl,
+    paddingHorizontal: 26,
+    paddingTop: 28,
+    paddingBottom: 26,
+    backgroundColor: NB.surface,
+    borderWidth: 1,
+    borderColor: NB.lineStrong,
   },
-  iconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1C2B26',
-    marginBottom: 16,
-  },
-  quoteText: {
-    fontSize: 16,
-    color: '#4E5B55',
-    textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 24,
-    fontStyle: 'italic',
-  },
-  button: {
-    backgroundColor: '#D9482B',
-    paddingHorizontal: 32,
-    paddingVertical: 12,
-    borderRadius: 99,
-    width: '100%',
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontWeight: '600',
-    fontSize: 16,
-  }
+  sunWrap: { width: 64, height: 64, marginBottom: 22, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  sunRings: { position: 'absolute' },
+  iconContainer: { width: 64, height: 64, borderRadius: 32, backgroundColor: NB.amberDim, justifyContent: 'center', alignItems: 'center' },
+  title: { fontFamily: NB.font, fontSize: 15, fontWeight: '600', color: NB.amber, marginBottom: 10 },
+  quoteText: { fontFamily: NB.font, fontSize: 24, fontWeight: '700', color: NB.text, lineHeight: 36, marginBottom: 28 },
+  button: { backgroundColor: NB.primary, minHeight: 54, borderRadius: NB.r.pill, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  buttonText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: '800', fontSize: 17 },
 });

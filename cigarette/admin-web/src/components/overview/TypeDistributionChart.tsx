@@ -20,7 +20,7 @@ interface Props {
   data: TypeDistribution[];
 }
 
-const COLORS = ["#6c63ff", "#f59e0b"];
+const COLORS = ["#5EE0C1", "#FFB347"];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function renderCustomLabel(props: any) {
@@ -62,7 +62,7 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="glass-card px-4 py-3 !bg-[#1a1f2e]/95 border border-white/10">
+    <div className="glass-card px-4 py-3 !bg-nb-surface/95 border border-white/10">
       <p className="text-sm font-semibold text-white">{d.type}</p>
       <p className="text-lg font-bold text-accent-light mt-1">{d.count} คน</p>
       <p className="text-xs text-white/50">{d.percentage}%</p>

@@ -34,7 +34,7 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="glass-card px-4 py-3 !bg-[#1a1f2e]/95 border border-white/10">
+    <div className="glass-card px-4 py-3 !bg-nb-surface/95 border border-white/10">
       <p className="text-xs text-white/50 mb-1">{d.date}</p>
       <p className={`text-lg font-bold ${d.rate >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
         {d.rate >= 0 ? "↓" : "↑"} {Math.abs(d.rate)}%
@@ -69,8 +69,8 @@ export default function ReductionRateChart({ data }: Props) {
           <AreaChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="gradReduction" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.3} />
-                <stop offset="100%" stopColor="#a78bfa" stopOpacity={0} />
+                <stop offset="0%" stopColor="#8FD3FF" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="#8FD3FF" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid
@@ -97,14 +97,14 @@ export default function ReductionRateChart({ data }: Props) {
             <Area
               type="monotone"
               dataKey="rate"
-              stroke="#a78bfa"
+              stroke="#8FD3FF"
               strokeWidth={2.5}
               fill="url(#gradReduction)"
               dot={false}
               activeDot={{
                 r: 5,
-                fill: "#a78bfa",
-                stroke: "#0b0f1a",
+                fill: "#8FD3FF",
+                stroke: "#0A1A22",
                 strokeWidth: 2,
               }}
             />

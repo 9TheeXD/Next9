@@ -1,14 +1,15 @@
 import React from 'react';
+import { NB } from "@/constants/theme";
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useGamification } from '@/contexts/GamificationContext';
 
 const ACTIVITIES = [
-  { id: 1, title: 'ดื่มน้ำเย็น 1 แก้ว', icon: 'droplet', color: '#1F4D3F', duration: '1 นาที' },
-  { id: 2, title: 'ลุกขึ้นเดินยืดเส้นยืดสาย', icon: 'activity', color: '#3F8F66', duration: '5 นาที' },
-  { id: 3, title: 'เคี้ยวหมากฝรั่ง', icon: 'smile', color: '#E9A23B', duration: '10 นาที' },
-  { id: 4, title: 'โทรหาเพื่อนสนิท', icon: 'phone-call', color: '#8A6A4F', duration: '15 นาที' },
-  { id: 5, title: 'ล้างหน้าให้สดชื่น', icon: 'wind', color: '#06b6d4', duration: '2 นาที' },
+  { id: 1, title: 'ดื่มน้ำเย็น 1 แก้ว', icon: 'droplet', color: NB.primary, duration: '1 นาที' },
+  { id: 2, title: 'ลุกขึ้นเดินยืดเส้นยืดสาย', icon: 'activity', color: NB.primary, duration: '5 นาที' },
+  { id: 3, title: 'เคี้ยวหมากฝรั่ง', icon: 'smile', color: NB.amber, duration: '10 นาที' },
+  { id: 4, title: 'โทรหาเพื่อนสนิท', icon: 'phone-call', color: NB.sky, duration: '15 นาที' },
+  { id: 5, title: 'ล้างหน้าให้สดชื่น', icon: 'wind', color: NB.sky, duration: '2 นาที' },
 ];
 
 export default function AlternativeActivities({ onClose }: { onClose: () => void }) {
@@ -51,12 +52,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#1C2B26',
+    color: NB.text,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#4E5B55',
+    color: NB.textDim,
     marginBottom: 24,
   },
   grid: {
@@ -67,12 +68,12 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '47%',
-    backgroundColor: 'rgba(0,0,0,0.04)',
+    backgroundColor: NB.surfaceHi,
     borderRadius: 16,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.04)',
+    borderColor: NB.line,
   },
   iconContainer: {
     width: 56,
@@ -83,14 +84,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   activityTitle: {
-    color: '#1C2B26',
+    color: NB.text,
     fontSize: 15,
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: 4,
   },
   activityDuration: {
-    color: '#6B776F',
+    color: NB.textMute,
     fontSize: 12,
   },
 });

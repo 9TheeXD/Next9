@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { NB } from "@/constants/theme";
 import { View, Text, Pressable, StyleSheet, Animated, Easing } from "react-native";
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 import { Feather } from "@expo/vector-icons";
@@ -120,7 +121,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
     return (
       <View style={styles.center}>
         <View style={styles.doneBadge}>
-          <Feather name="check" size={44} color="#fff" />
+          <Feather name="check" size={44} color={NB.text} />
         </View>
         <Text style={styles.doneTitle}>ครบทุกท่าแล้ว</Text>
         <Text style={styles.doneText}>ร่างกายได้ขยับ หัวใจเต้นแรงขึ้นเล็กน้อย ความอยากมักเบาลงหลังออกกำลังกายสั้นๆ แบบนี้</Text>
@@ -141,7 +142,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
         subtitle={`ทำต่อเนื่อง ${move.seconds} วินาที`}
         steps={move.steps}
         icon={move.icon}
-        accent="#2E7A5C"
+        accent={NB.primary}
         onStart={start}
         onCancel={onDone}
         cancelLabel={idx === 0 ? "ไม่ทำตอนนี้" : "พอแล้ว ไปต่อ"}
@@ -158,11 +159,11 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
         <Svg width={SIZE} height={SIZE}>
           <Defs>
             <SvgGradient id="mv" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#A8CBA6" />
-              <Stop offset="1" stopColor="#818cf8" />
+              <Stop offset="0" stopColor={NB.primary} />
+              <Stop offset="1" stopColor={NB.sky} />
             </SvgGradient>
           </Defs>
-          <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="rgba(255,255,255,0.12)" strokeWidth={STROKE} fill="none" />
+          <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={NB.line} strokeWidth={STROKE} fill="none" />
           <Circle
             cx={SIZE / 2}
             cy={SIZE / 2}
@@ -177,7 +178,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
           />
         </Svg>
         <View style={styles.ringInner}>
-          <Feather name={move.icon as any} size={34} color="#CFE3CF" />
+          <Feather name={move.icon as any} size={34} color={NB.primary} />
           <Text style={styles.seconds}>{left}</Text>
           <Text style={styles.secLabel}>วินาที</Text>
         </View>
@@ -191,11 +192,11 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
       </View>
       <View style={styles.row}>
         <Pressable style={styles.ghost} onPress={() => setRunning((r) => !r)} accessibilityRole="button">
-          <Feather name={running ? "pause" : "play"} size={16} color="#fff" />
+          <Feather name={running ? "pause" : "play"} size={16} color={NB.text} />
           <Text style={styles.ghostText}>{running ? "พัก" : "ต่อ"}</Text>
         </Pressable>
         <Pressable style={styles.ghost} onPress={skip} accessibilityRole="button">
-          <Feather name="skip-forward" size={16} color="#fff" />
+          <Feather name="skip-forward" size={16} color={NB.text} />
           <Text style={styles.ghostText}>ท่าถัดไป</Text>
         </Pressable>
       </View>
@@ -208,16 +209,16 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
-  step: { color: "rgba(255,255,255,0.65)", fontSize: 14, fontWeight: "600" },
+  step: { color: NB.textDim, fontSize: 14, fontWeight: "600" },
   ringInner: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
-  seconds: { color: "#fff", fontSize: 54, fontWeight: "800", marginTop: 2 },
-  secLabel: { color: "rgba(255,255,255,0.6)", fontSize: 13, marginTop: -6 },
-  moveName: { color: "#fff", fontSize: 24, fontWeight: "800", textAlign: "center" },
-  moveHow: { color: "rgba(255,255,255,0.8)", fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 8, maxWidth: 340 },
+  seconds: { color: NB.text, fontSize: 54, fontWeight: "800", marginTop: 2 },
+  secLabel: { color: NB.textDim, fontSize: 13, marginTop: -6 },
+  moveName: { color: NB.text, fontSize: 24, fontWeight: "800", textAlign: "center" },
+  moveHow: { color: NB.textDim, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 8, maxWidth: 340 },
   dots: { flexDirection: "row", gap: 8, marginTop: 22 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.2)" },
-  dotDone: { backgroundColor: "#A8CBA6" },
-  dotNow: { backgroundColor: "#fff", width: 22 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: NB.surfaceHi },
+  dotDone: { backgroundColor: NB.primary },
+  dotNow: { backgroundColor: NB.text, width: 22 },
   row: { flexDirection: "row", gap: 12, marginTop: 24 },
   ghost: {
     flexDirection: "row",
@@ -227,22 +228,22 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
-    backgroundColor: "rgba(255,255,255,0.08)",
+    borderColor: NB.lineStrong,
+    backgroundColor: NB.surface,
   },
-  ghostText: { color: "#fff", fontWeight: "700", fontSize: 14 },
-  link: { color: "rgba(255,255,255,0.75)", fontSize: 14, textDecorationLine: "underline" },
+  ghostText: { color: NB.text, fontWeight: "700", fontSize: 14 },
+  link: { color: NB.textDim, fontSize: 14, textDecorationLine: "underline" },
   doneBadge: {
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: "#2E7A5C",
+    backgroundColor: NB.primary,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18,
   },
-  doneTitle: { color: "#fff", fontSize: 26, fontWeight: "800" },
-  doneText: { color: "rgba(255,255,255,0.8)", fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 10, marginBottom: 26 },
-  primary: { backgroundColor: "#2E7A5C", paddingHorizontal: 26, paddingVertical: 15, borderRadius: 999 },
-  primaryText: { color: "#fff", fontSize: 16, fontWeight: "800" },
+  doneTitle: { color: NB.text, fontSize: 26, fontWeight: "800" },
+  doneText: { color: NB.textDim, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 10, marginBottom: 26 },
+  primary: { backgroundColor: NB.primary, paddingHorizontal: 26, paddingVertical: 15, borderRadius: 999 },
+  primaryText: { color: NB.onPrimary, fontSize: 16, fontWeight: "800" },
 });

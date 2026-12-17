@@ -1,3 +1,4 @@
+import { NB } from "@/constants/theme";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Platform, Pressable, ActivityIndicator, Image, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -145,7 +146,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
   if (isLoading) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" color="#D9482B" />
+        <ActivityIndicator size="large" color={NB.primary} />
       </View>
     );
   }
@@ -155,7 +156,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
       <View style={styles.container}>
         <View style={styles.card}>
           <View style={styles.iconCircleWarning}>
-            <Feather name="alert-triangle" size={32} color="#E9A23B" />
+            <Feather name="alert-triangle" size={32} color={NB.amber} />
           </View>
           <Text style={styles.title}>คุณกำลังเปิดผ่านโซเชียลแอป</Text>
           <Text style={styles.desc}>
@@ -339,7 +340,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
       <View style={styles.container}>
         <View style={styles.card}>
           <View style={styles.iconCirclePrimary}>
-            <Feather name="download" size={32} color="#D9482B" />
+            <Feather name="download" size={32} color={NB.primary} />
           </View>
           <Text style={styles.title}>กรุณาติดตั้งแอปลงเครื่อง</Text>
           <Text style={styles.desc}>
@@ -349,7 +350,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
           {os === "ios" ? (
             <View style={styles.instructionBox}>
               <Text style={styles.instructionText}>
-                1. แตะที่ไอคอน <Feather name="share" size={16} color="#D9482B" /> (แชร์) ด้านล่างของจอ
+                1. แตะที่ไอคอน <Feather name="share" size={16} color={NB.primary} /> (แชร์) ด้านล่างของจอ
               </Text>
               <Text style={styles.instructionText}>
                 2. เลื่อนหาและเลือก <Text style={{fontWeight: 'bold'}}>เพิ่มไปยังหน้าจอโฮม</Text> (Add to Home Screen)
@@ -366,7 +367,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
               {installStatus === "installed" ? (
                 <View style={{ alignItems: 'center', padding: 8 }}>
                   <View style={styles.successIcon}>
-                    <Feather name="check-circle" size={48} color="#3F8F66" />
+                    <Feather name="check-circle" size={48} color={NB.amber} />
                   </View>
                   <Text style={[styles.title, { marginTop: 16, fontSize: 20 }]}>ติดตั้งเสร็จสมบูรณ์!</Text>
                   <Text style={[styles.desc, { marginBottom: 20 }]}>
@@ -378,7 +379,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
                 </View>
               ) : installStatus === "installing" ? (
                 <View style={{ alignItems: 'center', padding: 16 }}>
-                  <ActivityIndicator size="large" color="#D9482B" style={{ marginBottom: 20, transform: [{ scale: 1.5 }] }} />
+                  <ActivityIndicator size="large" color={NB.primary} style={{ marginBottom: 20, transform: [{ scale: 1.5 }] }} />
                   <Text style={[styles.title, { fontSize: 20 }]}>กำลังติดตั้งแอปพลิเคชัน...</Text>
                   <Text style={[styles.desc, { marginBottom: 0 }]}>
                     ระบบกำลังดาวน์โหลดแอปพลิเคชันลงบนเครื่องของคุณ กรุณารอสักครู่ (ประมาณ 10-30 วินาที)
@@ -393,14 +394,14 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
                     style={styles.installButton} 
                     onPress={handleInstallClick}
                   >
-                    <Feather name="download" size={18} color="#ffffff" style={{ marginRight: 8 }} />
+                    <Feather name="download" size={18} color={NB.onPrimary} style={{ marginRight: 8 }} />
                     <Text style={styles.installButtonText}>ติดตั้งแอปพลิเคชัน</Text>
                   </Pressable>
                 </View>
               ) : (
                 <>
                   <Text style={styles.instructionText}>
-                    1. แตะที่ไอคอน <Feather name="more-vertical" size={16} color="#D9482B" /> (จุด 3 จุด) ที่มุมขวาบน
+                    1. แตะที่ไอคอน <Feather name="more-vertical" size={16} color={NB.primary} /> (จุด 3 จุด) ที่มุมขวาบน
                   </Text>
                   <Text style={styles.instructionText}>
                     2. เลือก <Text style={{fontWeight: 'bold'}}>เพิ่มลงในหน้าจอหลัก</Text> หรือ <Text style={{fontWeight: 'bold'}}>ติดตั้งแอป</Text> (Install App)
@@ -426,116 +427,17 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F6F0E4",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    height: "100%",
-  },
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 24,
-    padding: 32,
-    width: "100%",
-    maxWidth: 400,
-    alignItems: "center",
-    shadowColor: "rgba(0,0,0,0.1)",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 1,
-    shadowRadius: 30,
-    elevation: 10,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.05)",
-  },
-  iconCircleWarning: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: "rgba(245,158,11,0.15)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  iconCirclePrimary: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: "rgba(217,72,43,0.15)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#1C2B26",
-    marginBottom: 12,
-    textAlign: "center",
-  },
-  desc: {
-    fontSize: 15,
-    color: "#4E5B55",
-    textAlign: "center",
-    lineHeight: 24,
-    marginBottom: 28,
-  },
-  instructionBox: {
-    backgroundColor: "#FAF6EE",
-    borderRadius: 16,
-    padding: 20,
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.05)",
-  },
-  instructionText: {
-    fontSize: 14,
-    color: "#34433C",
-    lineHeight: 24,
-    marginBottom: 12,
-  },
-  successIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "rgba(16,185,129,0.1)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  actionButton: {
-    marginTop: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    backgroundColor: "rgba(217,72,43,0.1)",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(217,72,43,0.3)",
-    width: "100%",
-  },
-  actionButtonText: {
-    color: "#B33A20",
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  installButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#D9482B',
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    width: '100%',
-    shadowColor: "#D9482B",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  installButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  }
+  container: { flex: 1, backgroundColor: NB.bg, justifyContent: "center", alignItems: "center", padding: 24, height: "100%" },
+  card: { backgroundColor: NB.surface, borderRadius: NB.r.xl, padding: 32, width: "100%", maxWidth: 420, alignItems: "center", borderWidth: 1, borderColor: NB.line },
+  iconCircleWarning: { width: 72, height: 72, borderRadius: 36, backgroundColor: NB.amberDim, justifyContent: "center", alignItems: "center", marginBottom: 24 },
+  iconCirclePrimary: { width: 72, height: 72, borderRadius: 36, backgroundColor: NB.primaryDim, justifyContent: "center", alignItems: "center", marginBottom: 24 },
+  title: { fontSize: 24, fontWeight: "800", color: NB.text, marginBottom: 12, textAlign: "center", fontFamily: NB.font },
+  desc: { fontSize: 16, color: NB.textDim, textAlign: "center", lineHeight: 25, marginBottom: 28, fontFamily: NB.font },
+  instructionBox: { backgroundColor: NB.bg2, borderRadius: NB.r.md, padding: 20, width: "100%", borderWidth: 1, borderColor: NB.line },
+  instructionText: { fontSize: 15, color: NB.textDim, lineHeight: 25, marginBottom: 12, fontFamily: NB.font },
+  successIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: NB.primaryDim, justifyContent: "center", alignItems: "center" },
+  actionButton: { marginTop: 20, minHeight: 52, justifyContent: "center", paddingHorizontal: 24, backgroundColor: NB.primaryDim, borderRadius: NB.r.pill, borderWidth: 1, borderColor: NB.primaryLine, width: "100%" },
+  actionButtonText: { color: NB.primary, fontWeight: "700", textAlign: "center", fontFamily: NB.font, fontSize: 16 },
+  installButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", backgroundColor: NB.primary, minHeight: 52, paddingHorizontal: 24, borderRadius: NB.r.pill, width: "100%" },
+  installButtonText: { color: NB.onPrimary, fontSize: 17, fontWeight: "800", fontFamily: NB.font },
 });

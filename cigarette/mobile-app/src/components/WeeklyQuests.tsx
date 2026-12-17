@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useGamification } from '@/contexts/GamificationContext';
 import CircularProgress from '@/components/CircularProgress';
+import { NB } from "@/constants/theme";
 
 export default function WeeklyQuests() {
   const { 
@@ -40,13 +41,13 @@ export default function WeeklyQuests() {
       </View>
       
       {isClaimed ? (
-        <Feather name="check-circle" size={28} color="#7FB58A" />
+        <Feather name="check-circle" size={28} color={NB.primary} />
       ) : isMet ? (
         <Pressable style={styles.claimButton} onPress={onClaim}>
           <Text style={styles.claimButtonText}>รับรางวัล</Text>
         </Pressable>
       ) : (
-        <CircularProgress size={28} strokeWidth={3} progress={progressPercent} color="#F0866B" unfilledColor="rgba(0,0,0,0.1)" />
+        <CircularProgress size={28} strokeWidth={3} progress={progressPercent} color={NB.primary} unfilledColor={NB.line} />
       )}
     </View>
   );
@@ -113,19 +114,20 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 22,
+    fontFamily: NB.font,
+    fontSize: 24,
     fontWeight: '800',
-    color: '#1C2B26',
+    color: NB.text,
   },
   missionCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#ffffff',
+    backgroundColor: NB.surface,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
-    padding: 16,
-    borderRadius: 16,
+    borderColor: NB.line,
+    padding: 18,
+    borderRadius: NB.r.md,
     marginBottom: 12,
   },
   missionInfo: {
@@ -135,18 +137,18 @@ const styles = StyleSheet.create({
   missionName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1C2B26',
+    color: NB.text,
     marginBottom: 4,
   },
   missionDesc: {
     fontSize: 13,
-    color: '#6B776F',
+    color: NB.textMute,
     marginBottom: 6,
   },
   missionReward: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#fbbf24',
+    color: NB.amber,
   },
   rewardRow: {
     flexDirection: 'row',
@@ -154,19 +156,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   progressTextInline: {
-    fontSize: 12,
-    color: '#A3ACA5',
+    fontSize: 14,
+    color: NB.textMute,
     fontWeight: '600',
   },
   claimButton: {
-    backgroundColor: '#7FB58A',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    backgroundColor: NB.primary,
+    paddingHorizontal: 18,
+    minHeight: 48,
+    justifyContent: 'center',
+    borderRadius: NB.r.pill,
   },
   claimButtonText: {
-    color: '#ffffff',
+    color: NB.onPrimary,
     fontWeight: '700',
-    fontSize: 12,
+    fontSize: 14,
   },
 });

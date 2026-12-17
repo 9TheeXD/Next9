@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { api } from "@/lib/api";
 import type { DailyLog } from "@/types";
 import { LinearGradient } from "expo-linear-gradient";
+import { NB } from "@/constants/theme";
 
 interface TrendPoint {
   date: string;
@@ -82,27 +83,27 @@ function FamilyHistoryView() {
   if (loading && logs.length === 0) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#D9482B" />
+        <ActivityIndicator size="large" color={NB.primary} />
       </View>
     );
   }
 
   // Trend analysis
   const getTrendAnalysis = () => {
-    if (trend.length < 2) return { text: 'ข้อมูลยังไม่เพียงพอ', color: '#6B776F', icon: 'minus' as const };
+    if (trend.length < 2) return { text: 'ข้อมูลยังไม่เพียงพอ', color: NB.textMute, icon: 'minus' as const };
     const half = Math.floor(trend.length / 2);
     const firstHalf = trend.slice(0, half);
     const secondHalf = trend.slice(half);
     const firstAvg = firstHalf.reduce((sum, t) => sum + t.cigarettesSmoked, 0) / firstHalf.length;
     const secondAvg = secondHalf.reduce((sum, t) => sum + t.cigarettesSmoked, 0) / secondHalf.length;
     
-    if (firstAvg === 0 && secondAvg === 0) return { text: 'ไม่มีข้อมูลการสูบ', color: '#6B776F', icon: 'minus' as const };
+    if (firstAvg === 0 && secondAvg === 0) return { text: 'ไม่มีข้อมูลการสูบ', color: NB.textMute, icon: 'minus' as const };
     
     const changePercent = firstAvg === 0 ? 100 : Math.round(((secondAvg - firstAvg) / firstAvg) * 100);
     
-    if (changePercent < -5) return { text: `ลดลง ${Math.abs(changePercent)}%`, color: '#3F8F66', icon: 'trending-down' as const };
-    if (changePercent > 5) return { text: `เพิ่มขึ้น ${Math.abs(changePercent)}%`, color: '#C93B52', icon: 'trending-up' as const };
-    return { text: 'คงที่', color: '#E9A23B', icon: 'minus' as const };
+    if (changePercent < -5) return { text: `ลดลง ${Math.abs(changePercent)}%`, color: NB.primary, icon: 'trending-down' as const };
+    if (changePercent > 5) return { text: `เพิ่มขึ้น ${Math.abs(changePercent)}%`, color: NB.danger, icon: 'trending-up' as const };
+    return { text: 'คงที่', color: NB.amber, icon: 'minus' as const };
   };
 
   const trendAnalysis = getTrendAnalysis();
@@ -120,7 +121,7 @@ function FamilyHistoryView() {
       style={styles.scroll} 
       contentContainerStyle={styles.scrollContent}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#D9482B']} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[NB.primary]} />
       }
     >
       <View style={styles.header}>
@@ -136,7 +137,7 @@ function FamilyHistoryView() {
             style={[familyStyles.tab, activeSection === tab.key && familyStyles.tabActive]}
             onPress={() => setActiveSection(tab.key)}
           >
-            <Feather name={tab.icon} size={16} color={activeSection === tab.key ? '#B33A20' : '#A3ACA5'} />
+            <Feather name={tab.icon} size={16} color={activeSection === tab.key ? NB.primary : NB.textMute} />
             <Text style={[familyStyles.tabText, activeSection === tab.key && familyStyles.tabTextActive]}>
               {tab.label}
             </Text>
@@ -149,36 +150,36 @@ function FamilyHistoryView() {
         <View>
           {/* XP Banner */}
           <LinearGradient
-            colors={['#1F4D3F', '#2E6B57']}
+            colors={[NB.surfaceHi, NB.surface]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={familyStyles.xpBanner}
           >
             <View style={familyStyles.xpLeft}>
-              <Feather name="award" size={28} color="#ffffff" />
+              <Feather name="award" size={28} color={NB.text} />
               <View>
-                <Text style={[familyStyles.xpLabel, { color: '#ffffff', opacity: 0.8 }]}>XP สะสมทั้งหมด</Text>
-                <Text style={[familyStyles.xpValue, { color: '#ffffff' }]}>{summary.xp.toLocaleString()} XP</Text>
+                <Text style={[familyStyles.xpLabel, { color: NB.text, opacity: 0.8 }]}>XP สะสมทั้งหมด</Text>
+                <Text style={[familyStyles.xpValue, { color: NB.text }]}>{summary.xp.toLocaleString()} XP</Text>
               </View>
             </View>
-            <View style={[familyStyles.xpBadge, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
-              <Text style={[familyStyles.xpBadgeText, { color: '#ffffff' }]}>Lv.{Math.floor(summary.xp / 100) + 1}</Text>
+            <View style={[familyStyles.xpBadge, { backgroundColor: NB.line }]}>
+              <Text style={[familyStyles.xpBadgeText, { color: NB.text }]}>Lv.{Math.floor(summary.xp / 100) + 1}</Text>
             </View>
           </LinearGradient>
 
           <Text style={styles.sectionHeader}>สรุปกิจกรรมทั้งหมด</Text>
           <View style={familyStyles.summaryGrid}>
             {[
-              { icon: 'flame' as const, value: `${summary.currentStreak} วัน`, label: 'สตรีคปัจจุบัน', color: '#f97316', bg: '#ffedd5' },
-              { icon: 'minus-circle' as const, value: summary.totalAvoided.toLocaleString(), label: `ลดได้ (${summary.smokingType === 'POD' ? 'พัฟ' : 'มวน'})`, color: '#3F8F66', bg: '#d1fae5' },
-              { icon: 'dollar-sign' as const, value: `฿${summary.totalMoneySaved.toLocaleString()}`, label: 'ประหยัดเงิน', color: '#E9A23B', bg: '#fef3c7' },
-              { icon: 'award' as const, value: summary.badgesEarned, label: 'เหรียญตรา', color: '#8A6A4F', bg: '#EFE8DA' },
-              { icon: 'check-square' as const, value: summary.totalQuizzesDone, label: 'แบบทดสอบ', color: '#D9482B', bg: '#FBE3DA' },
-              { icon: 'alert-triangle' as const, value: summary.totalCravings, label: 'ความอยาก', color: '#C93B2E', bg: '#fee2e2' },
-              { icon: 'calendar' as const, value: summary.totalLoggedDays, label: 'กรอกบุหรี่ (วัน)', color: '#6B776F', bg: '#EFE8DA' },
-              { icon: 'book-open' as const, value: summary.totalArticlesRead, label: 'อ่านคู่มือ', color: '#2E7A5C', bg: '#DDE8D6' },
-              { icon: 'play-circle' as const, value: summary.totalGamesPlayed, label: 'เล่นเกม', color: '#C93B52', bg: '#FBE3DA' },
-              { icon: 'mic' as const, value: summary.totalSoundsListened, label: 'ฟังเสียง', color: '#06b6d4', bg: '#cffafe' },
+              { icon: 'flame' as const, value: `${summary.currentStreak} วัน`, label: 'สตรีคปัจจุบัน', color: NB.amber, bg: NB.amberDim },
+              { icon: 'minus-circle' as const, value: summary.totalAvoided.toLocaleString(), label: `ลดได้ (${summary.smokingType === 'POD' ? 'พัฟ' : 'มวน'})`, color: NB.primary, bg: NB.primaryDim },
+              { icon: 'dollar-sign' as const, value: `฿${summary.totalMoneySaved.toLocaleString()}`, label: 'ประหยัดเงิน', color: NB.amber, bg: NB.amberDim },
+              { icon: 'award' as const, value: summary.badgesEarned, label: 'เหรียญตรา', color: NB.amber, bg: NB.bg2 },
+              { icon: 'check-square' as const, value: summary.totalQuizzesDone, label: 'แบบทดสอบ', color: NB.primary, bg: NB.primaryDim },
+              { icon: 'alert-triangle' as const, value: summary.totalCravings, label: 'ความอยาก', color: NB.danger, bg: NB.dangerDim },
+              { icon: 'calendar' as const, value: summary.totalLoggedDays, label: 'กรอกบุหรี่ (วัน)', color: NB.textMute, bg: NB.bg2 },
+              { icon: 'book-open' as const, value: summary.totalArticlesRead, label: 'อ่านคู่มือ', color: NB.primary, bg: NB.primaryDim },
+              { icon: 'play-circle' as const, value: summary.totalGamesPlayed, label: 'เล่นเกม', color: NB.danger, bg: NB.primaryDim },
+              { icon: 'mic' as const, value: summary.totalSoundsListened, label: 'ฟังเสียง', color: NB.sky, bg: NB.skyDim },
             ].map((item, i) => (
               <View key={i} style={[familyStyles.summaryBox, { backgroundColor: item.bg }]}>
                 <View style={[familyStyles.summaryIconCircle, { backgroundColor: `${item.color}22` }]}>
@@ -204,7 +205,7 @@ function FamilyHistoryView() {
 
           {logs.length === 0 ? (
             <View style={familyStyles.emptyState}>
-              <Feather name="inbox" size={48} color="#D8D2C4" />
+              <Feather name="inbox" size={48} color={NB.textMute} />
               <Text style={familyStyles.emptyText}>ยังไม่มีประวัติการบันทึก</Text>
             </View>
           ) : (
@@ -220,11 +221,11 @@ function FamilyHistoryView() {
                 </View>
                 <View style={styles.logBody}>
                   <View style={styles.logStat}>
-                    <Feather name="minus-circle" size={16} color="#C93B2E" />
+                    <Feather name="minus-circle" size={16} color={NB.danger} />
                     <Text style={styles.logStatText}>สูบไป {log.cigarettesSmoked} มวน</Text>
                   </View>
                   <View style={styles.logStat}>
-                    <Feather name="activity" size={16} color="#E9A23B" />
+                    <Feather name="activity" size={16} color={NB.amber} />
                     <Text style={styles.logStatText}>ความอยาก {log.cravingCount} ครั้ง</Text>
                   </View>
                 </View>
@@ -249,19 +250,19 @@ function FamilyHistoryView() {
               onPress={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1 || loading}
             >
-              <Feather name="chevron-left" size={24} color={page === 1 ? "#D8D2C4" : "#C23E22"} />
-              <Text style={[styles.pageButtonText, page === 1 && {color: "#D8D2C4"}]}>ก่อนหน้า</Text>
+              <Feather name="chevron-left" size={24} color={page === 1 ? NB.textMute : NB.primary} />
+              <Text style={[styles.pageButtonText, page === 1 && {color: NB.textMute}]}>ก่อนหน้า</Text>
             </Pressable>
             
-            {loading && <ActivityIndicator size="small" color="#D9482B" />}
+            {loading && <ActivityIndicator size="small" color={NB.primary} />}
 
             <Pressable 
               style={[styles.pageButton, !hasMore && styles.pageButtonDisabled]}
               onPress={() => setPage(p => p + 1)}
               disabled={!hasMore || loading}
             >
-              <Text style={[styles.pageButtonText, !hasMore && {color: "#D8D2C4"}]}>ถัดไป</Text>
-              <Feather name="chevron-right" size={24} color={!hasMore ? "#D8D2C4" : "#C23E22"} />
+              <Text style={[styles.pageButtonText, !hasMore && {color: NB.textMute}]}>ถัดไป</Text>
+              <Feather name="chevron-right" size={24} color={!hasMore ? NB.lineStrong : NB.primary} />
             </Pressable>
           </View>
         </View>
@@ -284,7 +285,7 @@ function FamilyHistoryView() {
             <Text style={familyStyles.chartTitle}>แนวโน้มการสูบ (30 วันล่าสุด)</Text>
             {trend.length === 0 ? (
               <View style={familyStyles.emptyState}>
-                <Feather name="bar-chart" size={48} color="#D8D2C4" />
+                <Feather name="bar-chart" size={48} color={NB.textMute} />
                 <Text style={familyStyles.emptyText}>ยังไม่มีข้อมูลสำหรับแสดงกราฟ</Text>
               </View>
             ) : (
@@ -309,7 +310,7 @@ function FamilyHistoryView() {
                             familyStyles.chartBar, 
                             { 
                               height: `${heightPct}%`,
-                              backgroundColor: isOverTarget ? '#C93B52' : '#D9482B',
+                              backgroundColor: isOverTarget ? NB.danger : NB.primary,
                             }
                           ]} />
                           <Text style={familyStyles.barBottomLabel}>{dayLabel}</Text>
@@ -320,9 +321,9 @@ function FamilyHistoryView() {
                 </ScrollView>
                 {summary?.targetCigarettes && (
                   <View style={familyStyles.legendRow}>
-                    <View style={[familyStyles.legendDot, { backgroundColor: '#D9482B' }]} />
+                    <View style={[familyStyles.legendDot, { backgroundColor: NB.primary }]} />
                     <Text style={familyStyles.legendText}>ไม่เกินเป้า</Text>
-                    <View style={[familyStyles.legendDot, { backgroundColor: '#C93B52', marginLeft: 12 }]} />
+                    <View style={[familyStyles.legendDot, { backgroundColor: NB.danger, marginLeft: 12 }]} />
                     <Text style={familyStyles.legendText}>เกินเป้า ({summary.targetCigarettes} มวน)</Text>
                   </View>
                 )}
@@ -333,13 +334,13 @@ function FamilyHistoryView() {
           {/* XP Summary */}
           {summary && (
             <LinearGradient
-              colors={['#1F4D3F', '#2E6B57']}
+              colors={[NB.surfaceHi, NB.surface]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={familyStyles.xpSummaryCard}
             >
               <View style={familyStyles.xpSummaryTop}>
-                <Feather name="award" size={32} color="#ffffff" />
+                <Feather name="award" size={32} color={NB.text} />
                 <View style={{ marginLeft: 12 }}>
                   <Text style={familyStyles.xpSummaryLabel}>XP สะสม</Text>
                   <Text style={familyStyles.xpSummaryValue}>{summary.xp.toLocaleString()} XP</Text>
@@ -407,7 +408,7 @@ export default function HistoryScreen() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#D9482B" />
+          <ActivityIndicator size="large" color={NB.primary} />
         </View>
       </SafeAreaView>
     );
@@ -454,11 +455,11 @@ export default function HistoryScreen() {
             </View>
             <View style={styles.logBody}>
               <View style={styles.logStat}>
-                <Feather name="minus-circle" size={16} color="#C93B2E" />
+                <Feather name="minus-circle" size={16} color={NB.danger} />
                 <Text style={styles.logStatText}>สูบไป {log.cigarettesSmoked} มวน</Text>
               </View>
               <View style={styles.logStat}>
-                <Feather name="activity" size={16} color="#E9A23B" />
+                <Feather name="activity" size={16} color={NB.amber} />
                 <Text style={styles.logStatText}>ความอยาก {log.cravingCount} ครั้ง</Text>
               </View>
             </View>
@@ -483,58 +484,58 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
+  safeArea: { flex: 1, backgroundColor: NB.bg },
   scroll: { flex: 1 },
-  scrollContent: { padding: 24, paddingBottom: 40 },
+  scrollContent: { padding: 24, paddingTop: 44, paddingBottom: 140 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-  header: { marginBottom: 24 },
-  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 4, lineHeight: 20 },
+  header: { marginBottom: 28 },
+  title: { fontFamily: NB.font, fontSize: 38, lineHeight: 46, fontWeight: "800", color: NB.text },
+  subtitle: { fontFamily: NB.font, fontSize: 16, color: NB.textDim, marginTop: 6, lineHeight: 24 },
   
-  statsCard: { padding: 18, borderRadius: 20, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "rgba(0,0,0,0.08)", marginBottom: 24 },
+  statsCard: { paddingVertical: 24, paddingHorizontal: 14, borderRadius: NB.r.xl, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, marginBottom: 24 },
   statRow: { flexDirection: "row", alignItems: "center" },
   statItem: { flex: 1, alignItems: "center" },
-  statValue: { fontSize: 22, fontWeight: "800", color: "#1C2B26" },
-  statLabel: { fontSize: 10, color: "rgba(0,0,0,0.55)", fontWeight: "600", marginTop: 2 },
-  statDivider: { width: 1, height: 30, backgroundColor: "rgba(0,0,0,0.06)" },
+  statValue: { fontFamily: NB.font, fontSize: 36, lineHeight: 44, fontWeight: "800", color: NB.primary },
+  statLabel: { fontFamily: NB.font, fontSize: 13, color: NB.textDim, fontWeight: "500", marginTop: 2, textAlign: "center" },
+  statDivider: { width: 1, height: 44, backgroundColor: NB.line },
 
-  sectionHeader: { fontSize: 18, fontWeight: "700", color: "#1C2B26", marginBottom: 16 },
-  logCard: { backgroundColor: "#ffffff", padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "rgba(0,0,0,0.08)", marginBottom: 12 },
+  sectionHeader: { fontFamily: NB.font, fontSize: 24, fontWeight: "800", color: NB.text, marginBottom: 16 },
+  logCard: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.md, borderWidth: 1, borderColor: NB.line, marginBottom: 12 },
   logHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
-  logDate: { fontSize: 14, fontWeight: "700", color: "#1C2B26" },
+  logDate: { fontFamily: NB.font, fontSize: 16, fontWeight: "700", color: NB.text },
   logMood: { fontSize: 14 },
   logBody: { flexDirection: "row", gap: 16, marginBottom: 8 },
   logStat: { flexDirection: "row", alignItems: "center", gap: 6 },
-  logStatText: { fontSize: 14, color: "#4E5B55" },
-  logNotes: { fontSize: 13, color: "#6B776F", fontStyle: "italic", marginTop: 8 },
+  logStatText: { fontFamily: NB.font, fontSize: 15, color: NB.textDim },
+  logNotes: { fontFamily: NB.font, fontSize: 14, color: NB.textMute, fontStyle: "italic", marginTop: 8 },
   
-  nextButton: { paddingVertical: 14, backgroundColor: "rgba(217,72,43,0.1)", borderRadius: 12, alignItems: "center", marginTop: 12, borderWidth: 1, borderColor: "rgba(217,72,43,0.3)" },
-  nextButtonText: { color: "#B33A20", fontWeight: "700" },
+  nextButton: { minHeight: 52, justifyContent: "center", backgroundColor: NB.primaryDim, borderRadius: NB.r.pill, alignItems: "center", marginTop: 12, borderWidth: 1, borderColor: NB.primaryLine },
+  nextButtonText: { color: NB.primary, fontWeight: "700", fontSize: 16 },
   
   // Family view specific styles
   summaryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   summaryItem: { width: "30%", alignItems: "center", marginBottom: 16 },
-  summaryValue: { fontSize: 18, fontWeight: "800", color: "#1C2B26", marginTop: 4 },
-  summaryLabel: { fontSize: 10, color: "#6B776F", textAlign: "center", marginTop: 2 },
-  pageText: { fontSize: 13, color: "#6B776F", fontWeight: "600" },
+  summaryValue: { fontSize: 22, fontWeight: "800", color: NB.text, marginTop: 4 },
+  summaryLabel: { fontSize: 13, color: NB.textMute, textAlign: "center", marginTop: 2 },
+  pageText: { fontSize: 13, color: NB.textMute, fontWeight: "600" },
   paginationControls: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 16, paddingHorizontal: 16 },
-  pageButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: "#FBE3DA", borderRadius: 8 },
-  pageButtonDisabled: { backgroundColor: "#EFE8DA" },
-  pageButtonText: { color: "#C23E22", fontWeight: "600" },
-  activityBadges: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(0,0,0,0.04)" },
-  activityBadge: { backgroundColor: "#EFE8DA", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontSize: 11, color: "#4E5B55", fontWeight: "500", overflow: "hidden" },
+  pageButton: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 48, paddingHorizontal: 14, backgroundColor: NB.primaryDim, borderRadius: NB.r.pill },
+  pageButtonDisabled: { backgroundColor: NB.bg2 },
+  pageButtonText: { color: NB.primary, fontWeight: "600" },
+  activityBadges: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: NB.line },
+  activityBadge: { backgroundColor: NB.bg2, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, fontSize: 13, color: NB.textDim, fontWeight: "500", overflow: "hidden" },
 });
 
 const familyStyles = StyleSheet.create({
   // Tab Navigation
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.pill,
     padding: 4,
-    marginBottom: 20,
+    marginBottom: 24,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
+    borderColor: NB.line,
   },
   tab: {
     flex: 1,
@@ -542,19 +543,21 @@ const familyStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 12,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: NB.r.pill,
   },
   tabActive: {
-    backgroundColor: '#FBE3DA',
+    backgroundColor: NB.primaryDim,
+    borderWidth: 1,
+    borderColor: NB.primaryLine,
   },
   tabText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
-    color: '#A3ACA5',
+    color: NB.textMute,
   },
   tabTextActive: {
-    color: '#B33A20',
+    color: NB.primary,
   },
 
   // XP Banner
@@ -562,7 +565,7 @@ const familyStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: NB.r.lg,
     padding: 20,
     marginBottom: 20,
   },
@@ -573,22 +576,22 @@ const familyStyles = StyleSheet.create({
   },
   xpLabel: {
     fontSize: 12,
-    color: '#A3ACA5',
+    color: NB.textMute,
     fontWeight: '500',
   },
   xpValue: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#fcd34d',
+    color: NB.amber,
   },
   xpBadge: {
-    backgroundColor: 'rgba(252,211,77,0.2)',
+    backgroundColor: NB.amberDim,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
   },
   xpBadgeText: {
-    color: '#fcd34d',
+    color: NB.amber,
     fontWeight: '800',
     fontSize: 14,
   },
@@ -616,12 +619,12 @@ const familyStyles = StyleSheet.create({
   summaryBoxValue: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#1C2B26',
+    color: NB.text,
     marginBottom: 2,
   },
   summaryBoxLabel: {
-    fontSize: 11,
-    color: '#4E5B55',
+    fontSize: 12,
+    color: NB.textDim,
     fontWeight: '500',
     textAlign: 'center',
   },
@@ -633,18 +636,18 @@ const familyStyles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 12,
-    color: '#A3ACA5',
+    color: NB.textMute,
     fontSize: 14,
   },
 
   // Trend Card
   trendCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 20,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.lg,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
+    borderColor: NB.line,
     alignItems: 'center',
   },
   trendHeader: {
@@ -659,22 +662,22 @@ const familyStyles = StyleSheet.create({
   },
   trendSubtext: {
     fontSize: 12,
-    color: '#A3ACA5',
+    color: NB.textMute,
   },
 
   // Chart
   chartCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 20,
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.lg,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
+    borderColor: NB.line,
   },
   chartTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1C2B26',
+    color: NB.text,
     marginBottom: 16,
   },
   yAxisLabels: {
@@ -687,8 +690,8 @@ const familyStyles = StyleSheet.create({
     zIndex: 1,
   },
   yLabel: {
-    fontSize: 9,
-    color: '#A3ACA5',
+    fontSize: 11,
+    color: NB.textMute,
     textAlign: 'right',
   },
   chartScroll: {
@@ -708,9 +711,9 @@ const familyStyles = StyleSheet.create({
     height: '100%',
   },
   barTopValue: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#4E5B55',
+    color: NB.textDim,
     marginBottom: 2,
   },
   chartBar: {
@@ -719,8 +722,8 @@ const familyStyles = StyleSheet.create({
     minHeight: 4,
   },
   barBottomLabel: {
-    fontSize: 9,
-    color: '#A3ACA5',
+    fontSize: 11,
+    color: NB.textMute,
     marginTop: 4,
   },
   legendRow: {
@@ -736,14 +739,14 @@ const familyStyles = StyleSheet.create({
     borderRadius: 5,
   },
   legendText: {
-    fontSize: 11,
-    color: '#6B776F',
+    fontSize: 12,
+    color: NB.textMute,
   },
 
   // XP Summary Card
   xpSummaryCard: {
-    backgroundColor: '#1C2B26',
-    borderRadius: 20,
+    backgroundColor: NB.surfaceHi,
+    borderRadius: NB.r.lg,
     padding: 20,
     marginBottom: 16,
   },
@@ -754,29 +757,29 @@ const familyStyles = StyleSheet.create({
   },
   xpSummaryLabel: {
     fontSize: 12,
-    color: '#ffffff',
+    color: NB.text,
     opacity: 0.9,
   },
   xpSummaryValue: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#ffffff',
+    color: NB.text,
   },
   xpProgressBar: {
     height: 8,
-    backgroundColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: NB.lineStrong,
     borderRadius: 4,
     overflow: 'hidden',
     marginBottom: 8,
   },
   xpProgressFill: {
     height: '100%',
-    backgroundColor: '#ffffff',
+    backgroundColor: NB.surface,
     borderRadius: 4,
   },
   xpProgressText: {
     fontSize: 12,
-    color: '#ffffff',
+    color: NB.text,
     opacity: 0.9,
     textAlign: 'center',
   },
@@ -784,11 +787,11 @@ const familyStyles = StyleSheet.create({
   // Quick Stats
   quickStats: {
     flexDirection: 'row',
-    backgroundColor: '#ffffff',
+    backgroundColor: NB.surface,
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
+    borderColor: NB.line,
   },
   quickStatItem: {
     flex: 1,
@@ -797,18 +800,18 @@ const familyStyles = StyleSheet.create({
   quickStatValue: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#1C2B26',
+    color: NB.text,
   },
   quickStatLabel: {
-    fontSize: 10,
-    color: '#6B776F',
+    fontSize: 12,
+    color: NB.textMute,
     fontWeight: '600',
     marginTop: 2,
   },
   quickStatDivider: {
     width: 1,
     height: 30,
-    backgroundColor: 'rgba(0,0,0,0.06)',
+    backgroundColor: NB.line,
     alignSelf: 'center',
   },
 });

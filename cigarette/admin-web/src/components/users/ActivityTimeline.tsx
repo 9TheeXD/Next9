@@ -66,7 +66,7 @@ export default function ActivityTimeline({ activities }: Props) {
           <div key={idx} className="relative pl-6">
             {/* Timeline dot */}
             <div 
-              className={`absolute -left-[17px] top-1 h-8 w-8 rounded-full border flex items-center justify-center ${getBgColor(activity.type)} bg-[#1a1f2e]`}
+              className={`absolute -left-[17px] top-1 h-8 w-8 rounded-full border flex items-center justify-center ${getBgColor(activity.type)} bg-nb-surface`}
             >
               {getIcon(activity.type)}
             </div>

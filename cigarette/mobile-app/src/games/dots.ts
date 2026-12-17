@@ -2,7 +2,7 @@
 // Draw one line per turn; close a box to claim it and go again.
 
 import type { GameDefinition, GameEnv, GameInstance, PointerInfo } from "./engine/types";
-import { Particles, TAU, FONT_DISPLAY, glow, rgba, clamp, makeSprite } from "./engine/fx";
+import { Particles, TAU, FONT_DISPLAY, glow, rgba, clamp, makeSprite, roundRectPath } from "./engine/fx";
 import { renderScale } from "./engine/quality";
 import { SetupMenu } from "./engine/menu";
 import { playerBar, DuelOver, IconButton, ICONS } from "./engine/duel";
@@ -113,7 +113,7 @@ export function dotsBotMove(n: number, edges: number[], level: number, rand: () 
   return best;
 }
 
-const COLORS = ["#38bdf8", "#f87171", "#4ade80", "#facc15"];
+const COLORS = ["#4cc9f0", "#ff7a7a", "#6ee7a8", "#ffd166"];
 const NAMES = ["ฟ้า", "แดง", "เขียว", "เหลือง"];
 const LV = ["ง่าย", "กลาง", "เก่ง"];
 
@@ -125,6 +125,9 @@ class Dots implements GameInstance {
   private edges: number[] = []; // 0 empty, else player+1
   private boxes: number[] = [];
   private lastEdge = -1;
+  private pad = 16; // board panel margin around the dots
+  private lw = 6; // line width, grows with the board cell
+  private edgeT: number[] = []; // seconds since each edge was drawn (drives the grow-in)
   private players = 2;
   private humans = [true, false, false, false];
   private level = 1;
@@ -237,6 +240,7 @@ class Dots implements GameInstance {
     this.edges = new Array(this.hCount * 2).fill(0);
     this.boxes = new Array(this.n * this.n).fill(0);
     this.boxT = new Array(this.n * this.n).fill(0);
+    this.edgeT = new Array(this.hCount * 2).fill(9);
     this.score = [0, 0, 0, 0];
     this.turn = 0;
     this.lastEdge = -1;
@@ -257,10 +261,14 @@ class Dots implements GameInstance {
   private layout() {
     const top = this.players > 2 ? 110 : 66;
     const bottom = 120;
-    const size = Math.min(this.w - 50, this.h - top - bottom);
-    this.gs = size / this.n;
-    this.gx = (this.w - size) / 2;
-    this.gy = top + (this.h - top - bottom - size) / 2;
+    const size = Math.min(this.w - 96, this.h - top - bottom - 36);
+    // Whole pixels: every line then starts and ends exactly on a dot and all look the same width.
+    this.gs = Math.max(20, Math.floor(size / this.n));
+    const sz = this.gs * this.n;
+    this.gx = Math.round((this.w - sz) / 2);
+    this.gy = Math.round(top + (this.h - top - bottom - sz) / 2);
+    this.lw = clamp(Math.round(this.gs * 0.1), 4, 8);
+    this.pad = Math.round(this.gs * 0.3);
   }
 
   private edgePts(e: number) {
@@ -281,6 +289,7 @@ class Dots implements GameInstance {
     this.history.push({ edges: this.edges.slice(), boxes: this.boxes.slice(), turn: this.turn, score: this.score.slice() });
     this.edges[e] = this.turn + 1;
     this.lastEdge = e;
+    this.edgeT[e] = 0;
     let closed = 0;
     for (const [r, c] of this.edgeBoxes(e)) {
       if (this.sides(this.edges, r, c) === 4) {
@@ -424,6 +433,7 @@ class Dots implements GameInstance {
     this.time += dt;
     this.particles.update(dt);
     for (let i = 0; i < this.boxT.length; i++) this.boxT[i] += dt;
+    for (let i = 0; i < this.edgeT.length; i++) if (this.edgeT[i] < 9) this.edgeT[i] += dt;
     if (this.state === "menu") this.menu.update(dt);
     if (this.state === "over") this.over.update(dt);
     if (this.state !== "play") return;
@@ -467,31 +477,44 @@ class Dots implements GameInstance {
     const c = this.env.ctx;
     const { w, h } = this;
     const showBoard = this.state !== "menu" || this.history.length > 0;
-    // Background gradient and the paper grid lines: one cached layer.
-    const bkey = `${w}x${h}@${renderScale()}|${showBoard ? this.gx : "-"}`;
+    // Background, board panel, guide lines for the empty edges: one cached layer.
+    const bkey = `${w}x${h}@${renderScale()}|${showBoard ? `${this.n}:${this.gs}:${this.gx}:${this.gy}` : "-"}`;
     if (!this.bgSpr || this.bgKey !== bkey) {
       this.bgKey = bkey;
       this.bgSpr = makeSprite(w, h, renderScale(), (cc) => {
         const g = cc.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, "#0b1530");
-        g.addColorStop(1, "#122347");
+        g.addColorStop(0, "#0a1530");
+        g.addColorStop(1, "#112447");
         cc.fillStyle = g;
         cc.fillRect(0, 0, w, h);
         if (!showBoard) return;
-        // Paper grid feel
-        cc.strokeStyle = "rgba(148,180,255,0.06)";
+        const sz = this.gs * this.n;
+        const pad = this.pad;
+        cc.fillStyle = "rgba(255,255,255,0.035)";
+        roundRectPath(cc, this.gx - pad, this.gy - pad, sz + pad * 2, sz + pad * 2, 20);
+        cc.fill();
+        cc.strokeStyle = "rgba(160,190,255,0.14)";
         cc.lineWidth = 1;
-        for (let x = (this.gx % 20) - 20; x < w; x += 20) {
-          cc.beginPath();
-          cc.moveTo(x, 0);
-          cc.lineTo(x, h);
-          cc.stroke();
+        roundRectPath(cc, this.gx - pad + 0.5, this.gy - pad + 0.5, sz + pad * 2 - 1, sz + pad * 2 - 1, 20);
+        cc.stroke();
+        // Guide lines: one straight stroke per row / column, same width as a drawn line's core
+        cc.strokeStyle = "rgba(190,210,255,0.13)";
+        cc.lineWidth = 2;
+        cc.lineCap = "round";
+        cc.beginPath();
+        for (let i = 0; i <= this.n; i++) {
+          cc.moveTo(this.gx, this.gy + i * this.gs);
+          cc.lineTo(this.gx + sz, this.gy + i * this.gs);
+          cc.moveTo(this.gx + i * this.gs, this.gy);
+          cc.lineTo(this.gx + i * this.gs, this.gy + sz);
         }
+        cc.stroke();
       });
     }
     c.drawImage(this.bgSpr, 0, 0, w, h);
     if (showBoard) {
-      // Boxes
+      const lw = this.lw;
+      // Boxes: a rounded tint inside the four lines and one clean initial in the middle
       for (let i = 0; i < this.boxes.length; i++) {
         const o = this.boxes[i];
         if (!o) continue;
@@ -500,36 +523,54 @@ class Dots implements GameInstance {
         const k = clamp(this.boxT[i] * 4, 0, 1);
         const x = this.gx + col * this.gs;
         const y = this.gy + r * this.gs;
-        c.fillStyle = rgba(COLORS[o - 1], 0.3 * k);
-        c.fillRect(x + 3, y + 3, this.gs - 6, this.gs - 6);
-        c.font = `800 ${Math.round(this.gs * 0.2 * k)}px ${FONT_DISPLAY}`;
+        const inset = lw * 0.5 + 3 + (1 - k) * this.gs * 0.2;
+        c.fillStyle = rgba(COLORS[o - 1], 0.26 * k);
+        roundRectPath(c, x + inset, y + inset, this.gs - inset * 2, this.gs - inset * 2, Math.min(10, this.gs * 0.14));
+        c.fill();
+        c.font = `800 ${Math.max(9, Math.round(this.gs * 0.22 * k))}px ${FONT_DISPLAY}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
-        c.fillStyle = COLORS[o - 1];
-        c.fillText(NAMES[o - 1], x + this.gs / 2, y + this.gs / 2);
+        c.fillStyle = rgba(COLORS[o - 1], k);
+        c.fillText(NAMES[o - 1], x + this.gs / 2, y + this.gs / 2 + 1);
       }
-      // Edges
+      // Edges: identical width, round caps, grow in from the first dot; the newest gets a soft halo (no blur)
       c.lineCap = "round";
+      c.lineWidth = lw;
       for (let e = 0; e < this.edges.length; e++) {
-        const [x1, y1, x2, y2] = this.edgePts(e);
         const o = this.edges[e];
-        c.strokeStyle = o ? COLORS[o - 1] : "rgba(255,255,255,0.07)";
-        c.lineWidth = o ? 6 : 3;
+        if (!o) continue;
+        const [x1, y1, x2, y2] = this.edgePts(e);
+        const k = clamp((this.edgeT[e] ?? 9) / 0.14, 0, 1);
+        const ex = x1 + (x2 - x1) * (1 - (1 - k) * (1 - k));
+        const ey = y1 + (y2 - y1) * (1 - (1 - k) * (1 - k));
         if (e === this.lastEdge) {
-          c.shadowColor = COLORS[o - 1];
-          c.shadowBlur = 14;
+          c.strokeStyle = rgba(COLORS[o - 1], 0.25);
+          c.lineWidth = lw * 2.4;
+          c.beginPath();
+          c.moveTo(x1, y1);
+          c.lineTo(ex, ey);
+          c.stroke();
+          c.lineWidth = lw;
         }
+        c.strokeStyle = COLORS[o - 1];
         c.beginPath();
         c.moveTo(x1, y1);
-        c.lineTo(x2, y2);
+        c.lineTo(ex, ey);
         c.stroke();
-        c.shadowBlur = 0;
       }
-      c.fillStyle = "#f8fafc";
+      // Dots on top: a white disc with a faint ring so line ends tuck under it
+      const dr = Math.max(4.5, lw * 0.85);
       for (let r = 0; r <= this.n; r++)
         for (let col = 0; col <= this.n; col++) {
+          const dx = this.gx + col * this.gs;
+          const dy = this.gy + r * this.gs;
+          c.fillStyle = "rgba(10,21,48,0.9)";
           c.beginPath();
-          c.arc(this.gx + col * this.gs, this.gy + r * this.gs, 5, 0, TAU);
+          c.arc(dx, dy, dr + 2, 0, TAU);
+          c.fill();
+          c.fillStyle = "#f4f8ff";
+          c.beginPath();
+          c.arc(dx, dy, dr, 0, TAU);
           c.fill();
         }
       // Player bars (two rows when 3–4 players)
@@ -546,7 +587,7 @@ class Dots implements GameInstance {
           time: this.time,
         });
       }
-      const ty = Math.min(this.gy + this.n * this.gs + 64, h - 36);
+      const ty = Math.min(this.gy + this.n * this.gs + this.pad + 74, h - 36);
       [this.btnUndo, this.btnRestart, this.btnMenu].forEach((b, i) => {
         b.place(w / 2 + (i - 1) * 84, ty, 20);
         b.render(c, b !== this.btnUndo || this.history.length > 0);
@@ -558,7 +599,7 @@ class Dots implements GameInstance {
           const [x1, y1, x2, y2] = this.edgePts(mid * this.n + Math.floor(this.n / 2));
           c.strokeStyle = COLORS[this.turn];
           c.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(this.time * 3));
-          c.lineWidth = 7;
+          c.lineWidth = this.lw;
           c.lineCap = "round";
           c.beginPath();
           c.moveTo(x1, y1);
@@ -570,7 +611,7 @@ class Dots implements GameInstance {
           const d = this.drag;
           c.strokeStyle = COLORS[this.turn];
           c.globalAlpha = 0.7;
-          c.lineWidth = 6;
+          c.lineWidth = this.lw;
           c.lineCap = "round";
           c.beginPath();
           c.moveTo(this.gx + d.c * this.gs, this.gy + d.r * this.gs);
@@ -580,12 +621,12 @@ class Dots implements GameInstance {
         }
       }
       if (this.humans[this.turn] && this.state === "play" && this.endT < 0) {
-        glow(c, w / 2, this.gy + this.n * this.gs + 22, 40, COLORS[this.turn], 0.2);
+        glow(c, w / 2, this.gy + this.n * this.gs + this.pad + 22, 40, COLORS[this.turn], 0.2);
         c.font = `700 13px ${FONT_DISPLAY}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.fillStyle = COLORS[this.turn];
-        c.fillText(this.history.length < 2 ? "แตะที่เส้นระหว่างจุด หรือลากจากจุดไปจุด" : `ตา${NAMES[this.turn]} · แตะเส้นหรือลากจากจุดไปจุด`, w / 2, this.gy + this.n * this.gs + 22, w - 16);
+        c.fillText(this.history.length < 2 ? "แตะที่เส้นระหว่างจุด หรือลากจากจุดไปจุด" : `ตา${NAMES[this.turn]} · แตะเส้นหรือลากจากจุดไปจุด`, w / 2, this.gy + this.n * this.gs + this.pad + 22, w - 16);
       }
     }
     this.particles.render(c);

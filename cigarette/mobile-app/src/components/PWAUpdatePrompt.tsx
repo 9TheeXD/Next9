@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, Pressable, StyleSheet, Animated, ActivityIndicator, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
+import { NB } from "@/constants/theme";
 
 export default function PWAUpdatePrompt() {
   const [showPrompt, setShowPrompt] = useState(false);
@@ -171,7 +172,7 @@ export default function PWAUpdatePrompt() {
       {isUpdating && (
         <View style={styles.overlay}>
           <View style={styles.updatingCard}>
-            <ActivityIndicator size="large" color="#B33A20" />
+            <ActivityIndicator size="large" color={NB.primary} />
             <Text style={styles.updatingText}>กำลังอัปเดตแอปพลิเคชัน...</Text>
           </View>
         </View>
@@ -180,7 +181,7 @@ export default function PWAUpdatePrompt() {
       {showConfirm && (
         <View style={styles.overlay}>
           <View style={styles.confirmCard}>
-            <Feather name="alert-triangle" size={48} color="#E9A23B" style={{ marginBottom: 16 }} />
+            <Feather name="alert-triangle" size={48} color={NB.amber} style={{ marginBottom: 16 }} />
             <Text style={styles.confirmTitle}>แน่ใจหรือไม่ที่จะอัปเดตตอนนี้?</Text>
             <Text style={styles.confirmDesc}>คุณกำลังอยู่ในหน้าแบบสอบถาม หากอัปเดตตอนนี้ ข้อมูลที่คุณกรอกไว้ทั้งหมดจะถูกรีเซ็ต</Text>
             
@@ -200,7 +201,7 @@ export default function PWAUpdatePrompt() {
         <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
           <View style={styles.card}>
             <View style={styles.iconContainer}>
-              <Feather name="refresh-cw" size={24} color="#B33A20" />
+              <Feather name="refresh-cw" size={24} color={NB.primary} />
             </View>
             <View style={styles.textContainer}>
               <Text style={styles.title}>มีอัปเดตใหม่</Text>
@@ -211,13 +212,13 @@ export default function PWAUpdatePrompt() {
                 <Text style={styles.buttonText}>อัปเดตตอนนี้</Text>
               </Pressable>
               <Pressable 
-                style={[styles.button, { backgroundColor: '#EFE8DA' }]} 
+                style={[styles.button, { backgroundColor: NB.bg2 }]} 
                 onPress={() => {
                   setShowPrompt(false);
                   localStorage.setItem('ciga_update_ignored_until', (Date.now() + 5 * 60 * 1000).toString());
                 }}
               >
-                <Text style={[styles.buttonText, { color: '#6B776F' }]}>ปิด</Text>
+                <Text style={[styles.buttonText, { color: NB.textMute }]}>ปิด</Text>
               </Pressable>
             </View>
           </View>
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   updatingCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: NB.surface,
     padding: 32,
     borderRadius: 20,
     alignItems: 'center',
@@ -254,10 +255,10 @@ const styles = StyleSheet.create({
     marginTop: 16,
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#10201B',
+    color: NB.text,
   },
   confirmCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: NB.surface,
     padding: 24,
     borderRadius: 20,
     width: '85%',
@@ -272,13 +273,13 @@ const styles = StyleSheet.create({
   confirmTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#10201B',
+    color: NB.text,
     marginBottom: 12,
     textAlign: 'center',
   },
   confirmDesc: {
     fontSize: 14,
-    color: '#4E5B55',
+    color: NB.textDim,
     textAlign: 'center',
     marginBottom: 24,
     lineHeight: 22,
@@ -295,18 +296,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   btnCancel: {
-    backgroundColor: '#EFE8DA',
+    backgroundColor: NB.bg2,
   },
   btnCancelText: {
-    color: '#4E5B55',
+    color: NB.textDim,
     fontWeight: 'bold',
     fontSize: 16,
   },
   btnConfirm: {
-    backgroundColor: '#B33A20',
+    backgroundColor: NB.primary,
   },
   btnConfirmText: {
-    color: '#ffffff',
+    color: NB.onPrimary,
     fontWeight: 'bold',
     fontSize: 16,
   },
@@ -321,8 +322,8 @@ const styles = StyleSheet.create({
     zIndex: 999999,
   },
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
+    backgroundColor: NB.surfaceHi,
+    borderRadius: NB.r.lg,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -332,13 +333,13 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 10,
     borderWidth: 1,
-    borderColor: '#E6DFD0',
+    borderColor: NB.line,
   },
   iconContainer: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FBE3DA',
+    backgroundColor: NB.primaryDim,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -350,22 +351,23 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#10201B',
+    color: NB.text,
     marginBottom: 4,
   },
   description: {
-    fontSize: 12,
-    color: '#6B776F',
-    lineHeight: 16,
+    fontSize: 14,
+    color: NB.textDim,
+    lineHeight: 20,
   },
   button: {
-    backgroundColor: '#B33A20',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 10,
+    backgroundColor: NB.primary,
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+    borderRadius: NB.r.pill,
   },
   buttonText: {
-    color: '#ffffff',
+    color: NB.onPrimary,
     fontWeight: 'bold',
     fontSize: 14,
   },

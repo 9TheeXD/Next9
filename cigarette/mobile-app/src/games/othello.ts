@@ -393,7 +393,7 @@ class Othello extends TurnDuel<number[]> {
         : Math.floor(this.time / 3.5) % 2
           ? "วางหมากให้คร่อมหมากอีกฝ่ายเพื่อพลิก"
           : "แตะวงที่มีเลข + เพื่อวางหมาก (เลข = จำนวนที่พลิก)";
-      c.fillText(msg, b.x + b.w / 2, b.y + b.h + 33, b.w);
+      c.fillText(msg, b.x + b.w / 2, b.y + b.h + 50, this.w - 24);
     }
     if (this.noteT > 0) {
       c.font = `700 16px ${FONT_DISPLAY}`;

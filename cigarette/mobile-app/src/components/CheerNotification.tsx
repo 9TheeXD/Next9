@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, Pressable, ActivityIndicator } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Audio } from "expo-av";
+import { NB } from "@/constants/theme";
 
 export interface CheerData {
   id: string;
@@ -86,9 +87,9 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
       <Pressable style={styles.card} onPress={handlePlayAudio}>
         <View style={styles.iconContainer}>
           {isLoadingAudio ? (
-            <ActivityIndicator size="small" color="#C93B52" />
+            <ActivityIndicator size="small" color={NB.onAmber} />
           ) : (
-            <Feather name="volume-2" size={24} color="#C93B52" />
+            <Feather name="volume-2" size={22} color={NB.onAmber} />
           )}
         </View>
         <View style={styles.content}>
@@ -97,8 +98,8 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
             "{cheer.message}"
           </Text>
         </View>
-        <Pressable onPress={handleDismiss} style={styles.closeButton}>
-          <Feather name="x" size={16} color="#6B776F" />
+        <Pressable onPress={handleDismiss} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="ปิด">
+          <Feather name="x" size={18} color={NB.textMute} />
         </Pressable>
       </Pressable>
     </Animated.View>
@@ -106,52 +107,20 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: "absolute",
-    top: 0,
-    left: 16,
-    right: 16,
-    zIndex: 100,
-  },
+  container: { position: "absolute", top: 0, left: 16, right: 16, zIndex: 100 },
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(236,72,153,0.15)",
+    backgroundColor: NB.surfaceHi,
     borderWidth: 1,
-    borderColor: "#ec4899",
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: "#ec4899",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    borderColor: NB.amber,
+    borderRadius: NB.r.lg,
+    padding: 14,
+    minHeight: 72,
   },
-  iconContainer: {
-    marginRight: 12,
-  },
-  icon: {
-    fontSize: 24,
-  },
-  content: {
-    flex: 1,
-  },
-  title: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#D9482B", // Darker pink for readability
-    marginBottom: 4,
-  },
-  message: {
-    fontSize: 14,
-    color: "#1C2B26",
-    fontWeight: "500",
-  },
-  closeButton: {
-    padding: 4,
-  },
-  closeIcon: {
-    fontSize: 16,
-    color: "#4E5B55",
-  },
+  iconContainer: { width: 44, height: 44, borderRadius: 22, backgroundColor: NB.amber, alignItems: "center", justifyContent: "center", marginRight: 14 },
+  content: { flex: 1 },
+  title: { fontFamily: NB.font, fontSize: 13, fontWeight: "700", color: NB.amber, marginBottom: 2 },
+  message: { fontFamily: NB.font, fontSize: 16, color: NB.text, fontWeight: "600", lineHeight: 23 },
+  closeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

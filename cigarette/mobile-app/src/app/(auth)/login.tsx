@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, Pressable, StyleSheet, ActivityIndicator, Platform, Image, ScrollView } from "react-native";
+import { View, Text, Pressable, StyleSheet, ActivityIndicator, Platform, Image, ScrollView, useWindowDimensions } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
+import { NB } from "@/constants/theme";
+import BreathRing from "@/components/BreathRing";
 
 interface RememberedAccount {
   displayId: string;
@@ -38,35 +39,32 @@ async function getRememberedAccount(): Promise<RememberedAccount | null> {
 
 type Path = "try" | "quit" | "help";
 
-const PATHS: { id: Path; icon: keyof typeof Feather.glyphMap; title: string; text: string; tint: string; bg: string }[] = [
+const PATHS: { id: Path; icon: keyof typeof Feather.glyphMap; title: string; text: string; main?: boolean }[] = [
   {
     id: "try",
     icon: "play-circle",
     title: "ลองใช้งานเลย",
     text: "ไม่ต้องตอบคำถามใดๆ เล่นเกม ผ่อนคลาย และดูว่าแอปเป็นยังไง เหมาะกับทุกคน ไม่ต้องสูบก็ใช้ได้",
-    tint: "#1F4D3F",
-    bg: "#DDE8D6",
   },
   {
     id: "quit",
     icon: "wind",
     title: "ฉันอยากเลิกสูบ",
     text: "ตั้งแผนของตัวเอง ดูจำนวนวันและเงินที่ประหยัดได้ มีปุ่มช่วยตอนอยากสูบ ตอบสั้นๆ ข้ามได้ทุกข้อ",
-    tint: "#8F2B17",
-    bg: "#FBE3DA",
+    main: true,
   },
   {
     id: "help",
     icon: "heart",
     title: "ฉันอยากช่วยคนใกล้ตัว",
     text: "ส่งกำลังใจและดูความก้าวหน้าของคนที่คุณห่วง ถ้ามีรหัส 4 หลักของเขาก็ใส่ได้ ไม่มีก็ข้ามไปก่อน",
-    tint: "#be185d",
-    bg: "#FBE3DA",
   },
 ];
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
   const { register } = useAuth();
   const params = useLocalSearchParams<{ start?: string }>();
   const [busy, setBusy] = useState<Path | "back" | null>(null);
@@ -141,158 +139,154 @@ export default function WelcomeScreen() {
     }
   };
 
-  return (
-    <View style={{ flex: 1, backgroundColor: "#F6F0E4" }}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.container}>
-          <Image source={require("../../../assets/images/icon.png")} style={styles.icon} />
-          <Text style={styles.brand}>Next Breath</Text>
-          <Text style={styles.headline}>หายใจครั้งต่อไป ที่ไร้ควัน</Text>
-          <Text style={styles.lead}>
-            แอปที่ช่วยคนอยากเลิกบุหรี่ และเปิดให้ทุกคนลองเล่นเกมผ่อนคลายได้ฟรี เลือกทางที่ตรงกับคุณได้เลย เปลี่ยนใจทีหลังได้
-          </Text>
+  const hero = (
+    <View style={wide ? styles.heroWide : styles.hero}>
+      <View style={wide ? styles.orbWide : styles.orb} pointerEvents="none">
+        <BreathRing size={wide ? 520 : 330} />
+        <Image source={require("../../../assets/images/icon.png")} style={wide ? styles.coreWide : styles.core} />
+      </View>
+      <View style={styles.brandRow}>
+        <Image source={require("../../../assets/images/icon.png")} style={styles.brandIcon} />
+        <Text style={styles.brand}>Next Breath</Text>
+      </View>
+      <Text style={[styles.headline, wide && styles.headlineWide]}>
+        หายใจครั้งต่อไป{"\n"}
+        <Text style={{ color: NB.primary }}>ที่ไร้ควัน</Text>
+      </Text>
+      <Text style={styles.lead}>
+        แอปที่ช่วยคนอยากเลิกบุหรี่ และเปิดให้ทุกคนลองเล่นเกมผ่อนคลายได้ฟรี เลือกทางที่ตรงกับคุณได้เลย เปลี่ยนใจทีหลังได้
+      </Text>
+    </View>
+  );
 
-          {remembered ? (
-            <Pressable style={styles.resume} onPress={() => resume(remembered)} disabled={busy !== null}>
-              {busy === "back" ? (
-                <ActivityIndicator color="#8F2B17" />
-              ) : (
-                <>
-                  <Feather name="log-in" size={20} color="#8F2B17" />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.resumeTitle}>กลับเข้าบัญชีเดิม</Text>
-                    <Text style={styles.resumeText}>รหัสของคุณ {remembered.displayId}</Text>
-                  </View>
-                  <Feather name="chevron-right" size={20} color="#8F2B17" />
-                </>
-              )}
-            </Pressable>
-          ) : null}
-
-          {error ? (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : null}
-
-          <Text style={styles.sectionLabel}>{remembered ? "หรือเริ่มใหม่" : "คุณอยากทำอะไร?"}</Text>
-
-          {PATHS.map((p) => (
-            <Pressable
-              key={p.id}
-              onPress={() => choose(p.id)}
-              disabled={busy !== null}
-              style={({ pressed }) => [styles.card, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }]}
-              accessibilityRole="button"
-              accessibilityLabel={p.title}
-            >
-              <View style={[styles.cardIcon, { borderColor: p.tint }]}>
-                {busy === p.id ? (
-                  <ActivityIndicator color={p.tint} />
-                ) : (
-                  <Feather name={p.icon} size={26} color={p.tint} />
-                )}
-              </View>
+  const choices = (
+    <View style={wide ? styles.choicesWide : undefined}>
+      {remembered ? (
+        <Pressable style={styles.resume} onPress={() => resume(remembered)} disabled={busy !== null} accessibilityRole="button">
+          {busy === "back" ? (
+            <ActivityIndicator color={NB.primary} />
+          ) : (
+            <>
+              <Feather name="log-in" size={20} color={NB.primary} />
               <View style={{ flex: 1 }}>
-                <Text style={[styles.cardTitle, { color: p.tint }]}>{p.title}</Text>
-                <Text style={styles.cardText}>{p.text}</Text>
+                <Text style={styles.resumeTitle}>กลับเข้าบัญชีเดิม</Text>
+                <Text style={styles.resumeText}>รหัสของคุณ {remembered.displayId}</Text>
               </View>
-              <Feather name="chevron-right" size={22} color="#A3ACA5" />
-            </Pressable>
-          ))}
+              <Feather name="chevron-right" size={20} color={NB.primary} />
+            </>
+          )}
+        </Pressable>
+      ) : null}
 
-          <View style={styles.privacy}>
-            <Feather name="shield" size={18} color="#1F4D3F" style={{ marginTop: 2 }} />
-            <Text style={styles.privacyText}>
-              ไม่ต้องใช้ชื่อจริง เบอร์โทร หรืออีเมล แอปสุ่มรหัส 4 หลักให้คุณ ตอบคำถามเท่าที่สบายใจ ข้อไหนไม่อยากตอบก็ข้ามได้
-            </Text>
+      {error ? (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      ) : null}
+
+      <Text style={styles.sectionLabel}>{remembered ? "หรือเริ่มใหม่" : "คุณอยากทำอะไร?"}</Text>
+
+      {PATHS.map((p, i) => (
+        <Pressable
+          key={p.id}
+          onPress={() => choose(p.id)}
+          disabled={busy !== null}
+          style={({ pressed }) => [styles.card, p.main && styles.cardMain, pressed && { opacity: 0.88, transform: [{ scale: 0.985 }] }]}
+          accessibilityRole="button"
+          accessibilityLabel={p.title}
+        >
+          <View style={[styles.cardIcon, p.main && styles.cardIconMain]}>
+            {busy === p.id ? (
+              <ActivityIndicator color={p.main ? NB.onPrimary : NB.primary} />
+            ) : (
+              <Feather name={p.icon} size={24} color={p.main ? NB.onPrimary : NB.primary} />
+            )}
           </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, p.main && styles.cardTitleMain]}>{p.title}</Text>
+            <Text style={[styles.cardText, p.main && styles.cardTextMain]}>{p.text}</Text>
+          </View>
+          <Feather name="arrow-right" size={20} color={p.main ? NB.onPrimary : NB.textMute} />
+        </Pressable>
+      ))}
+
+      <View style={styles.privacy}>
+        <Feather name="shield" size={18} color={NB.primary} style={{ marginTop: 2 }} />
+        <Text style={styles.privacyText}>
+          ไม่ต้องใช้ชื่อจริง เบอร์โทร หรืออีเมล แอปสุ่มรหัส 4 หลักให้คุณ ตอบคำถามเท่าที่สบายใจ ข้อไหนไม่อยากตอบก็ข้ามได้
+        </Text>
+      </View>
+    </View>
+  );
+
+  return (
+    <View style={styles.root}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={wide ? styles.containerWide : styles.container}>
+          {hero}
+          {choices}
         </View>
       </ScrollView>
     </View>
   );
 }
 
-const font = (web: string, native: string) => Platform.select({ web, default: native });
+const font = NB.font;
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, alignItems: "center", paddingHorizontal: 20, paddingTop: 48, paddingBottom: 40 },
-  container: { width: "100%", maxWidth: 460 },
-  icon: { width: 56, height: 56, borderRadius: 14, alignSelf: "flex-start", marginBottom: 28 },
-  brand: {
-    fontFamily: font("'Kanit', sans-serif", "Kanit"),
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#8F2B17",
-    textAlign: "left",
-  },
-  headline: {
-    fontFamily: font("'Kanit', 'Prompt', sans-serif", "Kanit"),
-    fontSize: 42,
-    fontWeight: "800",
-    color: "#10201B",
-    textAlign: "left",
-    marginTop: 6,
-    lineHeight: 50,
-  },
-  lead: {
-    fontFamily: font("'Prompt', 'Sarabun', sans-serif", "Prompt"),
-    fontSize: 15,
-    lineHeight: 23,
-    color: "#4E5B55",
-    textAlign: "left",
-    marginTop: 14,
-    marginBottom: 32,
-  },
-  sectionLabel: {
-    fontFamily: font("'Prompt', sans-serif", "Prompt"),
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#6B776F",
-    marginBottom: 10,
-    marginTop: 4,
-  },
+  root: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
+  scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 36, paddingBottom: 48, alignItems: "center", justifyContent: "center" },
+  container: { width: "100%", maxWidth: 480 },
+  containerWide: { width: "100%", maxWidth: 1080, flexDirection: "row", alignItems: "center", gap: 72, minHeight: 720 },
+  hero: { minHeight: 380, justifyContent: "flex-end", marginBottom: 28 },
+  heroWide: { flex: 1.1, justifyContent: "center", minHeight: 560 },
+  orb: { position: "absolute", top: -30, right: -120, width: 330, height: 330, alignItems: "center", justifyContent: "center" },
+  orbWide: { position: "absolute", top: -40, left: -90, width: 520, height: 520, alignItems: "center", justifyContent: "center", opacity: 0.8 },
+  core: { position: "absolute", width: 84, height: 84, borderRadius: 24 },
+  coreWide: { position: "absolute", width: 120, height: 120, borderRadius: 34 },
+  brandRow: { position: "absolute", top: 0, left: 0, flexDirection: "row", alignItems: "center", gap: 10 },
+  brandIcon: { width: 32, height: 32, borderRadius: 9 },
+  brand: { fontFamily: font, fontSize: 17, fontWeight: "700", color: NB.text },
+  headline: { fontFamily: font, fontSize: 46, lineHeight: 56, fontWeight: "800", color: NB.text, marginTop: 120 },
+  headlineWide: { fontSize: 64, lineHeight: 76, marginTop: 200 },
+  lead: { fontFamily: font, fontSize: 16, lineHeight: 26, color: NB.textDim, marginTop: 16, maxWidth: 440 },
+  choicesWide: { flex: 1, maxWidth: 460 },
+  sectionLabel: { fontFamily: font, fontSize: 15, fontWeight: "600", color: NB.textMute, marginBottom: 12 },
   resume: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
+    backgroundColor: NB.primaryDim,
+    borderRadius: NB.r.lg,
     padding: 16,
-    borderWidth: 2,
-    borderColor: "#F0866B",
-    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: NB.primaryLine,
+    marginBottom: 20,
     minHeight: 64,
   },
-  resumeTitle: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 16, fontWeight: "700", color: "#10201B" },
-  resumeText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#6B776F", marginTop: 2 },
+  resumeTitle: { fontFamily: font, fontSize: 16, fontWeight: "700", color: NB.text },
+  resumeText: { fontFamily: font, fontSize: 14, color: NB.textDim, marginTop: 2 },
   card: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    paddingVertical: 20,
-    paddingHorizontal: 2,
-    borderTopWidth: 1.5,
-    borderTopColor: "#10201B",
+    backgroundColor: NB.surface,
+    borderRadius: NB.r.lg,
+    padding: 18,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: NB.line,
+    minHeight: 88,
   },
-  cardIcon: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
-  cardTitle: { fontFamily: font("'Kanit', 'Prompt', sans-serif", "Kanit"), fontSize: 18, fontWeight: "700" },
-  cardText: {
-    fontFamily: font("'Prompt', 'Sarabun', sans-serif", "Prompt"),
-    fontSize: 13,
-    lineHeight: 19,
-    color: "#6B776F",
-    marginTop: 2,
-  },
-  privacy: {
-    flexDirection: "row",
-    gap: 10,
-    borderTopWidth: 1.5,
-    borderTopColor: "#10201B",
-    paddingTop: 18,
-    marginTop: 0,
-  },
-  privacyText: { flex: 1, fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, lineHeight: 20, color: "#1F4D3F" },
-  errorBox: { backgroundColor: "#fef2f2", borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: "#fecaca" },
-  errorText: { color: "#b91c1c", fontSize: 14, textAlign: "center" },
+  cardMain: { backgroundColor: NB.primary, borderColor: NB.primary },
+  cardIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: NB.primaryDim },
+  cardIconMain: { backgroundColor: NB.onPrimary + "22" },
+  cardTitle: { fontFamily: font, fontSize: 18, fontWeight: "700", color: NB.text },
+  cardTitleMain: { color: NB.onPrimary },
+  cardText: { fontFamily: font, fontSize: 14, lineHeight: 21, color: NB.textDim, marginTop: 3 },
+  cardTextMain: { color: NB.onPrimary },
+  privacy: { flexDirection: "row", gap: 12, paddingTop: 20, marginTop: 8 },
+  privacyText: { flex: 1, fontFamily: font, fontSize: 14, lineHeight: 22, color: NB.textDim },
+  errorBox: { backgroundColor: NB.dangerDim, borderRadius: NB.r.md, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: NB.danger },
+  errorText: { fontFamily: font, color: NB.danger, fontSize: 14, textAlign: "center" },
 });

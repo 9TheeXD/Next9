@@ -5,7 +5,7 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
 } from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
+import { NB } from "@/constants/theme";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -20,7 +20,7 @@ interface AnimatedButtonProps {
 }
 
 /**
- * Animated button with press scale effect and gradient support.
+ * Pill button with a press scale. Primary is the single mint action colour.
  */
 export default function AnimatedButton({
   onPress,
@@ -71,35 +71,13 @@ export default function AnimatedButton({
     }
   };
 
-  if (variant === "primary") {
-    return (
-      <AnimatedPressable
-        onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        disabled={disabled}
-        style={[animatedStyle, disabled && { opacity: 0.6 }]}
-      >
-        <LinearGradient
-          colors={["#D9482B", "#C23E22"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.base, styles.primary, style]}
-        >
-          {icon}
-          <Text style={[styles.primaryText, textStyle]}>{title}</Text>
-        </LinearGradient>
-      </AnimatedPressable>
-    );
-  }
-
   return (
     <AnimatedPressable
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
-      style={[animatedStyle, styles.base, getButtonStyle(), style, disabled && { opacity: 0.6 }]}
+      style={[animatedStyle, styles.base, getButtonStyle(), style, disabled && { opacity: 0.5 }]}
     >
       {icon}
       <Text style={[getTextStyle(), textStyle]}>{title}</Text>
@@ -109,52 +87,21 @@ export default function AnimatedButton({
 
 const styles = StyleSheet.create({
   base: {
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    borderRadius: 16,
+    minHeight: 56,
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    borderRadius: NB.r.pill,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
-    gap: 8,
+    gap: 10,
   },
-  primary: {
-    shadowColor: "#D9482B",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  primaryText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  secondary: {
-    backgroundColor: "rgba(217,72,43,0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(217,72,43,0.3)",
-  },
-  secondaryText: {
-    color: "#C23E22",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  outline: {
-    backgroundColor: "transparent",
-    borderWidth: 1.5,
-    borderColor: "rgba(0,0,0,0.15)",
-  },
-  outlineText: {
-    color: "#4E5B55",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  line: {
-    backgroundColor: "#06C755",
-  },
-  lineText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  primary: { backgroundColor: NB.primary },
+  primaryText: { color: NB.onPrimary, fontFamily: NB.font, fontSize: 17, fontWeight: "800" },
+  secondary: { backgroundColor: NB.primaryDim, borderWidth: 1, borderColor: NB.primaryLine },
+  secondaryText: { color: NB.primary, fontFamily: NB.font, fontSize: 17, fontWeight: "700" },
+  outline: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: NB.lineStrong },
+  outlineText: { color: NB.text, fontFamily: NB.font, fontSize: 17, fontWeight: "600" },
+  line: { backgroundColor: "#06C755" }, // LINE's own brand green, kept so the button is recognisable
+  lineText: { color: "#ffffff", fontFamily: NB.font, fontSize: 17, fontWeight: "700" },
 });
