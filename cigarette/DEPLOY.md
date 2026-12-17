@@ -120,12 +120,14 @@ cd cigarette/mobile-app && npm run build    # tsc --noEmit + expo export + servi
 ## LINE (บอท LINE OA + เว็บใน LINE + Rich Menu)
 
 ทำงานอย่างไร: ผู้ใช้ดูรหัส 4 หลักประจำบัญชี (`displayId` สุ่มที่ติดกับบัญชี ไม่ใช่ PIN) ในแอป (โปรไฟล์ › เชื่อมต่อ LINE) แล้วพิมพ์ส่งในแชท OA เช่น `1234` หรือ `ผูก 1234` ถ้าบัญชีตั้ง PIN ไว้ บอทจะขอ PIN อีกครั้งก่อนผูก; บัญชีที่เชื่อม LINE อื่นอยู่แล้วจะไม่ถูกแทนที่ (ต้องยกเลิกในแอปก่อน); พิมพ์ผิด 5 ครั้งโดนล็อก 15 นาที (นับต่อบัญชี LINE) — รหัส 4 หลักเดาได้ง่าย จึงใช้ล็อกนี้ร่วมกับ PIN เป็นตัวกัน
+บัญชีที่ไม่ได้ตั้ง PIN จะไม่ผูกทันที: บอทสร้างคำขอ (อายุ 10 นาที) แล้วเจ้าของต้องกด "ยืนยัน" ในแอป (`GET/POST /api/line/pending`) บอทตอบเหมือนกันทั้งรหัสที่มีและไม่มีอยู่จริง เพื่อไม่บอกว่ามีบัญชีนั้นไหม
+และนับการลองต่อรหัสปลายทางรวมทุกบัญชี LINE: ครบ 10 ครั้งใน 1 ชั่วโมง รหัสนั้นจะถูกปิดรับ 1 ชั่วโมง (ตาราง `LineLinkRequest`, `LineTargetAttempt`)
 (ตาราง `LineLinkCode` เดิมไม่ได้ใช้แล้ว ปล่อยทิ้งไว้ได้)
 หลังเชื่อมแล้ว บอทจะเตือน/ตอบคำสั่ง และเมนูด้านล่างแชทเปิดบันทึก สถานะ เคล็ดลับ แอป และหน้าตั้งค่า (`/liff`)
 ผู้ใช้เปิด/ปิดและตั้งเวลาได้เองทั้งหมดในแอปหรือหน้า `/liff` ส่วนรหัส PIN 4 หลักใช้ล็อกหน้าเว็บใน LINE (เก็บแบบ hash, ผิด 5 ครั้งล็อก 15 นาที)
 
 ขั้นตอนที่ต้องทำเอง (ทำจากโค้ดไม่ได้):
-1. **ฐานข้อมูล** — รัน SQL ใน `admin-web/prisma/migrations/20261217000000_line/migration.sql` บน Supabase (หรือ `npx prisma db push`) **ก่อน** deploy โค้ดนี้
+1. **ฐานข้อมูล** — รัน SQL ใน `admin-web/prisma/migrations/20261217000000_line/migration.sql` บน Supabase (หรือ `npx prisma db push`) **ก่อน** deploy โค้ดนี้ (ไฟล์นี้เพิ่มตาราง `LineLinkRequest` และ `LineTargetAttempt` แล้ว รันซ้ำได้ — ต้องรันอีกครั้งก่อน deploy เวอร์ชันนี้ ไม่อย่างนั้นบอทจะเชื่อมบัญชีไม่ได้)
 2. **LINE Developers Console** → Messaging API channel ของ OA: คัดลอก *Channel secret* → `LINE_CHANNEL_SECRET`, ออก *Channel access token (long-lived)* → `LINE_CHANNEL_ACCESS_TOKEN`
    ตั้ง *Webhook URL* = `https://ciga-next9.vercel.app/api/line/webhook` กด Verify แล้วเปิด *Use webhook*
    ใน LINE Official Account Manager ปิด *Auto-reply messages* และเปิด *Webhooks*

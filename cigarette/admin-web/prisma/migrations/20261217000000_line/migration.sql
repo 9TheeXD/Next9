@@ -65,3 +65,26 @@ ALTER TABLE "LineLink" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "LineLinkCode" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "LineAttempt" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "UserPin" ENABLE ROW LEVEL SECURITY;
+
+-- Link approval in the app (accounts without a PIN) and the per-ID attempt cap. Safe to run more than once.
+CREATE TABLE IF NOT EXISTS "LineLinkRequest" (
+    "userId" TEXT NOT NULL,
+    "lineUserId" TEXT NOT NULL,
+    "lineName" TEXT,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "LineLinkRequest_pkey" PRIMARY KEY ("userId")
+);
+DO $$ BEGIN
+  ALTER TABLE "LineLinkRequest" ADD CONSTRAINT "LineLinkRequest_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+CREATE TABLE IF NOT EXISTS "LineTargetAttempt" (
+    "displayId" TEXT NOT NULL,
+    "fails" INTEGER NOT NULL DEFAULT 0,
+    "windowStart" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "lockedUntil" TIMESTAMP(3),
+    CONSTRAINT "LineTargetAttempt_pkey" PRIMARY KEY ("displayId")
+);
+
+ALTER TABLE "LineLinkRequest" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "LineTargetAttempt" ENABLE ROW LEVEL SECURITY;

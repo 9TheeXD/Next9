@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { NB } from "@/constants/theme";
+import { NB_DARK as NB } from "@/constants/theme";
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { guideFor, type Guide } from "@/games/engine/guides";

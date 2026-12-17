@@ -1532,7 +1532,7 @@ class SnakeGame implements GameInstance {
   private renderMenu(ctx: CanvasRenderingContext2D, w: number, h: number) {
     // Upgrade buttons under the card
     const ups = this.upgradeBtns;
-    const labels: Record<string, string> = { snake_start: "ตัวยาวตั้งต้น", snake_boost: "พลังพุ่ง", snake_magnet: "ดูดแสง" };
+    const labels: Record<string, string> = { snake_start: "ตัวยาว", snake_boost: "พุ่ง", snake_magnet: "ดูดแสง" };
     ctx.fillStyle = `rgba(6,8,28,${0.62 * clamp(this.stateT * 3, 0, 1)})`;
     ctx.fillRect(0, h * 0.82, w, h * 0.18 + 1);
     const card = drawCard(ctx, w, h * 0.82, {

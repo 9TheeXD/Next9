@@ -184,3 +184,53 @@ export async function logToday(userId: string, d: { cigarettesSmoked?: number; c
 }
 
 export const liffUrl = (tab?: string) => `https://liff.line.me/${process.env.LIFF_ID || ""}${tab ? `?tab=${tab}` : ""}`;
+
+export const LINKED_TEXT = "เชื่อมบัญชีสำเร็จแล้ว 🎉\nจากนี้ฉันจะคอยเตือนและให้กำลังใจ ปรับการแจ้งเตือนได้จากเมนู \"ตั้งค่า\"";
+
+// ── Linking ───────────────────────────────────────────────────────────────────────────────────────
+/** LINE display name for the approval card, or null when the profile is not available. */
+export async function lineProfileName(lineUserId: string): Promise<string | null> {
+  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+  if (!token) return null;
+  try {
+    const res = await fetch(`${API}/profile/${encodeURIComponent(lineUserId)}`, { headers: { Authorization: `Bearer ${token}` } });
+    return res.ok ? (((await res.json()) as { displayName?: string }).displayName || null) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Binds one LINE user to one app account and clears every pending step for both. */
+export async function bindLine(lineUserId: string, userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { displayId: true } });
+  await prisma.$transaction([
+    prisma.lineLink.deleteMany({ where: { lineUserId, userId: { not: userId } } }),
+    prisma.lineLink.upsert({ where: { userId }, update: { lineUserId }, create: { userId, lineUserId } }),
+    prisma.lineAttempt.deleteMany({ where: { lineUserId } }),
+    prisma.lineLinkRequest.deleteMany({ where: { userId } }),
+    ...(user ? [prisma.lineTargetAttempt.deleteMany({ where: { displayId: user.displayId } })] : []),
+  ]);
+}
+
+// Per target ID, across all LINE users: 10 fails within 1 hour lock that ID for 1 hour.
+const TARGET_MAX = 10;
+const TARGET_WINDOW = 3600 * 1000;
+
+export async function targetLocked(displayId: string, now = new Date()): Promise<boolean> {
+  const row = await prisma.lineTargetAttempt.findUnique({ where: { displayId } });
+  return !!row?.lockedUntil && row.lockedUntil > now;
+}
+
+/** shortcut: read-then-write, so concurrent fails can be under-counted by a few; use one SQL upsert if that matters. */
+export async function targetFail(displayId: string, now = new Date()) {
+  const row = await prisma.lineTargetAttempt.findUnique({ where: { displayId } });
+  const fresh = !row || now.getTime() - row.windowStart.getTime() > TARGET_WINDOW;
+  const fails = fresh ? 1 : row!.fails + 1;
+  const lock = fails >= TARGET_MAX;
+  const data = {
+    fails: lock ? 0 : fails,
+    windowStart: fresh || lock ? now : row!.windowStart,
+    lockedUntil: lock ? new Date(now.getTime() + TARGET_WINDOW) : row?.lockedUntil ?? null,
+  };
+  await prisma.lineTargetAttempt.upsert({ where: { displayId }, update: data, create: { displayId, ...data } });
+}

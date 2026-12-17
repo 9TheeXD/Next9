@@ -248,7 +248,8 @@ class SudokuGame implements GameInstance {
     const padH = Math.min(190, h * 0.3);
     this.cell = Math.floor(clamp(Math.min((w - 20) / 9, (h - top - padH - 10) / 9), 26, 64));
     this.gx = Math.round((w - this.cell * 9) / 2);
-    this.gy = top;
+    // Sit the board a little lower on tall screens so the lower half is not a blank sheet
+    this.gy = top + Math.round(clamp((h - top - this.cell * 9 - 190) * 0.4, 0, 90));
     this.padY = this.gy + this.cell * 9 + 14;
     const dpr = renderScale();
     this.bg = makeSprite(w, h, dpr, (c) => {
@@ -277,8 +278,8 @@ class SudokuGame implements GameInstance {
       c.translate(2, 2);
       for (let k = 0; k <= 9; k++) {
         const thick = k % 3 === 0;
-        c.strokeStyle = thick ? "#1e293b" : "rgba(30,41,59,0.22)";
-        c.lineWidth = thick ? 2.2 : 1;
+        c.strokeStyle = thick ? "#1e293b" : "rgba(30,41,59,0.18)";
+        c.lineWidth = thick ? 2.5 : 1;
         c.beginPath();
         c.moveTo(k * C, 0);
         c.lineTo(k * C, 9 * C);

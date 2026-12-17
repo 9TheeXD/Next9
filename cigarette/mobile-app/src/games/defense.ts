@@ -800,19 +800,19 @@ class DefenseGame implements GameInstance {
         if (open) for (let k = 0; k < 3; k++) drawStar(c, nd.x - 15 + k * 15, y + r + 9 - (k === 1 ? 3 : 0), 7, k < st);
         // Season label to the side
         const m = MAPS[nd.n - 1];
-        c.font = `600 11px ${FONT_BODY}`;
+        c.font = `600 12px ${FONT_BODY}`;
         c.textBaseline = "middle";
         const side = nd.x > w / 2 ? -1 : 1;
         c.textAlign = side > 0 ? "left" : "right";
-        c.fillStyle = open ? rgba(col, 0.95) : "rgba(255,255,255,0.35)";
+        c.fillStyle = open ? rgba(col, 0.95) : "rgba(255,255,255,0.6)";
         c.fillText(SEASON_NAME[m.season], nd.x + side * (r + 10), y - 6);
-        c.fillStyle = open ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+        c.fillStyle = open ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.5)";
         c.fillText(`${m.waves} คลื่น${m.intro && m.n > 1 ? " · ศัตรูใหม่" : ""}`, nd.x + side * (r + 10), y + 9);
       } else {
         c.font = `600 12px ${FONT_BODY}`;
         c.textAlign = "center";
         c.textBaseline = "top";
-        c.fillStyle = open ? "#ddd6fe" : "rgba(255,255,255,0.4)";
+        c.fillStyle = open ? "#ddd6fe" : "rgba(255,255,255,0.62)";
         c.fillText(open ? `โหมดไม่รู้จบ · สถิติ ${this.endlessBest}` : `โหมดไม่รู้จบ (ผ่านด่าน ${ENDLESS_AT - 1})`, nd.x, y + r + 6);
       }
       // Sprout marker on the current map

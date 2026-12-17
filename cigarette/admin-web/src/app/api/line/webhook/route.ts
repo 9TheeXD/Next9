@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { APP_URL, DAY, checkPin, isPin, liffUrl, logToday, reply, statusText, summaryOf, text, tipOf, validSignature, type LineMessage } from "@/lib/line";
+import { APP_URL, DAY, LINKED_TEXT, bindLine, checkPin, isPin, liffUrl, lineProfileName, logToday, reply, statusText, summaryOf, targetFail, targetLocked, text, tipOf, validSignature, type LineMessage } from "@/lib/line";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,10 @@ interface LineEvent {
 
 const HOW_TO_LINK = `ยังไม่ได้เชื่อมกับแอป Next Breath\n1) เปิดแอป > โปรไฟล์ > เชื่อมต่อ LINE ดูรหัส 4 หลักของคุณ (รหัสประจำบัญชี)\n2) พิมพ์รหัสนั้นส่งมาที่แชทนี้ เช่น 1234\n3) ถ้าตั้ง PIN ไว้ บอทจะขอ PIN อีกครั้ง\n\nเปิดแอป: ${APP_URL}`;
 const PENDING_MS = 5 * 60 * 1000;
+const REQUEST_MS = 10 * 60 * 1000;
+// Same reply for an unknown ID and an account without a PIN, so the chat never tells whether an ID exists.
+const ASK_APPROVE = "เปิดแอป Next Breath แล้วกดยืนยันการเชื่อม LINE ภายใน 10 นาที\n(ถ้าในแอปไม่มีคำขอ ให้ตรวจรหัส 4 หลักอีกครั้ง)";
+const TARGET_LOCKED = "ตอนนี้ยังเชื่อมด้วยรหัสนี้ไม่ได้ กรุณาลองใหม่ในภายหลัง";
 
 const HELP = `พิมพ์คำเหล่านี้ได้เลย\n• บันทึก — บอกจำนวนมวนวันนี้\n• อยากสูบ — ขอความช่วยเหลือ\n• สถานะ — ดูความคืบหน้า\n• เคล็ดลับ — ข้อความให้กำลังใจ\n• ตั้งค่า — ปรับการแจ้งเตือน\n• เลิกเชื่อม — ยกเลิกการเชื่อมต่อ\nหรือกดเมนูด้านล่างแชท`;
 
@@ -40,15 +44,8 @@ async function fail(lineUserId: string, att: Attempt, now: Date, msg: string): P
 }
 
 async function bind(lineUserId: string, userId: string): Promise<LineMessage[]> {
-  await prisma.$transaction([
-    prisma.lineLink.deleteMany({ where: { lineUserId, userId: { not: userId } } }),
-    prisma.lineLink.upsert({ where: { userId }, update: { lineUserId }, create: { userId, lineUserId } }),
-    prisma.lineAttempt.deleteMany({ where: { lineUserId } }),
-  ]);
-  return [
-    text("เชื่อมบัญชีสำเร็จแล้ว 🎉\nจากนี้ฉันจะคอยเตือนและให้กำลังใจ ปรับการแจ้งเตือนได้จากเมนู \"ตั้งค่า\""),
-    text(HELP),
-  ];
+  await bindLine(lineUserId, userId);
+  return [text(LINKED_TEXT), text(HELP)];
 }
 
 /** Step 1: the user's own 4-digit display ID. Accounts with a PIN must also send it (step 2). */
@@ -57,12 +54,13 @@ async function tryLink(lineUserId: string, displayId: string): Promise<LineMessa
   const att = await prisma.lineAttempt.findUnique({ where: { lineUserId } });
   const locked = lockedText(att, now);
   if (locked) return [locked];
+  if (await targetLocked(displayId, now)) return fail(lineUserId, att, now, TARGET_LOCKED);
   const user = await prisma.user.findUnique({ where: { displayId }, select: { id: true, isDeleted: true, lineLink: { select: { lineUserId: true } }, userPin: { select: { userId: true } } } });
-  if (!user || user.isDeleted) return fail(lineUserId, att, now, "ไม่พบรหัสนี้ ตรวจรหัส 4 หลักในแอป (โปรไฟล์ > เชื่อมต่อ LINE) แล้วลองใหม่");
-  if (user.lineLink?.lineUserId === lineUserId) return [text("บัญชีนี้เชื่อมกับ LINE นี้อยู่แล้ว พิมพ์ \"สถานะ\" เพื่อดูความคืบหน้าได้เลย")];
-  // Never take over an account that already has another LINE: the real user must unlink in the app first.
-  if (user.lineLink) return [text("บัญชีนี้เชื่อมกับ LINE อื่นอยู่แล้ว ถ้าเป็นของคุณ ให้กดยกเลิกการเชื่อมต่อในแอปก่อน แล้วส่งรหัสใหม่")];
-  if (user.userPin) {
+  if (user && !user.isDeleted && user.lineLink?.lineUserId === lineUserId) return [text("บัญชีนี้เชื่อมกับ LINE นี้อยู่แล้ว พิมพ์ \"สถานะ\" เพื่อดูความคืบหน้าได้เลย")];
+  await targetFail(displayId, now); // every unconfirmed try counts against the ID; a successful bind clears it
+  if (user && !user.isDeleted && user.userPin) {
+    // Never take over an account that already has another LINE: the real user must unlink in the app first.
+    if (user.lineLink) return [text("บัญชีนี้เชื่อมกับ LINE อื่นอยู่แล้ว ถ้าเป็นของคุณ ให้กดยกเลิกการเชื่อมต่อในแอปก่อน แล้วส่งรหัสใหม่")];
     await prisma.lineAttempt.upsert({
       where: { lineUserId },
       update: { pendingUserId: user.id, pendingUntil: new Date(now.getTime() + PENDING_MS) },
@@ -70,7 +68,14 @@ async function tryLink(lineUserId: string, displayId: string): Promise<LineMessa
     });
     return [text("พิมพ์ PIN 4 หลักของบัญชีนี้ (ตั้งไว้ในแอป) เพื่อยืนยันว่าเป็นเจ้าของ")];
   }
-  return bind(lineUserId, user.id);
+  // No PIN: the owner must approve in the app. An unknown ID gets the same reply and counts as a fail.
+  // A live request from another LINE is never replaced, so the owner can't approve a name that changed under them.
+  const open = user && !user.isDeleted ? await prisma.lineLinkRequest.findUnique({ where: { userId: user.id } }) : null;
+  if (user && !user.isDeleted && !(open && open.expiresAt > now && open.lineUserId !== lineUserId)) {
+    const req = { lineUserId, lineName: await lineProfileName(lineUserId), expiresAt: new Date(now.getTime() + REQUEST_MS) };
+    await prisma.lineLinkRequest.upsert({ where: { userId: user.id }, update: req, create: { userId: user.id, ...req } });
+  }
+  return fail(lineUserId, att, now, ASK_APPROVE);
 }
 
 /** Step 2: the PIN of the account whose ID was just sent. */
@@ -85,6 +90,8 @@ async function tryPin(lineUserId: string, pin: string, att: NonNullable<Attempt>
     if (other && other.lineUserId !== lineUserId) return [text("บัญชีนี้เชื่อมกับ LINE อื่นอยู่แล้ว กดยกเลิกการเชื่อมต่อในแอปก่อน")];
     return bind(lineUserId, userId);
   }
+  const target = await prisma.user.findUnique({ where: { id: userId }, select: { displayId: true } });
+  if (target) await targetFail(target.displayId, now);
   if (r.wait) await prisma.lineAttempt.update({ where: { lineUserId }, data: { pendingUserId: null, pendingUntil: null } });
   return fail(lineUserId, att, now, r.wait ? "ใส่ PIN ผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่" : "PIN ไม่ถูกต้อง ลองส่งรหัส 4 หลักของบัญชีใหม่อีกครั้ง");
 }

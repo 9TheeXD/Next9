@@ -440,7 +440,7 @@ class MergeGame implements GameInstance {
 
     // Jar back
     ctx.fillStyle = "rgba(255,255,255,0.28)";
-    roundRectPath(ctx, J.x - 6, J.y - 10, J.w + 12, J.h + 16, 20);
+    roundRectPath(ctx, J.x - 6, J.y - 10, J.w + 12, J.h + 16, 12);
     ctx.fill();
     // Wooden floor
     const fg = ctx.createLinearGradient(0, J.y + J.h, 0, J.y + J.h + 14);
@@ -494,16 +494,19 @@ class MergeGame implements GameInstance {
     }
 
     // Jar glass front
-    ctx.strokeStyle = "rgba(255,255,255,0.85)";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(J.x - 4, J.y - 6);
     ctx.lineTo(J.x - 4, J.y + J.h);
     ctx.moveTo(J.x + J.w + 4, J.y - 6);
     ctx.lineTo(J.x + J.w + 4, J.y + J.h);
     ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.fillRect(J.x + 6, J.y, 10, J.h - 10);
+    ctx.lineCap = "butt";
+    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    roundRectPath(ctx, J.x + 7, J.y + 6, 8, J.h - 28, 4);
+    ctx.fill();
 
     this.particles.render(ctx);
     this.floaters.render(ctx);
