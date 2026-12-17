@@ -172,12 +172,12 @@ function FamilyHistoryView() {
               { icon: 'flame' as const, value: `${summary.currentStreak} วัน`, label: 'สตรีคปัจจุบัน', color: '#f97316', bg: '#ffedd5' },
               { icon: 'minus-circle' as const, value: summary.totalAvoided.toLocaleString(), label: `ลดได้ (${summary.smokingType === 'POD' ? 'พัฟ' : 'มวน'})`, color: '#3F8F66', bg: '#d1fae5' },
               { icon: 'dollar-sign' as const, value: `฿${summary.totalMoneySaved.toLocaleString()}`, label: 'ประหยัดเงิน', color: '#E9A23B', bg: '#fef3c7' },
-              { icon: 'award' as const, value: summary.badgesEarned, label: 'เหรียญตรา', color: '#8A6A4F', bg: '#ede9fe' },
+              { icon: 'award' as const, value: summary.badgesEarned, label: 'เหรียญตรา', color: '#8A6A4F', bg: '#EFE8DA' },
               { icon: 'check-square' as const, value: summary.totalQuizzesDone, label: 'แบบทดสอบ', color: '#D9482B', bg: '#FBE3DA' },
               { icon: 'alert-triangle' as const, value: summary.totalCravings, label: 'ความอยาก', color: '#C93B2E', bg: '#fee2e2' },
               { icon: 'calendar' as const, value: summary.totalLoggedDays, label: 'กรอกบุหรี่ (วัน)', color: '#6B776F', bg: '#EFE8DA' },
-              { icon: 'book-open' as const, value: summary.totalArticlesRead, label: 'อ่านคู่มือ', color: '#2E7A5C', bg: '#ccfbf1' },
-              { icon: 'play-circle' as const, value: summary.totalGamesPlayed, label: 'เล่นเกม', color: '#C93B52', bg: '#fce7f3' },
+              { icon: 'book-open' as const, value: summary.totalArticlesRead, label: 'อ่านคู่มือ', color: '#2E7A5C', bg: '#DDE8D6' },
+              { icon: 'play-circle' as const, value: summary.totalGamesPlayed, label: 'เล่นเกม', color: '#C93B52', bg: '#FBE3DA' },
               { icon: 'mic' as const, value: summary.totalSoundsListened, label: 'ฟังเสียง', color: '#06b6d4', bg: '#cffafe' },
             ].map((item, i) => (
               <View key={i} style={[familyStyles.summaryBox, { backgroundColor: item.bg }]}>

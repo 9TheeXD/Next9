@@ -73,14 +73,14 @@ export default function XpExchange() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#eef2ff", borderRadius: 16, padding: 12, borderWidth: 1, borderColor: "#c7d2fe" },
+  card: { backgroundColor: "#EFE8DA", borderRadius: 16, padding: 12, borderWidth: 1, borderColor: "#E6DFD0" },
   head: { flexDirection: "row", alignItems: "center", gap: 10 },
   title: { fontSize: 15, fontWeight: "800", color: "#1F4D3F" },
   sub: { fontSize: 12, color: "#6B776F", marginTop: 1 },
   rate: { fontSize: 12, color: "#4E5B55" },
   row: { flexDirection: "row", gap: 8 },
   btn: { flex: 1, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
-  buy: { backgroundColor: "#e0e7ff" },
+  buy: { backgroundColor: "#EFE8DA" },
   sell: { backgroundColor: "#fef3c7" },
   btnTop: { fontSize: 14, fontWeight: "800", color: "#3730a3" },
   btnSub: { fontSize: 11, color: "#1F4D3F", marginTop: 2 },

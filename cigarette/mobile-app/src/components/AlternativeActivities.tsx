@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useGamification } from '@/contexts/GamificationContext';
 
 const ACTIVITIES = [
-  { id: 1, title: 'ดื่มน้ำเย็น 1 แก้ว', icon: 'droplet', color: '#3b82f6', duration: '1 นาที' },
+  { id: 1, title: 'ดื่มน้ำเย็น 1 แก้ว', icon: 'droplet', color: '#1F4D3F', duration: '1 นาที' },
   { id: 2, title: 'ลุกขึ้นเดินยืดเส้นยืดสาย', icon: 'activity', color: '#3F8F66', duration: '5 นาที' },
   { id: 3, title: 'เคี้ยวหมากฝรั่ง', icon: 'smile', color: '#E9A23B', duration: '10 นาที' },
   { id: 4, title: 'โทรหาเพื่อนสนิท', icon: 'phone-call', color: '#8A6A4F', duration: '15 นาที' },

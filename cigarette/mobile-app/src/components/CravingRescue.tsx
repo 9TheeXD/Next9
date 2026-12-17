@@ -120,7 +120,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
         </Pressable>
         <Text style={styles.topTitle}>ผ่านความอยากไปด้วยกัน</Text>
         <View style={styles.timerPill}>
-          <Feather name="clock" size={12} color="#a5f3fc" />
+          <Feather name="clock" size={12} color="#CFE3CF" />
           <Text style={styles.timerText}>
             {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
           </Text>
@@ -285,7 +285,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                 }}
                 accessibilityRole="button"
               >
-                <Feather name="user" size={22} color="#a5f3fc" />
+                <Feather name="user" size={22} color="#CFE3CF" />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.talkTitle}>โทรหาคนสนิท</Text>
                   <Text style={styles.talkSub}>{user?.emergencyContact ? user.emergencyContact : "ยังไม่ได้ตั้งค่า"}</Text>
@@ -419,7 +419,7 @@ function UrgeWave({ seconds }: { seconds: number }) {
         <Defs>
           <SvgGradient id="wv" x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0" stopColor="#fb923c" />
-            <Stop offset="0.3" stopColor="#f472b6" />
+            <Stop offset="0.3" stopColor="#E27468" />
             <Stop offset="1" stopColor="#A8CBA6" />
           </SvgGradient>
         </Defs>
@@ -521,7 +521,7 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
   const mins = Math.max(1, Math.round(seconds / 60));
   return (
     <View style={{ alignItems: "center" }}>
-      <View style={[styles.resultBadge, { backgroundColor: dropped ? "#2E7A5C" : "#6366f1" }]}>
+      <View style={[styles.resultBadge, { backgroundColor: dropped ? "#2E7A5C" : "#8A6A4F" }]}>
         <Feather name={dropped ? "trending-down" : "anchor"} size={40} color="#fff" />
       </View>
       <Text style={styles.h1c}>{dropped ? "คุณผ่านมันมาได้!" : "คุณยังไม่ได้สูบ และนั่นสำคัญที่สุด"}</Text>
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
   close: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
   topTitle: { flex: 1, color: "rgba(255,255,255,0.85)", fontSize: 15, fontWeight: "700", textAlign: "center" },
   timerPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(165,243,252,0.12)", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, minWidth: 64, justifyContent: "center" },
-  timerText: { color: "#a5f3fc", fontWeight: "700", fontSize: 13 },
+  timerText: { color: "#CFE3CF", fontWeight: "700", fontSize: 13 },
   scroll: { padding: 22, paddingBottom: 60 },
   h1: { color: "#fff", fontSize: 26, fontWeight: "800", lineHeight: 34, marginTop: 6 },
   h1c: { color: "#fff", fontSize: 24, fontWeight: "800", lineHeight: 32, textAlign: "center", marginTop: 8 },
@@ -579,10 +579,10 @@ const styles = StyleSheet.create({
   scaleLabel: { color: "rgba(255,255,255,0.55)", fontSize: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
-  chipOn: { backgroundColor: "#c7d2fe", borderColor: "#c7d2fe" },
+  chipOn: { backgroundColor: "#E6DFD0", borderColor: "#E6DFD0" },
   chipText: { color: "#E6DFD0", fontSize: 13, fontWeight: "600" },
   chipTextOn: { color: "#12241E" },
-  primary: { flexDirection: "row", gap: 8, backgroundColor: "#6366f1", paddingVertical: 16, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: 26 },
+  primary: { flexDirection: "row", gap: 8, backgroundColor: "#8A6A4F", paddingVertical: 16, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: 26 },
   primaryText: { color: "#fff", fontSize: 17, fontWeight: "800" },
   disabled: { opacity: 0.35 },
   secondary: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", paddingVertical: 15, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", marginTop: 18 },

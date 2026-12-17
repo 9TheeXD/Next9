@@ -155,7 +155,7 @@ export default function ProfileScreen() {
       >
         <View style={styles.header}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Feather name="user" size={28} color="#3b82f6" />
+            <Feather name="user" size={28} color="#1F4D3F" />
             <Text style={styles.title}>โปรไฟล์</Text>
           </View>
         </View>
@@ -201,11 +201,11 @@ export default function ProfileScreen() {
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(167, 139, 250, 0.15)', justifyContent: 'center', alignItems: 'center' }}>
-                  <Feather name="award" size={20} color="#7dd3fc" />
+                  <Feather name="award" size={20} color="#F0866B" />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#1e293b' }}>เหรียญตราและภารกิจ</Text>
-                  <Text style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>ดูความสำเร็จและภารกิจของคุณ</Text>
+                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#1C2B26' }}>เหรียญตราและภารกิจ</Text>
+                  <Text style={{ fontSize: 12, color: '#6B776F', marginTop: 2 }}>ดูความสำเร็จและภารกิจของคุณ</Text>
                 </View>
               </View>
               <Feather name="chevron-right" size={20} color="rgba(255,255,255,0.3)" />
@@ -276,7 +276,7 @@ export default function ProfileScreen() {
         {/* QR Code Section */}
         <View style={[styles.settingsCard, user?.role === "EXPLORER" && { display: "none" }]}>
           <Text style={styles.settingsTitle}>สแกนเพื่อติดตาม</Text>
-          <Text style={{ fontSize: 13, color: '#64748b', marginBottom: 16, textAlign: 'center' }}>
+          <Text style={{ fontSize: 13, color: '#6B776F', marginBottom: 16, textAlign: 'center' }}>
             {user?.role === "FAMILY" 
               ? "ให้ผู้สูบสแกน QR Code นี้เพื่อเพิ่มคุณเป็นผู้ติดตาม"
               : "ให้ผู้ติดตามสแกน QR Code นี้เพื่อเพิ่มคุณ"}
@@ -347,7 +347,7 @@ export default function ProfileScreen() {
               setEditing(true);
             }}
           >
-            <Feather name="edit-2" size={16} color="#7dd3fc" />
+            <Feather name="edit-2" size={16} color="#F0866B" />
             <Text style={styles.editButtonText}>แก้ไขโปรไฟล์</Text>
           </Pressable>
         )}
@@ -370,7 +370,7 @@ export default function ProfileScreen() {
               <Feather 
                 name={getBadgeFeatherIcon(selectedBadge?.iconName ?? "")} 
                 size={56} 
-                color="#7dd3fc" 
+                color="#F0866B" 
               />
             </View>
             <Text style={styles.modalName}>{selectedBadge?.name}</Text>
@@ -400,11 +400,11 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   scroll: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 40 },
   header: { marginBottom: 20 },
-  title: { fontSize: 28, fontWeight: "800", color: "#1e293b", letterSpacing: -0.5 },
+  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", letterSpacing: -0.5 },
 
   userCard: {
     alignItems: "center",
@@ -419,14 +419,14 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 20,
-    backgroundColor: "rgba(56,189,248,0.2)",
+    backgroundColor: "rgba(217,72,43,0.2)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
   },
-  avatarEmoji: { fontSize: 28, fontWeight: "800", color: "#7dd3fc" },
-  userName: { fontSize: 20, fontWeight: "800", color: "#1e293b" },
-  userEmail: { fontSize: 13, color: "#475569", marginTop: 2 },
+  avatarEmoji: { fontSize: 28, fontWeight: "800", color: "#F0866B" },
+  userName: { fontSize: 20, fontWeight: "800", color: "#1C2B26" },
+  userEmail: { fontSize: 13, color: "#4E5B55", marginTop: 2 },
   memberSince: { fontSize: 11, color: "rgba(0,0,0,0.3)", marginTop: 4 },
   editContainer: { width: "100%", marginTop: 8 },
 
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   },
   statRow: { flexDirection: "row", alignItems: "center" },
   statItem: { flex: 1, alignItems: "center" },
-  statValue: { fontSize: 22, fontWeight: "800", color: "#1e293b" },
+  statValue: { fontSize: 22, fontWeight: "800", color: "#1C2B26" },
   statLabel: { fontSize: 10, color: "rgba(0,0,0,0.55)", fontWeight: "600", marginTop: 2 },
   statDivider: { width: 1, height: 30, backgroundColor: "rgba(0,0,0,0.06)" },
 
@@ -459,40 +459,40 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 8,
   },
-  settingLabel: { fontSize: 13, color: "#475569" },
-  settingValue: { fontSize: 14, fontWeight: "700", color: "#1e293b" },
+  settingLabel: { fontSize: 13, color: "#4E5B55" },
+  settingValue: { fontSize: 14, fontWeight: "700", color: "#1C2B26" },
   settingInput: {
     borderRadius: 10,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.1)",
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: "#1e293b",
+    color: "#1C2B26",
     width: 100,
     textAlign: "right",
   },
 
   input: {
     borderRadius: 14,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.1)",
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 15,
-    color: "#1e293b",
+    color: "#1C2B26",
   },
 
   editActions: { flexDirection: "row", gap: 12, marginBottom: 12 },
   actionButton: { paddingVertical: 14, borderRadius: 16, alignItems: "center" },
-  editButton: { backgroundColor: "rgba(56,189,248,0.15)", borderWidth: 1, borderColor: "rgba(56,189,248,0.3)" },
-  editButtonText: { fontSize: 14, fontWeight: "700", color: "#7dd3fc" },
-  saveButton: { flex: 1, backgroundColor: "#38bdf8" },
+  editButton: { backgroundColor: "rgba(217,72,43,0.15)", borderWidth: 1, borderColor: "rgba(217,72,43,0.3)" },
+  editButtonText: { fontSize: 14, fontWeight: "700", color: "#F0866B" },
+  saveButton: { flex: 1, backgroundColor: "#D9482B" },
   saveButtonText: { fontSize: 14, fontWeight: "700", color: "#ffffff" },
-  cancelButton: { flex: 1, backgroundColor: "#f0fdfa" },
-  cancelButtonText: { fontSize: 14, fontWeight: "700", color: "#475569" },
+  cancelButton: { flex: 1, backgroundColor: "#F6F0E4" },
+  cancelButtonText: { fontSize: 14, fontWeight: "700", color: "#4E5B55" },
   logoutButton: {
     backgroundColor: "rgba(248,113,113,0.1)",
     borderWidth: 1,
@@ -500,19 +500,19 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
-  logoutButtonText: { fontSize: 14, fontWeight: "700", color: "#f87171" },
+  logoutButtonText: { fontSize: 14, fontWeight: "700", color: "#E27468" },
 
   progressBar: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     marginBottom: 20,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
     borderRadius: 3,
-    backgroundColor: "#7dd3fc",
+    backgroundColor: "#F0866B",
   },
   grid: {
     flexDirection: "row",
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
   },
   badgeIcon: { alignItems: "center", justifyContent: "center" },
   badgeIconLocked: { opacity: 0.3 },
-  badgeName: { fontSize: 13, fontWeight: "700", color: "#1e293b", textAlign: "center" },
+  badgeName: { fontSize: 13, fontWeight: "700", color: "#1C2B26", textAlign: "center" },
   badgeNameLocked: { color: "rgba(0,0,0,0.55)" },
   
   modalOverlay: {
@@ -555,13 +555,13 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,0,0,0.1)",
   },
   modalIcon: { marginBottom: 12 },
-  modalName: { fontSize: 22, fontWeight: "800", color: "#1e293b", marginBottom: 8 },
-  modalDesc: { fontSize: 14, color: "#475569", textAlign: "center", lineHeight: 20 },
+  modalName: { fontSize: 22, fontWeight: "800", color: "#1C2B26", marginBottom: 8 },
+  modalDesc: { fontSize: 14, color: "#4E5B55", textAlign: "center", lineHeight: 20 },
   modalDivider: { height: 1, backgroundColor: "rgba(0,0,0,0.06)", width: "100%", marginVertical: 16 },
-  modalCriteria: { fontSize: 13, color: "#7dd3fc", fontWeight: "600" },
-  modalCategory: { fontSize: 11, color: "#64748b", marginTop: 4, textTransform: "uppercase", letterSpacing: 1 },
+  modalCriteria: { fontSize: 13, color: "#F0866B", fontWeight: "600" },
+  modalCategory: { fontSize: 11, color: "#6B776F", marginTop: 4, textTransform: "uppercase", letterSpacing: 1 },
   modalClose: { marginTop: 20, paddingVertical: 12, paddingHorizontal: 32, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.06)" },
-  modalCloseText: { fontSize: 14, fontWeight: "600", color: "#1e293b" },
+  modalCloseText: { fontSize: 14, fontWeight: "600", color: "#1C2B26" },
   lineOaButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -584,11 +584,11 @@ const styles = StyleSheet.create({
   lineOaText: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
   },
   lineOaSubText: {
     fontSize: 12,
-    color: "#64748b",
+    color: "#6B776F",
     marginTop: 2,
   },
 });

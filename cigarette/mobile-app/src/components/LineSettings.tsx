@@ -1,3 +1,4 @@
+import { rememberPin } from "@/components/PinLock";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Switch, TextInput, StyleSheet, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -14,9 +15,9 @@ function Stepper({ label, value, min, max, step = 1, fmt, onChange }: { label: s
     <View style={st.row}>
       <Text style={st.label}>{label}</Text>
       <View style={st.stepper}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`ลด${label}`} style={st.stepBtn} onPress={() => set(-step)}><Feather name="minus" size={16} color="#334155" /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={`ลด${label}`} style={st.stepBtn} onPress={() => set(-step)}><Feather name="minus" size={16} color="#34433C" /></Pressable>
         <Text style={st.stepVal}>{fmt ? fmt(value) : value}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`เพิ่ม${label}`} style={st.stepBtn} onPress={() => set(step)}><Feather name="plus" size={16} color="#334155" /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={`เพิ่ม${label}`} style={st.stepBtn} onPress={() => set(step)}><Feather name="plus" size={16} color="#34433C" /></Pressable>
       </View>
     </View>
   );
@@ -99,6 +100,7 @@ export default function LineSettings() {
     if (next !== null && !/^\d{4}$/.test(next)) return say("รหัสต้องเป็นตัวเลข 4 หลัก");
     try {
       await api.linePinSet(next, curPin || undefined);
+      await rememberPin(next);
       setPin("");
       setCurPin("");
       void load();
@@ -180,20 +182,20 @@ const st = StyleSheet.create({
   card: { padding: 18, borderRadius: 20, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "rgba(0,0,0,0.08)", marginBottom: 20 },
   head: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
   icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: GREEN, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 15, fontWeight: "700", color: "#1e293b" },
-  sub: { fontSize: 12, color: "#64748b", marginTop: 2 },
+  title: { fontSize: 15, fontWeight: "700", color: "#1C2B26" },
+  sub: { fontSize: 12, color: "#6B776F", marginTop: 2 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 6 },
-  label: { fontSize: 13, color: "#475569", flexShrink: 1, paddingRight: 8 },
+  label: { fontSize: 13, color: "#4E5B55", flexShrink: 1, paddingRight: 8 },
   stepper: { flexDirection: "row", alignItems: "center", gap: 6 },
-  stepBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#f1f5f9", alignItems: "center", justifyContent: "center" },
-  stepVal: { minWidth: 48, textAlign: "center", fontSize: 14, fontWeight: "700", color: "#1e293b" },
+  stepBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#EFE8DA", alignItems: "center", justifyContent: "center" },
+  stepVal: { minWidth: 48, textAlign: "center", fontSize: 14, fontWeight: "700", color: "#1C2B26" },
   codeBox: { alignItems: "center", paddingVertical: 8, gap: 8 },
-  code: { fontSize: 44, fontWeight: "800", letterSpacing: 10, color: "#1e293b" },
+  code: { fontSize: 44, fontWeight: "800", letterSpacing: 10, color: "#1C2B26" },
   greenBtn: { backgroundColor: GREEN, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, alignItems: "center" },
   greenText: { color: "#fff", fontWeight: "700", fontSize: 14 },
   ghostBtn: { borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, alignItems: "center", borderWidth: 1, borderColor: "rgba(0,0,0,0.12)", marginTop: 8 },
-  ghostText: { color: "#475569", fontWeight: "600", fontSize: 14 },
+  ghostText: { color: "#4E5B55", fontWeight: "600", fontSize: 14 },
   divider: { height: 1, backgroundColor: "rgba(0,0,0,0.06)", marginVertical: 14 },
-  input: { borderWidth: 1, borderColor: "rgba(0,0,0,0.12)", borderRadius: 12, padding: 10, fontSize: 16, marginVertical: 6, color: "#1e293b" },
-  msg: { marginTop: 10, fontSize: 13, color: "#475569", textAlign: "center" },
+  input: { borderWidth: 1, borderColor: "rgba(0,0,0,0.12)", borderRadius: 12, padding: 10, fontSize: 16, marginVertical: 6, color: "#1C2B26" },
+  msg: { marginTop: 10, fontSize: 13, color: "#4E5B55", textAlign: "center" },
 });

@@ -364,8 +364,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   saveButtonSaved: {
-    backgroundColor: "#059669",
-    shadowColor: "#059669",
+    backgroundColor: "#2E7A5C",
+    shadowColor: "#2E7A5C",
   },
   saveButtonText: {
     fontSize: 16,

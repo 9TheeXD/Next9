@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   },
   intensityBtnActive: {
     backgroundColor: 'rgba(244, 114, 182, 0.2)',
-    borderColor: '#f472b6',
+    borderColor: '#E27468',
   },
   intensityText: {
     color: '#6B776F',
@@ -177,11 +177,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   intensityTextActive: {
-    color: '#f472b6',
+    color: '#E27468',
   },
   intensityDesc: {
     fontSize: 12,
-    color: '#f472b6',
+    color: '#E27468',
     textAlign: 'center',
     marginTop: 8,
   },

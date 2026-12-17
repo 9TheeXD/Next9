@@ -17,7 +17,7 @@ export default function GuidanceScreen() {
       title: "ชวนทำกิจกรรมเบี่ยงเบนความสนใจ",
       desc: "เมื่อผู้สูบมีอาการอยากบุหรี่ ให้ชวนไปทำกิจกรรมอื่น เช่น เดินเล่น ออกกำลังกาย ดื่มน้ำเย็น หรือชวนคุยเรื่องอื่นเพื่อดึงความสนใจออกจากความอยาก",
       icon: "activity",
-      color: "#3b82f6"
+      color: "#1F4D3F"
     },
     {
       title: "จัดสภาพแวดล้อมให้เหมาะสม",
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FBE3DA",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#bae6fd",
+    borderColor: "#E6DFD0",
   },
   bottomText: {
     fontSize: 16,

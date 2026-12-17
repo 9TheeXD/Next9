@@ -1155,7 +1155,7 @@ const styles = StyleSheet.create({
   skipButton: { paddingVertical: 10, alignItems: 'center' },
   skipButtonText: { color: '#8F2B17', fontSize: 14, fontWeight: '600' },
   privacyCard: { flexDirection: 'row', gap: 10, backgroundColor: 'rgba(15,118,110,0.08)', borderRadius: 12, padding: 14, marginBottom: 16 },
-  privacyCardText: { flex: 1, color: '#115e59', fontSize: 13, lineHeight: 20 },
+  privacyCardText: { flex: 1, color: '#1F4D3F', fontSize: 13, lineHeight: 20 },
   primaryButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
   secondaryButton: { 
     flexDirection: 'row', 

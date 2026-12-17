@@ -52,7 +52,7 @@ export default function HealthScreen() {
               <Text style={styles.equivLabel}>กาแฟ</Text>
             </View>
             <View style={styles.equivItem}>
-              <Feather name="film" size={20} color="#6366f1" style={{ marginBottom: 4 }} />
+              <Feather name="film" size={20} color="#8A6A4F" style={{ marginBottom: 4 }} />
               <Text style={styles.equivValue}>{movieTicketsEquiv}</Text>
               <Text style={styles.equivLabel}>ดูหนัง</Text>
             </View>

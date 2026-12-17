@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#bae6fd',
+    borderColor: '#E6DFD0',
   },
   smokerChipActive: {
     backgroundColor: '#D9482B',

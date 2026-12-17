@@ -91,11 +91,11 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
         <LinearGradient
           colors={
             isCompleted
-              ? ['#3F8F66', '#059669']
+              ? ['#3F8F66', '#2E7A5C']
               : isFailed
               ? ['#E9A23B', '#d97706']
               : isSurvey
-              ? ['#8A6A4F', '#6d28d9']
+              ? ['#8A6A4F', '#6B4F3A']
               : ['#D9482B', '#B33A20']
           }
           start={{ x: 0, y: 0 }}
@@ -144,7 +144,7 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: 175,
+    bottom: 22,
     left: 14,
     zIndex: 90,
     borderRadius: 22,

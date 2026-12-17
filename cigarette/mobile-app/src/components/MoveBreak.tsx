@@ -177,7 +177,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
           />
         </Svg>
         <View style={styles.ringInner}>
-          <Feather name={move.icon as any} size={34} color="#a5f3fc" />
+          <Feather name={move.icon as any} size={34} color="#CFE3CF" />
           <Text style={styles.seconds}>{left}</Text>
           <Text style={styles.secLabel}>วินาที</Text>
         </View>

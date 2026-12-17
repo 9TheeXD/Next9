@@ -5,7 +5,7 @@ import { guideFor, type Guide } from "@/games/engine/guides";
 
 const W = 232;
 const H = 156;
-const COLORS = ["#ff6b8b", "#5cc8ff", "#ffd166", "#7cf5c4"];
+const COLORS = ["#E27468", "#5cc8ff", "#ffd166", "#7cf5c4"];
 
 /** The stylised mini-board the finger moves over. Plain Views, nothing heavy. */
 function Board({ g }: { g: Guide }) {
@@ -32,7 +32,7 @@ function Board({ g }: { g: Guide }) {
                 <View style={{ margin: c * 0.15, flex: 1, borderRadius: c, backgroundColor: "#ffd166" }} />
               )}
               {g.board === "checker" && y < 3 && dark && (
-                <View style={{ margin: c * 0.15, flex: 1, borderRadius: c, backgroundColor: "#ff6b8b" }} />
+                <View style={{ margin: c * 0.15, flex: 1, borderRadius: c, backgroundColor: "#E27468" }} />
               )}
             </View>
           );
@@ -66,7 +66,7 @@ function Board({ g }: { g: Guide }) {
   if (g.board === "jar") {
     return (
       <View style={{ position: "absolute", left: W * 0.25, top: 22, width: W * 0.5, height: H - 30, borderWidth: 3, borderTopWidth: 0, borderColor: "rgba(255,255,255,0.5)", borderBottomLeftRadius: 14, borderBottomRightRadius: 14 }}>
-        <View style={{ position: "absolute", left: 10, bottom: 4, width: 34, height: 34, borderRadius: 17, backgroundColor: "#ff6b8b" }} />
+        <View style={{ position: "absolute", left: 10, bottom: 4, width: 34, height: 34, borderRadius: 17, backgroundColor: "#E27468" }} />
         <View style={{ position: "absolute", left: 50, bottom: 4, width: 26, height: 26, borderRadius: 13, backgroundColor: "#ffd166" }} />
       </View>
     );
@@ -173,9 +173,9 @@ const styles = StyleSheet.create({
   title: { color: "#fff", fontSize: 20, fontWeight: "800", textAlign: "center", marginBottom: 12 },
   demo: { width: W, height: H, alignSelf: "center", backgroundColor: "#0b0f33", borderRadius: 14, overflow: "hidden", marginBottom: 14 },
   stepRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 8 },
-  num: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#7c5cff", alignItems: "center", justifyContent: "center", marginTop: 1 },
+  num: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#D9482B", alignItems: "center", justifyContent: "center", marginTop: 1 },
   numText: { color: "#fff", fontSize: 12, fontWeight: "800" },
   step: { flex: 1, color: "rgba(255,255,255,0.9)", fontSize: 14, lineHeight: 21 },
-  btn: { marginTop: 8, backgroundColor: "#7c5cff", borderRadius: 999, paddingVertical: 13, alignItems: "center" },
+  btn: { marginTop: 8, backgroundColor: "#D9482B", borderRadius: 999, paddingVertical: 13, alignItems: "center" },
   btnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
 });

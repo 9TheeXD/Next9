@@ -284,7 +284,7 @@ export default function TrackerScreen() {
         onPress={() => { playClick(); router.push('/chat' as any); }}
       >
         <Feather name="message-circle" size={20} color="#ffffff" />
-        <Text style={styles.chatFloatingButtonText}>Open Chat</Text>
+        <Text style={styles.chatFloatingButtonText}>แชท</Text>
         {unreadCount > 0 && (
           <View style={styles.unreadBadge}>
             <Text style={styles.unreadBadgeText}>
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 40,
+    paddingBottom: 130,
   },
   levelCardContainer: {
     marginHorizontal: 24,
@@ -434,15 +434,15 @@ const styles = StyleSheet.create({
   },
   chatFloatingButton: {
     position: 'absolute',
-    bottom: 24,
-    right: 24,
+    bottom: 22,
+    right: 16,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#7FB58A',
+    backgroundColor: '#1C2B26',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     gap: 8,
     shadowColor: '#D9482B',
     shadowOffset: { width: 0, height: 4 },

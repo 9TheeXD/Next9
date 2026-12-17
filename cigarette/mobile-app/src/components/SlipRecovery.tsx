@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.15)",
   },
-  chipOn: { backgroundColor: "#c7d2fe", borderColor: "#c7d2fe" },
+  chipOn: { backgroundColor: "#E6DFD0", borderColor: "#E6DFD0" },
   chipText: { color: "#E6DFD0", fontSize: 14, fontWeight: "600" },
   chipTextOn: { color: "#12241E" },
   option: {
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   },
   optionOn: { borderColor: "#A8CBA6", backgroundColor: "rgba(94,234,212,0.1)" },
   optionText: { flex: 1, color: "#fff", fontSize: 15, fontWeight: "600" },
-  primary: { backgroundColor: "#6366f1", paddingVertical: 16, borderRadius: 999, alignItems: "center", marginTop: 22 },
+  primary: { backgroundColor: "#8A6A4F", paddingVertical: 16, borderRadius: 999, alignItems: "center", marginTop: 22 },
   primaryText: { color: "#fff", fontSize: 16, fontWeight: "800" },
   disabled: { opacity: 0.4 },
   planCard: { backgroundColor: "rgba(94,234,212,0.1)", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "rgba(94,234,212,0.35)", marginBottom: 14 },

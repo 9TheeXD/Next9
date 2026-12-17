@@ -62,7 +62,7 @@ export default function ExplorerHome() {
             onPress={() => router.push({ pathname: "/onboarding", params: { as: "follower" } } as any)}
             accessibilityRole="button"
           >
-            <View style={[styles.rowIcon, { backgroundColor: "#fce7f3" }]}>
+            <View style={[styles.rowIcon, { backgroundColor: "#FBE3DA" }]}>
               <Feather name="heart" size={22} color="#be185d" />
             </View>
             <View style={{ flex: 1 }}>
@@ -73,7 +73,7 @@ export default function ExplorerHome() {
           </Pressable>
 
           <View style={styles.note}>
-            <Feather name="phone-call" size={18} color="#115e59" style={{ marginTop: 2 }} />
+            <Feather name="phone-call" size={18} color="#1F4D3F" style={{ marginTop: 2 }} />
             <Text style={styles.noteText}>ถ้าคนรอบตัวอยากเลิกบุหรี่ สายด่วนเลิกบุหรี่ 1600 โทรฟรี มีผู้ให้คำปรึกษา</Text>
           </View>
         </View>
@@ -92,14 +92,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    backgroundColor: "#ccfbf1",
+    backgroundColor: "#DDE8D6",
     borderRadius: 20,
     padding: 18,
     marginBottom: 22,
   },
   heroIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
   heroTitle: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 20, fontWeight: "700", color: "#1F4D3F" },
-  heroText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#115e59", marginTop: 2, lineHeight: 19 },
+  heroText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#1F4D3F", marginTop: 2, lineHeight: 19 },
   coins: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, fontWeight: "700", color: "#1F4D3F", marginTop: 6 },
   label: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 14, fontWeight: "600", color: "#6B776F", marginBottom: 10 },
   row: {
@@ -117,5 +117,5 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 16, fontWeight: "700", color: "#10201B" },
   rowText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#6B776F", marginTop: 1, lineHeight: 19 },
   note: { flexDirection: "row", gap: 10, backgroundColor: "rgba(15,118,110,0.08)", borderRadius: 14, padding: 14, marginTop: 8 },
-  noteText: { flex: 1, fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, lineHeight: 20, color: "#115e59" },
+  noteText: { flex: 1, fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, lineHeight: 20, color: "#1F4D3F" },
 });

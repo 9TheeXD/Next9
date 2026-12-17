@@ -45,7 +45,7 @@ const PATHS: { id: Path; icon: keyof typeof Feather.glyphMap; title: string; tex
     title: "ลองใช้งานเลย",
     text: "ไม่ต้องตอบคำถามใดๆ เล่นเกม ผ่อนคลาย และดูว่าแอปเป็นยังไง เหมาะกับทุกคน ไม่ต้องสูบก็ใช้ได้",
     tint: "#1F4D3F",
-    bg: "#ccfbf1",
+    bg: "#DDE8D6",
   },
   {
     id: "quit",
@@ -61,7 +61,7 @@ const PATHS: { id: Path; icon: keyof typeof Feather.glyphMap; title: string; tex
     title: "ฉันอยากช่วยคนใกล้ตัว",
     text: "ส่งกำลังใจและดูความก้าวหน้าของคนที่คุณห่วง ถ้ามีรหัส 4 หลักของเขาก็ใส่ได้ ไม่มีก็ข้ามไปก่อน",
     tint: "#be185d",
-    bg: "#fce7f3",
+    bg: "#FBE3DA",
   },
 ];
 

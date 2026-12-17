@@ -4,6 +4,7 @@ import { View, StyleSheet, Platform, ActivityIndicator, DeviceEventEmitter } fro
 import { Feather } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAppSounds } from "@/hooks/useAppSounds";
+import PinLock from "@/components/PinLock";
 
 export default function TabsLayout() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -25,6 +26,7 @@ export default function TabsLayout() {
   const family = user?.role === "FAMILY";
 
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       backBehavior="initialRoute"
       screenOptions={{
@@ -125,6 +127,8 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+    <PinLock />
+    </View>
   );
 }
 

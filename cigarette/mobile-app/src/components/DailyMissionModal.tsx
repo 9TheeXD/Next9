@@ -110,11 +110,11 @@ export default function DailyMissionModal({
           <LinearGradient
             colors={
               isCompleted
-                ? ['#3F8F66', '#059669']
+                ? ['#3F8F66', '#2E7A5C']
                 : isFailed
                 ? ['#E9A23B', '#d97706']
                 : isSurvey
-                ? ['#8A6A4F', '#6d28d9']
+                ? ['#8A6A4F', '#6B4F3A']
                 : ['#B33A20', '#D9482B']
             }
             start={{ x: 0, y: 0 }}
@@ -247,7 +247,7 @@ export default function DailyMissionModal({
                 {/* Scientific Tip */}
                 <View style={styles.tipCard}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                    <Feather name="shield" size={14} color="#059669" style={{ marginRight: 6 }} />
+                    <Feather name="shield" size={14} color="#2E7A5C" style={{ marginRight: 6 }} />
                     <Text style={styles.tipHeader}>หลักการทางวิทยาศาสตร์</Text>
                   </View>
                   <Text style={styles.tipText}>{mission.scientificTip}</Text>
@@ -278,7 +278,7 @@ export default function DailyMissionModal({
               </Pressable>
             ) : isCompleted ? (
               <View style={styles.completedAlert}>
-                <Feather name="check-circle" size={18} color="#065f46" style={{ marginRight: 8 }} />
+                <Feather name="check-circle" size={18} color="#1F4D3F" style={{ marginRight: 8 }} />
                 <Text style={styles.completedAlertText}>
                   คุณทำภารกิจนี้สำเร็จแล้วในวันนี้
                 </Text>
@@ -428,11 +428,11 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   reasonCard: {
-    backgroundColor: '#f0f9ff',
+    backgroundColor: '#F6F0E4',
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#bae6fd',
+    borderColor: '#E6DFD0',
     marginBottom: 12,
   },
   reasonHeader: {
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   },
   tipText: {
     fontSize: 13,
-    color: '#065f46',
+    color: '#1F4D3F',
     lineHeight: 19,
   },
   surveyContainer: {
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
   },
   surveyOptionBtnSelected: {
     borderColor: '#8A6A4F',
-    backgroundColor: '#f5f3ff',
+    backgroundColor: '#F6F0E4',
   },
   radioCircle: {
     width: 18,
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   surveyOptionTextSelected: {
-    color: '#6d28d9',
+    color: '#6B4F3A',
     fontWeight: '700',
   },
   rewardRow: {
@@ -586,6 +586,6 @@ const styles = StyleSheet.create({
   completedAlertText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#065f46',
+    color: '#1F4D3F',
   },
 });
