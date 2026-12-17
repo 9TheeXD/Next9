@@ -22,6 +22,7 @@ interface Body {
   vy: number;
   r: number;
   ang: number;
+  touch: number;
   age: number;
   pop: number;
   dead: boolean;
@@ -158,7 +159,7 @@ class MergeGame implements GameInstance {
     if (this.cooldown > 0 || this.state !== "play") return;
     const r = this.radii[this.current];
     const x = clamp(this.aimX, this.jar.x + r + 1, this.jar.x + this.jar.w - r - 1);
-    this.bodies.push({ id: this.nextId++, level: this.current, x, y: this.jar.y - r * 0.2, vx: 0, vy: 40, r, ang: 0, age: 0, pop: 1, dead: false });
+    this.bodies.push({ id: this.nextId++, level: this.current, x, y: this.jar.y - r * 0.2, vx: 0, vy: 40, r, ang: 0, touch: 0, age: 0, pop: 1, dead: false });
     this.current = this.next;
     this.next = this.pick();
     this.cooldown = 0.55;
@@ -180,7 +181,7 @@ class MergeGame implements GameInstance {
       this.particles.burst(x, y, "#ff5d73", 40, { speed: 300, size: 4, gravity: 200, life: 1.2 });
       [0, 2, 4, 7, 9].forEach((s, i) => this.env.sfx.chime(pentatonic(s + 5), 0.1, i * 0.08));
     } else {
-      this.bodies.push({ id: this.nextId++, level: lvl, x, y, vx: (a.vx + b.vx) / 2, vy: (a.vy + b.vy) / 2 - 30, r: this.radii[lvl], ang: 0, age: 0, pop: 0, dead: false });
+      this.bodies.push({ id: this.nextId++, level: lvl, x, y, vx: (a.vx + b.vx) / 2, vy: (a.vy + b.vy) / 2 - 30, r: this.radii[lvl], ang: 0, touch: 0, age: 0, pop: 0, dead: false });
       this.biggest = Math.max(this.biggest, lvl);
       this.floaters.add(`+${pts}`, x, y - this.radii[lvl], "#ffffff", 18 + lvl);
       this.particles.burst(x, y, FRUITS[lvl].color, 10 + lvl * 2, { speed: 140 + lvl * 15, size: 3, gravity: 120, life: 0.7 });
@@ -200,20 +201,24 @@ class MergeGame implements GameInstance {
       b.vx *= 0.995;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      b.ang += (b.vx / b.r) * dt;
+      // Only a fruit resting on something rolls; in the air its spin dies away instead of drifting.
+      if (b.touch > 0) b.ang += (b.vx / b.r) * dt;
+      else b.vx *= 0.998;
+      b.touch = Math.max(0, b.touch - dt * 8);
       // Walls and floor
       if (b.x - b.r < J.x) {
         b.x = J.x + b.r;
-        b.vx = Math.abs(b.vx) * 0.2;
+        b.vx = Math.abs(b.vx) * 0.35;
       }
       if (b.x + b.r > J.x + J.w) {
         b.x = J.x + J.w - b.r;
-        b.vx = -Math.abs(b.vx) * 0.2;
+        b.vx = -Math.abs(b.vx) * 0.35;
       }
       if (b.y + b.r > J.y + J.h) {
         b.y = J.y + J.h - b.r;
-        if (b.vy > 0) b.vy = -b.vy * 0.15;
+        if (b.vy > 0) b.vy = -b.vy * 0.3;
         b.vx *= 0.96;
+        b.touch = 1;
       }
     }
     const list = this.bodies;
@@ -227,11 +232,15 @@ class MergeGame implements GameInstance {
         const dy = b.y - a.y;
         const rr = a.r + b.r;
         const d2 = dx * dx + dy * dy;
-        if (d2 >= rr * rr) continue;
+        // Same fruits merge as soon as they visibly touch: the sprite edge sits a little inside r.
+        const reach = a.level === b.level ? rr * 1.06 : rr;
+        if (d2 >= reach * reach) continue;
         if (a.level === b.level && a.age > 0.04 && b.age > 0.04) {
           this.merge(a, b);
           break;
         }
+        if (d2 >= rr * rr) continue; // inside the merge margin only
+        a.touch = b.touch = 1;
         const d = Math.sqrt(d2) || 0.001;
         const nx = dx / d;
         const ny = dy / d;
@@ -246,7 +255,7 @@ class MergeGame implements GameInstance {
         b.y += ny * overlap * kb;
         const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
         if (rv < 0) {
-          const imp = (-(1 + 0.15) * rv) / (1 / ma + 1 / mb);
+          const imp = (-(1 + 0.3) * rv) / (1 / ma + 1 / mb);
           a.vx -= (imp / ma) * nx;
           a.vy -= (imp / ma) * ny;
           b.vx += (imp / mb) * nx;

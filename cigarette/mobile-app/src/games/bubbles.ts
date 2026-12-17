@@ -105,6 +105,8 @@ export const bubblesGame: GameDefinition = {
 
 type State = "intro" | "play" | "win" | "over";
 
+const AIM_GAIN = 0.6;
+
 class BubblesGame implements GameInstance {
   private earned = 0;
   private w = 0;
@@ -495,15 +497,17 @@ class BubblesGame implements GameInstance {
       this.env.sfx.tone({ freq: 700, dur: 0.06, vol: 0.05 });
       return;
     }
-    const a = Math.atan2(p.y - s.y, p.x - s.x);
+    // Aim is the finger's angle pulled toward straight up (AIM_GAIN), then eased: a thumb near the
+    // shooter swings the angle a lot, so the raw angle was far too twitchy.
+    const a = -Math.PI / 2 + (Math.atan2(p.y - s.y, p.x - s.x) + Math.PI / 2) * AIM_GAIN;
     if (p.type === "down") {
       this.aiming = true;
       this.aim = a;
     } else if (p.type === "move" && this.aiming) {
-      this.aim = a;
+      this.aim += (a - this.aim) * 0.35;
     } else if (p.type === "up" && this.aiming) {
       this.aiming = false;
-      this.aim = a;
+      this.aim += (a - this.aim) * 0.35;
       if (p.y < s.y - this.R) this.fire();
     } else if (p.type === "cancel") this.aiming = false;
   }

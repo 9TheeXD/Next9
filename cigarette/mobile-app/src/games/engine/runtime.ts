@@ -39,7 +39,7 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
   host.appendChild(canvas);
 
-  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true })!;
+  const ctx = canvas.getContext("2d", { alpha: false })!;
 
   // Glow (shadowBlur) is the most expensive thing a 2D canvas can draw: every shape gets blurred
   // again each frame. On struggling devices it is switched off here for every game at once.
@@ -115,7 +115,7 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   // arrive late and back up when there is clear headroom. A screen locked at 30 Hz shows late frames
   // at any resolution, so if dropping a step did not help, it stops dropping.
   const deviceRatio = () => Math.min(window.devicePixelRatio || 1, 2);
-  const STEPS = [2, 1.75, 1.5, 1.25, 1, 0.8];
+  const STEPS = [2, 1.75, 1.5, 1.25, 1]; // never below 1: lower looks like a blurry mosaic
   let maxStep = 0; // index of the sharpest allowed step for this screen
   let step = 0;
   // Tests can pin the resolution (window.__NB_FIXED_SCALE__ = 2) to compare frame times fairly.
@@ -137,10 +137,9 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   let winStart = 0;
   let winFrames = 0;
   let winSum = 0;
-  let goodWindows = 0;
+  let slowWindows = 0;
   let lastDropAvg = 0;
   let uselessDrops = 0;
-  let raises = 0;
 
   function applyQuality() {
     const s = STEPS[step];
@@ -166,23 +165,15 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
     winStart = now;
     winFrames = winSum = 0;
     if (avg > 21 && step < STEPS.length - 1 && uselessDrops < 2) {
+      if (++slowWindows < 3) return; // a short hiccup is not a slow phone
+      slowWindows = 0;
       if (lastDropAvg && avg > lastDropAvg * 0.92) uselessDrops++; // the last drop did not help
       lastDropAvg = avg;
-      goodWindows = 0;
       step++;
       applyQuality();
       resize(true);
-    } else if (avg < 17.6 && step > maxStep && raises < 3) {
-      if (++goodWindows >= 5) {
-        goodWindows = 0;
-        raises++;
-        lastDropAvg = 0;
-        step--;
-        applyQuality();
-        resize(true);
-      }
     } else {
-      goodWindows = 0;
+      slowWindows = 0;
     }
   }
 

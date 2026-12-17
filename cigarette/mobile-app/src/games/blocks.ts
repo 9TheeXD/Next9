@@ -753,9 +753,13 @@ class BlocksGame implements GameInstance {
       const dx = p.x - t.x0;
       const dy = p.y - t.y0;
       if (!t.axis) {
-        if (Math.hypot(dx, dy) < 12) return;
-        // Lock the gesture to one axis. Vertical wins unless the drag is clearly sideways.
-        t.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "h" : "v";
+        if (Math.hypot(dx, dy) < 9) return;
+        // Lock the gesture to one axis. Sideways wins ties: moving a piece is far more common than a drop.
+        t.axis = Math.abs(dx) >= Math.abs(dy) * 0.8 ? "h" : "v";
+      } else if (t.axis === "v" && !t.soft && Math.abs(dx) > step * 1.2 && Math.abs(dx) > Math.abs(dy)) {
+        // A drag that started slightly downward but is now clearly sideways: let it steer the piece.
+        t.axis = "h";
+        t.ax = t.x0;
       }
       if (t.axis === "h") {
         while (p.x - t.ax > step) {
