@@ -1171,7 +1171,8 @@ class SnakeGame implements GameInstance {
       const th = 56 * Math.sqrt(3) * zf;
       const W = w + tw * 2 + 1;
       const H = h + th * 2 + 1;
-      const img = document.createElement("canvas");
+      // Reuse one canvas: a new full-screen canvas per zoom step piles up GPU memory until iOS/Android draw garbage.
+      const img = f?.img ?? document.createElement("canvas");
       img.width = Math.ceil(W * ratio);
       img.height = Math.ceil(H * ratio);
       const c = img.getContext("2d", { alpha: false })!;
@@ -1296,7 +1297,7 @@ class SnakeGame implements GameInstance {
     const cw = ctx.canvas.width;
     const ch = ctx.canvas.height;
     if (!this.wallGlow || this.wallGlow.width !== cw || this.wallGlow.height !== ch) {
-      const img = document.createElement("canvas");
+      const img = this.wallGlow ?? document.createElement("canvas");
       img.width = cw;
       img.height = ch;
       const c = img.getContext("2d")!;

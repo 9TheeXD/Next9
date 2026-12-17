@@ -392,6 +392,7 @@ export class Backdrop {
       const base = `${th.style}|${H}|${A}|${w}|${gyd}|${k}`;
       if (base !== this.skyBase) {
         this.skyBase = base;
+        this.skyImgs.forEach((c) => (c.width = c.height = 0)); // free GPU memory now, not at the next GC
         this.skyImgs.clear();
       }
       let img = this.skyImgs.get(q);

@@ -39,7 +39,10 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
   host.appendChild(canvas);
 
-  const ctx = canvas.getContext("2d", { alpha: false })!;
+  // Plain context on purpose: alpha:false and desynchronized both showed half-drawn frames and
+  // pixel noise on some iOS/Android GPUs. The page colour behind it hides any unpainted area.
+  canvas.style.background = def.palette?.[0] || "#000";
+  const ctx = canvas.getContext("2d")!;
 
   // Glow (shadowBlur) is the most expensive thing a 2D canvas can draw: every shape gets blurred
   // again each frame. On struggling devices it is switched off here for every game at once.
@@ -189,7 +192,9 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
     const h = Math.max(1, Math.round(r.height));
     pickSteps();
     applyQuality(); // keep renderScale() equal to the canvas scale, so sprite caches draw 1:1
-    const d = STEPS[step];
+    // Cap the backing store (~2.4 MP): bigger canvases run out of GPU memory on phones/tablets and flicker.
+    const d = Math.min(STEPS[step], Math.sqrt(2.4e6 / (w * h)));
+    if (d < STEPS[step]) setRenderQuality(d, d < 1.5 || weakDevice()); // sprite caches must match
     if (!force && w === width && h === height && d === dpr) return;
     width = w;
     height = h;
@@ -204,6 +209,9 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   const onResize = () => resize();
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
   ro?.observe(host);
+  // Android can drop a 2D context under GPU memory pressure; redraw everything when it comes back.
+  const onRestored = () => resize(true);
+  canvas.addEventListener("contextrestored", onRestored);
   window.addEventListener("resize", onResize);
 
   let paused = false;
@@ -366,6 +374,8 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
       canvas.removeEventListener("contextmenu", noMenu);
       game.destroy?.();
       sfx.destroy();
+      canvas.removeEventListener("contextrestored", onRestored);
+      canvas.width = canvas.height = 0; // iOS frees canvas memory only at GC unless the canvas is emptied
       canvas.remove();
     },
   };
