@@ -4,8 +4,8 @@
   "description": "การเดินทางสู่ชีวิตไร้ควันของคุณ",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0A1A22",
-  "theme_color": "#0A1A22",
+  "background_color": "#F4F8FD",
+  "theme_color": "#F4F8FD",
   "icons": [
     {
       "src": "/icon.png",

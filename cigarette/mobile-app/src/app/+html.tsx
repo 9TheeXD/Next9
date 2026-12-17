@@ -8,7 +8,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#5EE0C1" />
+        <meta name="theme-color" content="#F4F8FD" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         
@@ -78,7 +78,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             padding: 0;
           }
           html, body {
-            background-color: #0A1A22;
+            background-color: #F4F8FD;
             height: 100%;
             min-height: 100%;
             overflow-x: hidden;
@@ -102,7 +102,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: #0A1A22;
+            background: radial-gradient(60% 45% at 85% 8%, #CFE6FF 0%, rgba(207,230,255,0) 70%), radial-gradient(55% 40% at 5% 95%, #FFE3CC 0%, rgba(255,227,204,0) 70%), #F4F8FD;
             padding: 48px 28px;
             overflow-y: auto;
             text-align: center;
@@ -117,12 +117,12 @@ export default function Root({ children }: { children: React.ReactNode }) {
             width: 120px;
             height: 120px;
             border-radius: 28px;
-            background: rgba(20, 48, 59, 0.92);
+            background: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-bottom: 20px;
-            box-shadow: 0 10px 20px rgba(14, 165, 233, 0.2);
+            box-shadow: 0 22px 40px -12px rgba(27, 76, 143, 0.28);
           }
           .shell-icon-img {
             width: 92px;
@@ -133,39 +133,35 @@ export default function Root({ children }: { children: React.ReactNode }) {
           .shell-welcome-text {
             font-size: 22px;
             font-weight: 700;
-            color: #10201B;
+            color: #3E5573;
             margin-bottom: 10px;
-            letter-spacing: -0.2px;
           }
           .shell-title-1 {
             font-family: 'DawnoraTH', 'Chonburi', 'Fahkwang', 'Kanit', sans-serif;
             font-size: 44px;
             font-weight: 900;
-            color: #ffffff;
+            color: #0D2240;
             line-height: 1.25;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
           }
           .shell-title-2 {
             font-family: 'DawnoraTH', 'Chonburi', 'Fahkwang', 'Kanit', sans-serif;
             font-size: 44px;
             font-weight: 900;
-            color: #B33A20;
+            color: #1767D2;
             line-height: 1.25;
             margin-bottom: 18px;
-            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.7);
           }
           .shell-description {
             font-size: 17px;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.95);
+            color: #3E5573;
             line-height: 1.65;
             margin-bottom: 36px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
             max-width: 360px;
           }
           .shell-start-button {
-            background-color: #14303B;
-            color: #B33A20;
+            background-color: #1767D2;
+            color: #FFFFFF;
             border: none;
             padding: 18px 64px;
             border-radius: 50px;
@@ -174,13 +170,37 @@ export default function Root({ children }: { children: React.ReactNode }) {
             cursor: pointer;
             width: 100%;
             max-width: 290px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 14px 30px -10px rgba(23, 103, 210, 0.55);
             font-family: inherit;
             transition: transform 0.15s ease, background-color 0.15s ease;
           }
           .shell-start-button:active {
             transform: scale(0.97);
-            background-color: rgba(20, 48, 59, 0.95);
+            background-color: #0F4FA8;
+          }
+
+          /* Clear Sky motion + glass (DESIGN.md). Web only, compositor-only properties. */
+          @keyframes nbRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+          @keyframes nbDriftA { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-6%,5%,0) scale(1.08); } }
+          @keyframes nbDriftB { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(7%,-4%,0) scale(0.96); } }
+          @keyframes nbDriftC { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(4%,6%,0) scale(1.1); } }
+          [data-nb-rise] { animation: nbRise 520ms cubic-bezier(.2,.8,.2,1) both; }
+          [data-nb-rise="1"] { animation-delay: 70ms; } [data-nb-rise="2"] { animation-delay: 140ms; }
+          [data-nb-rise="3"] { animation-delay: 210ms; } [data-nb-rise="4"] { animation-delay: 280ms; }
+          [data-nb-rise="5"] { animation-delay: 350ms; } [data-nb-rise="6"] { animation-delay: 420ms; }
+          [data-nb-rise="7"] { animation-delay: 490ms; } [data-nb-rise="8"] { animation-delay: 560ms; }
+          [data-nb-blob] { will-change: transform; }
+          [data-nb-blob="a"] { animation: nbDriftA 22s ease-in-out infinite; }
+          [data-nb-blob="b"] { animation: nbDriftB 26s ease-in-out infinite; }
+          [data-nb-blob="c"] { animation: nbDriftC 18s ease-in-out infinite; }
+          [data-nb-glass] { -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
+          [data-nb-press] { transition: transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 200ms ease; }
+          @media (hover: hover) { [data-nb-press]:hover { transform: translateY(-2px); } }
+          :focus-visible { outline: 3px solid #5AAEFF; outline-offset: 2px; }
+          @media (prefers-reduced-motion: reduce) {
+            [data-nb-rise], [data-nb-blob] { animation: none !important; }
+            [data-nb-press] { transition: none; }
+            @media (hover: hover) { [data-nb-press]:hover { transform: none; } }
           }
 
           /* Global Crash Protection */
@@ -189,7 +209,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             position: fixed;
             inset: 0;
             z-index: 100000;
-            background: #0A1A22;
+            background: #F4F8FD;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -228,8 +248,8 @@ export default function Root({ children }: { children: React.ReactNode }) {
         {/* Global crash fallback screen to protect against white screen if bundle fails */}
         <div id="app-crash-fallback">
           <div style={{ maxWidth: '340px', background: '#fff', borderRadius: '24px', padding: '28px', boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
-            <h3 style={{ margin: '0 0 8px 0', color: '#10201B', fontSize: '20px' }}>กำลังเริ่มระบบใหม่</h3>
-            <p style={{ margin: '0 0 20px 0', color: '#6B776F', fontSize: '14px', lineHeight: '1.6', fontFamily: 'Sarabun, sans-serif' }}>
+            <h3 style={{ margin: '0 0 8px 0', color: '#0D2240', fontSize: '20px' }}>กำลังเริ่มระบบใหม่</h3>
+            <p style={{ margin: '0 0 20px 0', color: '#3E5573', fontSize: '14px', lineHeight: '1.6', fontFamily: 'Sarabun, sans-serif' }}>
               ระบบกำลังเชื่อมต่อหรือโหลดข้อมูลใหม่ กรุณากดปุ่มด้านล่างเพื่อเข้าใช้งาน
             </p>
             <button
@@ -241,7 +261,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
               }}
               style={{
                 width: '100%',
-                backgroundColor: '#5EE0C1',
+                backgroundColor: '#1767D2',
                 color: '#fff',
                 border: 'none',
                 padding: '14px',

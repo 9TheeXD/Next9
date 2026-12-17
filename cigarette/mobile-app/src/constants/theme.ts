@@ -65,11 +65,55 @@ export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
 /**
- * "Dusk Breath": the one palette for the whole app. Every screen takes its colours from here, never a
- * literal hex. Dark, calm and a little luminous, so it sits naturally next to the game canvases.
- * Mint = the next breath (primary). Amber = reward and warmth. Coral = danger and SOS only.
+ * "Clear Sky": the one light palette for the whole app (see DESIGN.md). Every screen takes its colours
+ * from here, never a literal hex. primary/amber/danger/sky are text-safe (>= 4.5:1 on bg and on white).
+ * Decorative brights (primarySoft, sun, aurora*) are for fills and glows only, never for text.
  */
+const shadowTint = "#1B4C8F";
 export const NB = {
+  bg: '#F4F8FD',
+  bg2: '#EAF2FB',
+  surface: '#FFFFFF',
+  surfaceHi: '#EEF4FB',
+  line: 'rgba(13,34,64,0.09)',
+  lineStrong: 'rgba(13,34,64,0.18)',
+  text: '#0D2240',
+  textDim: '#3E5573',
+  textMute: '#5E728D',
+  primary: '#1767D2',
+  primarySoft: '#5AAEFF',
+  primaryDeep: '#0F4FA8',
+  onPrimary: '#FFFFFF',
+  primaryDim: 'rgba(23,103,210,0.10)',
+  primaryLine: 'rgba(23,103,210,0.28)',
+  amber: '#AD5408',
+  sun: '#FFB547',
+  onAmber: '#FFFFFF',
+  amberDim: 'rgba(255,165,60,0.16)',
+  danger: '#D12E63',
+  onDanger: '#FFFFFF',
+  dangerDim: 'rgba(209,46,99,0.10)',
+  sky: '#0A7880',
+  skyDim: 'rgba(10,120,128,0.10)',
+  auroraA: '#CFE6FF',
+  auroraB: '#FFE3CC',
+  auroraC: '#CBF1EA',
+  glass: 'rgba(255,255,255,0.72)',
+  glassLine: 'rgba(255,255,255,0.9)',
+  scrim: 'rgba(13,34,64,0.42)',
+  r: { sm: 12, md: 18, lg: 26, xl: 34, pill: 999 },
+  font: Platform.select({ web: "'NBPrompt','Prompt','Kanit','Sarabun',sans-serif", default: 'Prompt' }) as string,
+  body: Platform.select({ web: "'NBSarabun','Sarabun','Prompt',sans-serif", default: 'Sarabun' }) as string,
+  /** Tinted, one-sun elevation. Spread into a style: `...NB.shadow.md`. */
+  shadow: {
+    sm: { shadowColor: shadowTint, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6, elevation: 2 },
+    md: { shadowColor: shadowTint, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.1, shadowRadius: 24, elevation: 4 },
+    lg: { shadowColor: shadowTint, shadowOffset: { width: 0, height: 22 }, shadowOpacity: 0.22, shadowRadius: 40, elevation: 10 },
+  },
+} as const;
+
+/** The old dark palette, kept only for chrome that sits on the dark game canvases (GameHost, GameGuide). */
+export const NB_DARK = {
   bg: '#0A1A22',
   bg2: '#0F2530',
   surface: '#14303B',
@@ -92,6 +136,6 @@ export const NB = {
   sky: '#8FD3FF',
   skyDim: 'rgba(143,211,255,0.14)',
   scrim: 'rgba(5,12,16,0.72)',
-  r: { sm: 12, md: 18, lg: 26, xl: 34, pill: 999 },
-  font: Platform.select({ web: "'NBPrompt','Prompt','Kanit','Sarabun',sans-serif", default: 'Prompt' }) as string,
+  r: NB.r,
+  font: NB.font,
 } as const;

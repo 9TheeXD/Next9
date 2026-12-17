@@ -17,7 +17,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import FamilyDashboard from "@/components/FamilyDashboard";
 import ExplorerHome from "@/components/ExplorerHome";
 import { NB } from "@/constants/theme";
-import { DuskGlow } from "@/components/DuskRings";
+import { SkyBackground, GlassSurface, Rise, webData } from "@/components/Sky";
+import { LinearGradient } from "expo-linear-gradient";
 import MissionBubble from "@/components/MissionBubble";
 import DailyMissionModal from "@/components/DailyMissionModal";
 import { useAdaptiveMission } from "@/hooks/useAdaptiveMission";
@@ -163,31 +164,46 @@ export default function TrackerScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <DuskGlow size={520} style={styles.bgGlow} />
+      <SkyBackground />
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* XP & level */}
-        <View style={styles.levelCard}>
-          <View style={styles.levelHeader}>
-            <View style={styles.levelLeft}>
-              <View style={styles.levelBadge}>
-                <Text style={styles.levelBadgeText}>Lv {level}</Text>
-              </View>
+        <View style={styles.column}>
+        {/* XP & level: a slim strip, the tracker below is the hero */}
+        <Rise i={0} style={styles.levelCard}>
+          <View style={styles.levelBadge}>
+            <Text style={styles.levelBadgeSmall}>Lv</Text>
+            <Text style={styles.levelBadgeText}>{level}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={styles.levelHeader}>
               <Text style={styles.levelTitle}>ระดับพลังใจ</Text>
+              {isLogsLoading ? (
+                <ActivityIndicator size="small" color={NB.primary} />
+              ) : (
+                <Text style={styles.xpText}>{xp} / {nextLevelXP} XP</Text>
+              )}
             </View>
-            {isLogsLoading ? (
-              <ActivityIndicator size="small" color={NB.primary} />
-            ) : (
-              <Text style={styles.xpText}>{xp} / {nextLevelXP} XP</Text>
-            )}
+            <View style={styles.progressBar}>
+              <LinearGradient colors={[NB.primary, NB.primarySoft]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.progressFill, { width: `${Math.max(4, progress * 100)}%` }]} />
+            </View>
+            <Text style={styles.levelDesc}>สะสม XP จากการเล่นเกมและบันทึกพฤติกรรมเพื่อปลดล็อครางวัล</Text>
           </View>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-          </View>
-          <Text style={styles.levelDesc}>สะสม XP จากการเล่นเกมและบันทึกพฤติกรรมเพื่อปลดล็อครางวัล</Text>
-        </View>
+        </Rise>
+
+        {user?.role === "SMOKER" && (
+          <Rise i={0} style={styles.missionRow}>
+            <MissionBubble
+              inline
+              mission={mission}
+              onPress={() => {
+                playClick();
+                setShowMissionModal(true);
+              }}
+            />
+          </Rise>
+        )}
 
         <DailyTracker
           baseline={baseline}
@@ -198,21 +214,27 @@ export default function TrackerScreen() {
           smokingType={user?.smokingType}
         />
 
-        {/* Streak, avoided, money: the streak leads */}
-        <View style={styles.statsRow}>
-          <View style={[styles.stat, styles.statLead]}>
-            <Feather name="zap" size={18} color={NB.primary} />
-            {isLogsLoading ? (
-              <ActivityIndicator size="small" color={NB.primary} style={{ marginVertical: 6 }} />
-            ) : (
-              <Text style={[styles.statValue, styles.statValueLead]}>{currentStreak}</Text>
-            )}
-            <Text style={styles.statLabel}>สตรีค (วัน)</Text>
+        {/* Streak, avoided, money: the streak leads as the one blue card */}
+        <Rise i={6} style={styles.statsRow}>
+          <View style={[styles.statLead]}>
+            <LinearGradient colors={[NB.primary, NB.primarySoft]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <View style={styles.statLeadSun} pointerEvents="none" />
+            <View style={styles.statLeadIcon}>
+              <Feather name="zap" size={18} color={NB.primary} />
+            </View>
+            <View>
+              {isLogsLoading ? (
+                <ActivityIndicator size="small" color={NB.onPrimary} style={{ marginVertical: 18, alignSelf: "flex-start" }} />
+              ) : (
+                <Text style={styles.statValueLead}>{currentStreak}</Text>
+              )}
+              <Text style={styles.statLabelLead}>สตรีค (วัน)</Text>
+            </View>
           </View>
           <View style={styles.statCol}>
             <View style={styles.stat}>
               {isLogsLoading ? (
-                <ActivityIndicator size="small" color={NB.primary} style={{ marginVertical: 2 }} />
+                <ActivityIndicator size="small" color={NB.primary} style={{ marginVertical: 2, alignSelf: "flex-start" }} />
               ) : (
                 <Text style={styles.statValue}>{totalAvoided}</Text>
               )}
@@ -220,58 +242,57 @@ export default function TrackerScreen() {
             </View>
             <View style={styles.stat}>
               {isLogsLoading ? (
-                <ActivityIndicator size="small" color={NB.amber} style={{ marginVertical: 2 }} />
+                <ActivityIndicator size="small" color={NB.amber} style={{ marginVertical: 2, alignSelf: "flex-start" }} />
               ) : (
-                <Text style={[styles.statValue, { color: NB.amber }]}>{formatCurrency(moneySaved)}</Text>
+                <Text style={[styles.statValue, { color: NB.amber }]} numberOfLines={1} adjustsFontSizeToFit>{formatCurrency(moneySaved)}</Text>
               )}
               <Text style={styles.statLabel}>ประหยัด (฿)</Text>
             </View>
           </View>
-        </View>
+        </Rise>
 
         {/* Craving help: one tap from home */}
-        <Pressable
-          onPress={() => { playClick(); router.push("/sos?view=RESCUE" as any); }}
-          style={({ pressed }) => [styles.rescueCard, pressed && { opacity: 0.85 }]}
-          accessibilityRole="button"
-          accessibilityLabel="อยากสูบตอนนี้ เริ่มขั้นตอนรับมือ"
-        >
-          <View style={styles.rescueIcon}>
-            <Feather name="life-buoy" size={24} color={NB.onDanger} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.rescueTitle}>อยากสูบตอนนี้?</Text>
-            <Text style={styles.rescueSub}>กดเลย เราจะพาผ่านไปทีละขั้นใน 3–5 นาที</Text>
-          </View>
-          <Feather name="arrow-right" size={22} color={NB.danger} />
-        </Pressable>
-        <Pressable
-          onPress={() => { playClick(); router.push("/knowledge?tab=MINE" as any); }}
-          style={styles.planLink}
-          accessibilityRole="button"
-        >
-          <Feather name="git-branch" size={18} color={NB.primary} />
-          <Text style={styles.planLinkText}>แผนรับมือและเหตุผลของฉัน</Text>
-          <Feather name="chevron-right" size={18} color={NB.textMute} />
-        </Pressable>
+        <Rise i={7}>
+          <Pressable
+            onPress={() => { playClick(); router.push("/sos?view=RESCUE" as any); }}
+            style={({ pressed }) => [styles.rescueCard, pressed && { transform: [{ scale: 0.98 }] }]}
+            accessibilityRole="button"
+            accessibilityLabel="อยากสูบตอนนี้ เริ่มขั้นตอนรับมือ"
+            {...webData({ nbPress: "1" })}
+          >
+            <View style={styles.rescueIcon}>
+              <Feather name="life-buoy" size={24} color={NB.onDanger} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rescueTitle}>อยากสูบตอนนี้?</Text>
+              <Text style={styles.rescueSub}>กดเลย เราจะพาผ่านไปทีละขั้นใน 3–5 นาที</Text>
+            </View>
+            <Feather name="arrow-right" size={22} color={NB.danger} />
+          </Pressable>
+        </Rise>
+        <Rise i={8}>
+          <Pressable
+            onPress={() => { playClick(); router.push("/knowledge?tab=MINE" as any); }}
+            style={({ pressed }) => [styles.planLink, pressed && { transform: [{ scale: 0.97 }] }]}
+            accessibilityRole="button"
+          >
+            <Feather name="git-branch" size={18} color={NB.primary} />
+            <Text style={styles.planLinkText}>แผนรับมือและเหตุผลของฉัน</Text>
+            <Feather name="chevron-right" size={18} color={NB.textMute} />
+          </Pressable>
+        </Rise>
+        </View>
       </ScrollView>
 
-      {/* Floating Mission Bubble (Top Left) */}
-      {user?.role === "SMOKER" && (
-        <MissionBubble
-          mission={mission}
-          onPress={() => {
-            playClick();
-            setShowMissionModal(true);
-          }}
-        />
-      )}
 
       {/* Floating Chat Icon (Bottom Right) */}
-      <Pressable 
-        style={styles.chatFloatingButton}
+      <Pressable
+        style={styles.chatFloatingWrap}
         onPress={() => { playClick(); router.push('/chat' as any); }}
+        accessibilityRole="button"
+        accessibilityLabel="แชท"
       >
+        <GlassSurface style={styles.chatFloatingButton}>
         <Feather name="message-circle" size={20} color={NB.primary} />
         <Text style={styles.chatFloatingButtonText}>แชท</Text>
         {unreadCount > 0 && (
@@ -281,6 +302,7 @@ export default function TrackerScreen() {
             </Text>
           </View>
         )}
+        </GlassSurface>
       </Pressable>
 
       {/* Adaptive Daily Mission Modal */}
@@ -313,91 +335,88 @@ export default function TrackerScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
-  bgGlow: { position: "absolute", top: -200, right: -220 },
   scroll: { flex: 1 },
-  scrollContent: { paddingBottom: 200, overflow: "hidden" },
+  scrollContent: { paddingBottom: 140, alignItems: "center" },
+  column: { width: "100%", maxWidth: 560 },
   levelCard: {
-    marginHorizontal: 24,
-    marginTop: 20,
-    padding: 18,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    marginHorizontal: 20,
+    marginTop: 16,
+    padding: 14,
+    paddingRight: 18,
     borderRadius: NB.r.lg,
     backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
+    ...NB.shadow.md,
   },
-  levelHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
-  levelLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
-  levelBadge: { backgroundColor: NB.primary, paddingHorizontal: 10, paddingVertical: 4, borderRadius: NB.r.pill },
-  levelBadgeText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: "800", fontSize: 13 },
+  missionRow: { marginHorizontal: 20, marginTop: 12 },
+  levelHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
+  levelBadge: { width: 56, height: 56, borderRadius: 18, backgroundColor: NB.amberDim, alignItems: "center", justifyContent: "center" },
+  levelBadgeSmall: { fontFamily: NB.font, color: NB.amber, fontWeight: "700", fontSize: 12, lineHeight: 14 },
+  levelBadgeText: { fontFamily: NB.font, color: NB.amber, fontWeight: "800", fontSize: 24, lineHeight: 28 },
   levelTitle: { fontFamily: NB.font, color: NB.text, fontWeight: "700", fontSize: 17 },
   xpText: { fontFamily: NB.font, color: NB.textDim, fontWeight: "600", fontSize: 14 },
-  progressBar: { height: 6, borderRadius: 3, backgroundColor: NB.surfaceHi, overflow: "hidden", marginBottom: 12 },
-  progressFill: { height: "100%", backgroundColor: NB.primary, borderRadius: 3 },
-  levelDesc: { fontFamily: NB.font, color: NB.textMute, fontSize: 13, lineHeight: 19 },
-  statsRow: { flexDirection: "row", gap: 12, marginHorizontal: 24, marginTop: 32 },
-  statLead: { flex: 1.1, justifyContent: "space-between", minHeight: 152 },
+  progressBar: { height: 8, borderRadius: 4, backgroundColor: NB.surfaceHi, overflow: "hidden", marginBottom: 8 },
+  progressFill: { height: "100%", borderRadius: 4 },
+  levelDesc: { fontFamily: NB.body, color: NB.textMute, fontSize: 13, lineHeight: 19 },
+  statsRow: { flexDirection: "row", gap: 12, marginHorizontal: 20, marginTop: 28 },
+  statLead: { flex: 1.1, justifyContent: "space-between", minHeight: 176, padding: 18, borderRadius: NB.r.xl, overflow: "hidden", ...NB.shadow.lg, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  statLeadSun: { position: "absolute", width: 160, height: 160, borderRadius: 80, right: -60, top: -60, backgroundColor: "rgba(255,255,255,0.16)" },
+  statLeadIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: NB.surface, alignItems: "center", justifyContent: "center" },
+  statValueLead: { fontFamily: NB.font, fontSize: 64, lineHeight: 76, fontWeight: "800", color: NB.onPrimary },
+  statLabelLead: { fontFamily: NB.font, fontSize: 15, color: "rgba(255,255,255,0.92)", fontWeight: "600" },
   statCol: { flex: 1, gap: 12 },
-  stat: {
-    padding: 16,
-    borderRadius: NB.r.lg,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  statValue: { fontFamily: NB.font, fontSize: 26, fontWeight: "800", color: NB.text, lineHeight: 34 },
-  statValueLead: { fontSize: 56, lineHeight: 64, color: NB.primary },
+  stat: { flex: 1, padding: 16, borderRadius: NB.r.lg, backgroundColor: NB.surface, justifyContent: "center", ...NB.shadow.md },
+  statValue: { fontFamily: NB.font, fontSize: 24, fontWeight: "800", color: NB.text, lineHeight: 36 },
   statLabel: { fontFamily: NB.font, fontSize: 14, color: NB.textDim, fontWeight: "500" },
   rescueCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    marginHorizontal: 24,
-    marginTop: 28,
+    marginHorizontal: 20,
+    marginTop: 16,
     padding: 18,
-    minHeight: 84,
+    minHeight: 88,
     borderRadius: NB.r.lg,
-    backgroundColor: NB.dangerDim,
+    backgroundColor: NB.surface,
+    borderWidth: 1.5,
+    borderColor: "rgba(209,46,99,0.22)",
+    ...NB.shadow.md,
   },
   rescueIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: NB.danger, alignItems: "center", justifyContent: "center" },
-  rescueTitle: { fontFamily: NB.font, color: NB.text, fontSize: 20, fontWeight: "800" },
-  rescueSub: { fontFamily: NB.font, color: NB.textDim, fontSize: 14, marginTop: 2, lineHeight: 20 },
+  rescueTitle: { fontFamily: NB.font, color: NB.text, fontSize: 20, fontWeight: "800", lineHeight: 28 },
+  rescueSub: { fontFamily: NB.body, color: NB.textDim, fontSize: 15, marginTop: 2, lineHeight: 21 },
   planLink: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     alignSelf: "flex-start",
-    marginHorizontal: 24,
+    marginHorizontal: 20,
     marginTop: 14,
     minHeight: 48,
     paddingHorizontal: 18,
     borderRadius: NB.r.pill,
     backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
+    ...NB.shadow.sm,
   },
   planLinkText: { fontFamily: NB.font, color: NB.text, fontWeight: "600", fontSize: 15 },
+  chatFloatingWrap: { position: "absolute", bottom: 16, right: 16, zIndex: 100, borderRadius: 26 },
   chatFloatingButton: {
-    position: "absolute",
-    bottom: 22,
-    right: 16,
     height: 52,
     borderRadius: 26,
-    backgroundColor: NB.surfaceHi,
-    borderWidth: 1,
-    borderColor: NB.lineStrong,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 18,
     gap: 8,
-    zIndex: 100,
   },
   chatFloatingButtonText: { fontFamily: NB.font, color: NB.text, fontWeight: "700", fontSize: 15 },
   unreadBadge: {
     position: "absolute",
     top: -6,
     right: -4,
-    backgroundColor: NB.primary,
+    backgroundColor: NB.danger,
     borderRadius: 12,
     minWidth: 24,
     height: 24,
@@ -405,7 +424,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 6,
     borderWidth: 2,
-    borderColor: NB.bg,
+    borderColor: NB.surface,
   },
-  unreadBadgeText: { color: NB.onPrimary, fontSize: 11, fontWeight: "800" },
+  unreadBadgeText: { color: NB.onDanger, fontSize: 11, fontWeight: "800" },
 });

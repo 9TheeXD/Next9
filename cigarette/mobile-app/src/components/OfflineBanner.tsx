@@ -21,23 +21,17 @@ export default function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: NB.surfaceHi,
-    borderBottomWidth: 1,
-    borderBottomColor: NB.amberDim,
+    backgroundColor: NB.amberDim,
     paddingVertical: 8,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 9999,
   },
   text: {
     color: NB.amber,
+    fontFamily: NB.font,
     fontSize: 13,
     fontWeight: "600",
   },

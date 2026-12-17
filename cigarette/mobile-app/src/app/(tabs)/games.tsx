@@ -7,18 +7,11 @@ import { useAppSounds } from "@/hooks/useAppSounds";
 import type { GameDefinition } from "@/games";
 import GameLibrary from "@/components/GameLibrary";
 import GameHost from "@/components/GameHost";
+import { TAB_BAR } from "./_layout";
 import VoiceMessages from "@/components/VoiceMessages";
 
 type View_ = "MENU" | "GAME" | "VOICE_MSG";
 
-const TAB_BAR = {
-  backgroundColor: NB.bg,
-  borderTopColor: NB.line,
-  borderTopWidth: 1,
-  height: 65,
-  paddingBottom: 8,
-  paddingTop: 6,
-};
 
 /** Games for family members: the same games the smoker has, to play together or to unwind. */
 export default function GamesScreen() {

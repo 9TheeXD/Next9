@@ -6,6 +6,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { NB } from "@/constants/theme";
 import BreathRing from "@/components/BreathRing";
+import { LinearGradient } from "expo-linear-gradient";
+import { SkyBackground, GlassSurface, Rise, webData } from "@/components/Sky";
 
 interface RememberedAccount {
   displayId: string;
@@ -139,89 +141,137 @@ export default function WelcomeScreen() {
     }
   };
 
+  const main = PATHS.find((p) => p.main)!;
+  const others = PATHS.filter((p) => !p.main);
+
+  const orb = (
+    <View style={wide ? styles.orbWide : styles.orb} pointerEvents="none">
+      <BreathRing size={wide ? 360 : 280} rings={3} />
+      <LinearGradient colors={[NB.surface, NB.auroraA]} start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }} style={wide ? styles.sphereWide : styles.sphere}>
+        <Image source={require("../../../assets/images/icon.png")} style={wide ? styles.coreWide : styles.core} />
+      </LinearGradient>
+      <View style={[styles.sunDot, wide && styles.sunDotWide]} />
+    </View>
+  );
+
   const hero = (
     <View style={wide ? styles.heroWide : styles.hero}>
-      <View style={wide ? styles.orbWide : styles.orb} pointerEvents="none">
-        <BreathRing size={wide ? 520 : 330} />
-        <Image source={require("../../../assets/images/icon.png")} style={wide ? styles.coreWide : styles.core} />
-      </View>
-      <View style={styles.brandRow}>
-        <Image source={require("../../../assets/images/icon.png")} style={styles.brandIcon} />
-        <Text style={styles.brand}>Next Breath</Text>
-      </View>
-      <Text style={[styles.headline, wide && styles.headlineWide]}>
-        หายใจครั้งต่อไป{"\n"}
-        <Text style={{ color: NB.primary }}>ที่ไร้ควัน</Text>
-      </Text>
-      <Text style={styles.lead}>
-        แอปที่ช่วยคนอยากเลิกบุหรี่ และเปิดให้ทุกคนลองเล่นเกมผ่อนคลายได้ฟรี เลือกทางที่ตรงกับคุณได้เลย เปลี่ยนใจทีหลังได้
-      </Text>
+      {orb}
+      <Rise i={0}>
+        <GlassSurface style={styles.brandRow}>
+          <Image source={require("../../../assets/images/icon.png")} style={styles.brandIcon} />
+          <Text style={styles.brand}>Next Breath</Text>
+        </GlassSurface>
+      </Rise>
+      <Rise i={1}>
+        <Text style={[styles.headline, wide && styles.headlineWide]} accessibilityRole="header">
+          หายใจครั้งต่อไป{"\n"}ที่ไร้ควัน
+        </Text>
+      </Rise>
+      <Rise i={2}>
+        <Text style={[styles.lead, wide && styles.leadWide]}>
+          แอปที่ช่วยคนอยากเลิกบุหรี่ และเปิดให้ทุกคนลองเล่นเกมผ่อนคลายได้ฟรี เลือกทางที่ตรงกับคุณได้เลย เปลี่ยนใจทีหลังได้
+        </Text>
+      </Rise>
     </View>
   );
 
   const choices = (
     <View style={wide ? styles.choicesWide : undefined}>
       {remembered ? (
-        <Pressable style={styles.resume} onPress={() => resume(remembered)} disabled={busy !== null} accessibilityRole="button">
-          {busy === "back" ? (
-            <ActivityIndicator color={NB.primary} />
-          ) : (
-            <>
-              <Feather name="log-in" size={20} color={NB.primary} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.resumeTitle}>กลับเข้าบัญชีเดิม</Text>
-                <Text style={styles.resumeText}>รหัสของคุณ {remembered.displayId}</Text>
-              </View>
-              <Feather name="chevron-right" size={20} color={NB.primary} />
-            </>
-          )}
-        </Pressable>
+        <Rise i={3}>
+          <Pressable style={({ pressed }) => [styles.resume, pressed && styles.pressed]} onPress={() => resume(remembered)} disabled={busy !== null} accessibilityRole="button" {...webData({ nbPress: "1" })}>
+            {busy === "back" ? (
+              <ActivityIndicator color={NB.primary} />
+            ) : (
+              <>
+                <View style={styles.resumeAvatar}>
+                  <Text style={styles.resumeAvatarText}>{remembered.displayId}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.resumeTitle}>กลับเข้าบัญชีเดิม</Text>
+                  <Text style={styles.resumeText}>รหัสของคุณ {remembered.displayId}</Text>
+                </View>
+                <Feather name="chevron-right" size={22} color={NB.primary} />
+              </>
+            )}
+          </Pressable>
+        </Rise>
       ) : null}
 
       {error ? (
-        <View style={styles.errorBox}>
+        <View style={styles.errorBox} accessibilityLiveRegion="polite">
+          <Feather name="alert-circle" size={18} color={NB.danger} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
 
-      <Text style={styles.sectionLabel}>{remembered ? "หรือเริ่มใหม่" : "คุณอยากทำอะไร?"}</Text>
+      <Rise i={4}>
+        <Text style={styles.sectionLabel}>{remembered ? "หรือเริ่มใหม่" : "คุณอยากทำอะไร?"}</Text>
+      </Rise>
 
-      {PATHS.map((p, i) => (
+      <Rise i={5}>
         <Pressable
-          key={p.id}
-          onPress={() => choose(p.id)}
+          onPress={() => choose(main.id)}
           disabled={busy !== null}
-          style={({ pressed }) => [styles.card, p.main && styles.cardMain, pressed && { opacity: 0.88, transform: [{ scale: 0.985 }] }]}
+          style={({ pressed }) => [styles.mainCard, pressed && styles.pressed]}
           accessibilityRole="button"
-          accessibilityLabel={p.title}
+          accessibilityLabel={main.title}
+          {...webData({ nbPress: "1" })}
         >
-          <View style={[styles.cardIcon, p.main && styles.cardIconMain]}>
-            {busy === p.id ? (
-              <ActivityIndicator color={p.main ? NB.onPrimary : NB.primary} />
-            ) : (
-              <Feather name={p.icon} size={24} color={p.main ? NB.onPrimary : NB.primary} />
-            )}
+          <LinearGradient colors={[NB.primary, NB.primarySoft]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <View style={styles.mainSun} pointerEvents="none" />
+          <View style={styles.mainSun2} pointerEvents="none" />
+          <View style={styles.mainTop}>
+            <Feather name={main.icon} size={30} color={NB.onPrimary} />
+            <View style={styles.mainGo}>
+              {busy === main.id ? <ActivityIndicator color={NB.primary} /> : <Feather name="arrow-right" size={22} color={NB.primary} />}
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.cardTitle, p.main && styles.cardTitleMain]}>{p.title}</Text>
-            <Text style={[styles.cardText, p.main && styles.cardTextMain]}>{p.text}</Text>
-          </View>
-          <Feather name="arrow-right" size={20} color={p.main ? NB.onPrimary : NB.textMute} />
+          <Text style={styles.mainTitle}>{main.title}</Text>
+          <Text style={styles.mainText}>{main.text}</Text>
         </Pressable>
-      ))}
+      </Rise>
 
-      <View style={styles.privacy}>
-        <Feather name="shield" size={18} color={NB.primary} style={{ marginTop: 2 }} />
-        <Text style={styles.privacyText}>
-          ไม่ต้องใช้ชื่อจริง เบอร์โทร หรืออีเมล แอปสุ่มรหัส 4 หลักให้คุณ ตอบคำถามเท่าที่สบายใจ ข้อไหนไม่อยากตอบก็ข้ามได้
-        </Text>
-      </View>
+      <Rise i={6}>
+        <View style={styles.group}>
+          {others.map((p, i) => (
+            <Pressable
+              key={p.id}
+              onPress={() => choose(p.id)}
+              disabled={busy !== null}
+              style={({ pressed }) => [styles.row, i > 0 && styles.rowDivider, pressed && { backgroundColor: NB.surfaceHi }]}
+              accessibilityRole="button"
+              accessibilityLabel={p.title}
+            >
+              <View style={[styles.rowIcon, { backgroundColor: p.id === "help" ? NB.amber : NB.sky }]}>
+                {busy === p.id ? <ActivityIndicator color={NB.onPrimary} /> : <Feather name={p.icon} size={20} color={NB.onPrimary} />}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{p.title}</Text>
+                <Text style={styles.rowText}>{p.text}</Text>
+              </View>
+              <Feather name="chevron-right" size={20} color={NB.textMute} />
+            </Pressable>
+          ))}
+        </View>
+      </Rise>
+
+      <Rise i={7}>
+        <View style={styles.privacy}>
+          <Feather name="shield" size={18} color={NB.sky} style={{ marginTop: 3 }} />
+          <Text style={styles.privacyText}>
+            ไม่ต้องใช้ชื่อจริง เบอร์โทร หรืออีเมล แอปสุ่มรหัส 4 หลักให้คุณ ตอบคำถามเท่าที่สบายใจ ข้อไหนไม่อยากตอบก็ข้ามได้
+          </Text>
+        </View>
+      </Rise>
     </View>
   );
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <SkyBackground />
+      <ScrollView contentContainerStyle={[styles.scroll, wide && styles.scrollWide]} showsVerticalScrollIndicator={false}>
         <View style={wide ? styles.containerWide : styles.container}>
           {hero}
           {choices}
@@ -232,61 +282,54 @@ export default function WelcomeScreen() {
 }
 
 const font = NB.font;
+const body = NB.body;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
-  scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 36, paddingBottom: 48, alignItems: "center", justifyContent: "center" },
+  scroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48, alignItems: "center" },
+  scrollWide: { justifyContent: "center", paddingTop: 32 },
   container: { width: "100%", maxWidth: 480 },
-  containerWide: { width: "100%", maxWidth: 1080, flexDirection: "row", alignItems: "center", gap: 72, minHeight: 720 },
-  hero: { minHeight: 380, justifyContent: "flex-end", marginBottom: 28 },
-  heroWide: { flex: 1.1, justifyContent: "center", minHeight: 560 },
-  orb: { position: "absolute", top: -30, right: -120, width: 330, height: 330, alignItems: "center", justifyContent: "center" },
-  orbWide: { position: "absolute", top: -40, left: -90, width: 520, height: 520, alignItems: "center", justifyContent: "center", opacity: 0.8 },
-  core: { position: "absolute", width: 84, height: 84, borderRadius: 24 },
-  coreWide: { position: "absolute", width: 120, height: 120, borderRadius: 34 },
-  brandRow: { position: "absolute", top: 0, left: 0, flexDirection: "row", alignItems: "center", gap: 10 },
-  brandIcon: { width: 32, height: 32, borderRadius: 9 },
-  brand: { fontFamily: font, fontSize: 17, fontWeight: "700", color: NB.text },
-  headline: { fontFamily: font, fontSize: 46, lineHeight: 56, fontWeight: "800", color: NB.text, marginTop: 120 },
-  headlineWide: { fontSize: 64, lineHeight: 76, marginTop: 200 },
-  lead: { fontFamily: font, fontSize: 16, lineHeight: 26, color: NB.textDim, marginTop: 16, maxWidth: 440 },
-  choicesWide: { flex: 1, maxWidth: 460 },
-  sectionLabel: { fontFamily: font, fontSize: 15, fontWeight: "600", color: NB.textMute, marginBottom: 12 },
-  resume: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: NB.primaryDim,
-    borderRadius: NB.r.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: NB.primaryLine,
-    marginBottom: 20,
-    minHeight: 64,
-  },
-  resumeTitle: { fontFamily: font, fontSize: 16, fontWeight: "700", color: NB.text },
-  resumeText: { fontFamily: font, fontSize: 14, color: NB.textDim, marginTop: 2 },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    backgroundColor: NB.surface,
-    borderRadius: NB.r.lg,
-    padding: 18,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: NB.line,
-    minHeight: 88,
-  },
-  cardMain: { backgroundColor: NB.primary, borderColor: NB.primary },
-  cardIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: NB.primaryDim },
-  cardIconMain: { backgroundColor: NB.onPrimary + "22" },
-  cardTitle: { fontFamily: font, fontSize: 18, fontWeight: "700", color: NB.text },
-  cardTitleMain: { color: NB.onPrimary },
-  cardText: { fontFamily: font, fontSize: 14, lineHeight: 21, color: NB.textDim, marginTop: 3 },
-  cardTextMain: { color: NB.onPrimary },
-  privacy: { flexDirection: "row", gap: 12, paddingTop: 20, marginTop: 8 },
-  privacyText: { flex: 1, fontFamily: font, fontSize: 14, lineHeight: 22, color: NB.textDim },
-  errorBox: { backgroundColor: NB.dangerDim, borderRadius: NB.r.md, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: NB.danger },
-  errorText: { fontFamily: font, color: NB.danger, fontSize: 14, textAlign: "center" },
+  containerWide: { width: "100%", maxWidth: 1120, flexDirection: "row", alignItems: "center", gap: 64 },
+  hero: { marginBottom: 28, paddingTop: 4 },
+  heroWide: { flex: 1.15, justifyContent: "center" },
+  orb: { position: "absolute", top: 8, right: -86, width: 280, height: 280, alignItems: "center", justifyContent: "center" },
+  orbWide: { position: "absolute", top: -150, right: 0, width: 360, height: 360, alignItems: "center", justifyContent: "center" },
+  sphere: { position: "absolute", width: 128, height: 128, borderRadius: 64, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: NB.glassLine, ...NB.shadow.lg },
+  sphereWide: { position: "absolute", width: 168, height: 168, borderRadius: 84, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: NB.glassLine, ...NB.shadow.lg },
+  core: { width: 72, height: 72, borderRadius: 20 },
+  coreWide: { width: 96, height: 96, borderRadius: 26 },
+  sunDot: { position: "absolute", top: 54, left: 62, width: 26, height: 26, borderRadius: 13, backgroundColor: NB.sun, ...NB.shadow.sm },
+  sunDotWide: { top: 70, left: 78, width: 34, height: 34, borderRadius: 17 },
+  brandRow: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6, paddingLeft: 6, paddingRight: 16, borderRadius: NB.r.pill },
+  brandIcon: { width: 32, height: 32, borderRadius: 10 },
+  brand: { fontFamily: font, fontSize: 16, fontWeight: "700", color: NB.text },
+  headline: { fontFamily: font, fontSize: 44, lineHeight: 58, fontWeight: "800", color: NB.text, marginTop: 168 },
+  headlineWide: { fontSize: 68, lineHeight: 88, marginTop: 110 },
+  lead: { fontFamily: body, fontSize: 17, lineHeight: 27, color: NB.textDim, marginTop: 14, maxWidth: 420 },
+  leadWide: { fontSize: 19, lineHeight: 31, maxWidth: 480, marginTop: 20 },
+  choicesWide: { flex: 1, maxWidth: 480 },
+  sectionLabel: { fontFamily: font, fontSize: 18, lineHeight: 26, fontWeight: "700", color: NB.text, marginBottom: 12 },
+  pressed: { transform: [{ scale: 0.98 }] },
+  resume: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 14, marginBottom: 24, minHeight: 72, borderWidth: 1.5, borderColor: NB.primaryLine, ...NB.shadow.md },
+  resumeAvatar: { minWidth: 56, height: 44, paddingHorizontal: 8, borderRadius: 14, backgroundColor: NB.primary, alignItems: "center", justifyContent: "center" },
+  resumeAvatarText: { fontFamily: font, fontSize: 16, fontWeight: "800", color: NB.onPrimary },
+  resumeTitle: { fontFamily: font, fontSize: 17, fontWeight: "700", color: NB.text },
+  resumeText: { fontFamily: body, fontSize: 14, color: NB.textDim, marginTop: 2 },
+  mainCard: { borderRadius: NB.r.xl, padding: 22, minHeight: 196, overflow: "hidden", marginBottom: 14, ...NB.shadow.lg, shadowColor: NB.primary, shadowOpacity: 0.34 },
+  mainSun: { position: "absolute", width: 220, height: 220, borderRadius: 110, right: -70, top: -90, backgroundColor: "rgba(255,255,255,0.16)" },
+  mainSun2: { position: "absolute", width: 120, height: 120, borderRadius: 60, right: 20, top: -30, backgroundColor: "rgba(255,255,255,0.14)" },
+  mainTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 18 },
+  mainGo: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.surface, alignItems: "center", justifyContent: "center" },
+  mainTitle: { fontFamily: font, fontSize: 26, lineHeight: 36, fontWeight: "800", color: NB.onPrimary },
+  mainText: { fontFamily: body, fontSize: 16, lineHeight: 24, color: "rgba(255,255,255,0.92)", marginTop: 4 },
+  group: { backgroundColor: NB.surface, borderRadius: NB.r.lg, overflow: "hidden", ...NB.shadow.md },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, padding: 18, minHeight: 88 },
+  rowDivider: { borderTopWidth: 1, borderTopColor: NB.line },
+  rowIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  rowTitle: { fontFamily: font, fontSize: 18, lineHeight: 26, fontWeight: "700", color: NB.text },
+  rowText: { fontFamily: body, fontSize: 15, lineHeight: 22, color: NB.textDim, marginTop: 2 },
+  privacy: { flexDirection: "row", gap: 12, paddingTop: 20, paddingHorizontal: 4 },
+  privacyText: { flex: 1, fontFamily: body, fontSize: 14, lineHeight: 22, color: NB.textMute },
+  errorBox: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: NB.dangerDim, borderRadius: NB.r.md, padding: 14, marginBottom: 16 },
+  errorText: { flex: 1, fontFamily: body, color: NB.danger, fontSize: 15 },
 });

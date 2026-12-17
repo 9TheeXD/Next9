@@ -12,7 +12,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 interface AnimatedButtonProps {
   onPress: () => void;
   title: string;
-  variant?: "primary" | "secondary" | "outline" | "line";
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "line";
   disabled?: boolean;
   style?: ViewStyle;
   textStyle?: TextStyle;
@@ -20,7 +20,7 @@ interface AnimatedButtonProps {
 }
 
 /**
- * Pill button with a press scale. Primary is the single mint action colour.
+ * Pill button with a spring press. Primary is the single clear-sky blue action (DESIGN.md).
  */
 export default function AnimatedButton({
   onPress,
@@ -51,6 +51,8 @@ export default function AnimatedButton({
         return styles.secondary;
       case "outline":
         return styles.outline;
+      case "ghost":
+        return styles.ghost;
       case "line":
         return styles.line;
       default:
@@ -64,6 +66,8 @@ export default function AnimatedButton({
         return styles.secondaryText;
       case "outline":
         return styles.outlineText;
+      case "ghost":
+        return styles.ghostText;
       case "line":
         return styles.lineText;
       default:
@@ -78,6 +82,7 @@ export default function AnimatedButton({
       onPressOut={handlePressOut}
       disabled={disabled}
       style={[animatedStyle, styles.base, getButtonStyle(), style, disabled && { opacity: 0.5 }]}
+      accessibilityRole="button"
     >
       {icon}
       <Text style={[getTextStyle(), textStyle]}>{title}</Text>
@@ -96,12 +101,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
   },
-  primary: { backgroundColor: NB.primary },
-  primaryText: { color: NB.onPrimary, fontFamily: NB.font, fontSize: 17, fontWeight: "800" },
-  secondary: { backgroundColor: NB.primaryDim, borderWidth: 1, borderColor: NB.primaryLine },
+  primary: { backgroundColor: NB.primary, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.32 },
+  primaryText: { color: NB.onPrimary, fontFamily: NB.font, fontSize: 17, fontWeight: "700" },
+  secondary: { backgroundColor: NB.primaryDim },
   secondaryText: { color: NB.primary, fontFamily: NB.font, fontSize: 17, fontWeight: "700" },
-  outline: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: NB.lineStrong },
+  outline: { backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong, ...NB.shadow.sm },
   outlineText: { color: NB.text, fontFamily: NB.font, fontSize: 17, fontWeight: "600" },
+  ghost: { backgroundColor: "transparent" },
+  ghostText: { color: NB.primary, fontFamily: NB.font, fontSize: 17, fontWeight: "600" },
   line: { backgroundColor: "#06C755" }, // LINE's own brand green, kept so the button is recognisable
   lineText: { color: "#ffffff", fontFamily: NB.font, fontSize: 17, fontWeight: "700" },
 });

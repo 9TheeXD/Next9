@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAppSounds } from "@/hooks/useAppSounds";
 import PinLock from "@/components/PinLock";
 import { NB } from "@/constants/theme";
+import { GlassSurface } from "@/components/Sky";
 
 export default function TabsLayout() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -32,7 +33,9 @@ export default function TabsLayout() {
       backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: TAB_BAR,
+        tabBarBackground: () => <GlassSurface style={styles.tabBarGlass} />,
+        sceneStyle: { backgroundColor: NB.bg },
         tabBarActiveTintColor: NB.primary,
         tabBarInactiveTintColor: NB.textMute,
         tabBarLabelStyle: styles.tabBarLabel,
@@ -92,7 +95,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <View style={styles.fabContainer}>
               <View style={[styles.fab, focused && styles.fabFocused]}>
-                <Feather name={family || explorer ? "home" : "activity"} size={32} color={NB.onPrimary} />
+                <Feather name={family || explorer ? "home" : "activity"} size={28} color={NB.onPrimary} />
               </View>
             </View>
           ),
@@ -133,20 +136,28 @@ export default function TabsLayout() {
   );
 }
 
+/** The floating glass tab bar. Exported so screens that toggle it (sos.tsx) reuse the same look. */
+export const TAB_BAR = {
+  position: "relative" as const,
+  backgroundColor: "transparent",
+  borderTopWidth: 0,
+  elevation: 0,
+  height: 68,
+  marginHorizontal: 16,
+  // Clear the iPhone home indicator in the installed PWA.
+  marginBottom: (Platform.OS === "web" ? "max(12px, env(safe-area-inset-bottom))" : 8) as any,
+  paddingBottom: 8,
+  paddingTop: 8,
+  borderRadius: 28,
+};
+
 const styles = StyleSheet.create({
   loadingContainer: { flex: 1, backgroundColor: NB.bg, alignItems: "center", justifyContent: "center" },
-  tabBar: {
-    backgroundColor: NB.bg2,
-    borderTopColor: NB.line,
-    borderTopWidth: 1,
-    height: 68,
-    paddingBottom: 10,
-    paddingTop: 8,
-  },
-  tabBarLabel: { fontSize: 11, fontWeight: "600", fontFamily: NB.font },
+  tabBarGlass: { ...StyleSheet.absoluteFillObject, borderRadius: 28 },
+  tabBarLabel: { fontSize: 12, fontWeight: "600", fontFamily: NB.font },
   tabIcon: { fontSize: 20 },
   fabContainer: {
-    top: Platform.OS === "ios" ? -20 : -28,
+    top: Platform.OS === "ios" ? -18 : -22,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -157,13 +168,13 @@ const styles = StyleSheet.create({
     backgroundColor: NB.primary,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 5,
-    borderColor: NB.bg,
+    borderWidth: 4,
+    borderColor: NB.surface,
     shadowColor: NB.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.4,
+    shadowRadius: 18,
     elevation: 8,
   },
-  fabFocused: { backgroundColor: NB.primary, transform: [{ scale: 1.06 }] },
+  fabFocused: { backgroundColor: NB.primaryDeep, transform: [{ scale: 1.06 }] },
 });

@@ -2,16 +2,18 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Pressable, Animated, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { NB } from '@/constants/theme';
-import { useReducedMotion } from '@/components/DuskRings';
+import { useReducedMotion } from '@/components/BreathRing';
 import { AdaptiveMission } from '@/utils/AdaptiveMissionEngine';
 import { useIsFocused } from '@react-navigation/native';
 
 interface MissionBubbleProps {
   mission: AdaptiveMission | null;
   onPress: () => void;
+  /** In the page flow (home): no floating, no absolute position. */
+  inline?: boolean;
 }
 
-export default function MissionBubble({ mission, onPress }: MissionBubbleProps) {
+export default function MissionBubble({ mission, onPress, inline = false }: MissionBubbleProps) {
   const floatAnim = useRef(new Animated.Value(0)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -21,7 +23,7 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!focused || reduced) return;
+    if (!focused || reduced || inline) return;
     // Smooth floating animation
     const floatLoop = Animated.loop(
       Animated.sequence([
@@ -63,7 +65,7 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
     }
 
     return () => floatLoop.stop();
-  }, [mission?.status, focused, reduced]);
+  }, [mission?.status, focused, reduced, inline]);
 
   if (!mission) return null;
 
@@ -77,12 +79,12 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
     ? { fg: NB.amber, bg: NB.amberDim, line: NB.amber }
     : isSurvey
     ? { fg: NB.sky, bg: NB.skyDim, line: NB.sky }
-    : { fg: NB.primary, bg: NB.surfaceHi, line: NB.primaryLine };
+    : { fg: NB.primary, bg: NB.surface, line: NB.primaryLine };
 
   return (
     <Animated.View
       style={[
-        styles.container,
+        inline ? styles.inline : styles.container,
         {
           transform: [
             { translateY: floatAnim },
@@ -97,25 +99,26 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
           pressed && { opacity: 0.88, transform: [{ scale: 0.95 }] },
         ]}
         onPress={onPress}
+        accessibilityRole="button"
       >
         <View style={[styles.bubble, { borderColor: tone.line, backgroundColor: tone.bg }]}>
           {/* Top indicator / icon */}
           <View style={[styles.iconContainer, { backgroundColor: tone.fg }]}>
             {isCompleted ? (
-              <Feather name="check" size={16} color={NB.bg} />
+              <Feather name="check" size={16} color={NB.onPrimary} />
             ) : isSurvey ? (
-              <Feather name="edit-3" size={15} color={NB.bg} />
+              <Feather name="edit-3" size={15} color={NB.onPrimary} />
             ) : (
-              <Feather name="zap" size={16} color={NB.bg} />
+              <Feather name="zap" size={16} color={NB.onPrimary} />
             )}
           </View>
           {/* Bubble text */}
-          <Text style={styles.bubbleTitle}>
-            {isSurvey ? 'อัปเดต\nสภาวะ' : 'ภารกิจเลิก\nวันนี้'}
-          </Text>
-          <Text style={[styles.statusText, { color: tone.fg }]}>
-            {isCompleted ? 'สำเร็จ' : isFailed ? 'พลาด' : 'ท้าทาย'}
-          </Text>
+          <View>
+            <Text style={styles.bubbleTitle}>{isSurvey ? 'อัปเดตสภาวะ' : 'ภารกิจเลิกวันนี้'}</Text>
+            <Text style={[styles.statusText, { color: tone.fg }]}>
+              {isCompleted ? 'สำเร็จ' : isFailed ? 'พลาด' : 'ท้าทาย'}
+            </Text>
+          </View>
         </View>
       </Pressable>
     </Animated.View>
@@ -123,19 +126,21 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
 }
 
 const styles = StyleSheet.create({
-  container: { position: 'absolute', bottom: 22, left: 14, zIndex: 90, borderRadius: 24 },
-  bubblePressable: { width: 78, minHeight: 84, borderRadius: 24, overflow: 'hidden' },
+  container: { position: 'absolute', bottom: 16, left: 16, zIndex: 90, borderRadius: 26, ...NB.shadow.md },
+  inline: { alignSelf: 'flex-start', borderRadius: 26, ...NB.shadow.sm },
+  bubblePressable: { minHeight: 52, borderRadius: 26, overflow: 'hidden' },
   bubble: {
-    width: '100%',
-    minHeight: 84,
-    borderRadius: 24,
+    minHeight: 52,
+    borderRadius: 26,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    borderWidth: 1.5,
+    gap: 10,
+    paddingLeft: 8,
+    paddingRight: 16,
+    paddingVertical: 6,
+    borderWidth: 1,
   },
-  iconContainer: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
-  bubbleTitle: { fontFamily: NB.font, fontSize: 12, fontWeight: '800', color: NB.text, textAlign: 'center', lineHeight: 15 },
-  statusText: { fontFamily: NB.font, fontSize: 11, fontWeight: '700', marginTop: 2 },
+  iconContainer: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  bubbleTitle: { fontFamily: NB.font, fontSize: 14, fontWeight: '700', color: NB.text, lineHeight: 19 },
+  statusText: { fontFamily: NB.font, fontSize: 12, fontWeight: '700', lineHeight: 16 },
 });

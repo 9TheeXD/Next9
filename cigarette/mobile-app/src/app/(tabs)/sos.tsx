@@ -4,6 +4,7 @@ import { useFocusEffect, useNavigation, useLocalSearchParams, useRouter } from "
 import { Feather } from "@expo/vector-icons";
 import { NB } from "@/constants/theme";
 import BreathRing from "@/components/BreathRing";
+import { TAB_BAR } from "./_layout";
 import { useAlert } from "@/contexts/AlertContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAppSounds } from "@/hooks/useAppSounds";
@@ -22,14 +23,6 @@ import SlipRecovery from "@/components/SlipRecovery";
 type SOSView = "MENU" | "RESCUE" | "GAME" | "MOVE" | "SLIP" | "JOURNAL" | "VOICE_MSG" | "ACTIVITIES";
 const VIEWS: SOSView[] = ["MENU", "RESCUE", "GAME", "MOVE", "SLIP", "JOURNAL", "VOICE_MSG", "ACTIVITIES"];
 
-const TAB_BAR = {
-  backgroundColor: NB.bg2,
-  borderTopColor: NB.line,
-  borderTopWidth: 1,
-  height: 65,
-  paddingBottom: 8,
-  paddingTop: 6,
-};
 
 export default function SOSScreen() {
   const { showAlert } = useAlert();

@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* hallmark: v2.0.0 · direction: Clear Sky (custom, locked in mobile-app/DESIGN.md) · genre playful · surfaces: light paper, one blue lead, glass on fixed chrome only · signature: the breath orb + the real app screen */
+/* critique: light and hopeful for people quitting; one blue does the work, apricot rewards, raspberry only for SOS; no red+green, no purple-blue */
+/* waive: none */
 
 /* ============================================
    Design System — Smoking Cessation Dashboard
@@ -39,6 +42,29 @@
   --color-nb-amber: #FFB347;
   --color-nb-danger: #FF7A6B;
   --color-nb-sky: #8FD3FF;
+
+  /* Clear Sky (light) tokens for the public pages: see mobile-app/DESIGN.md */
+  --color-cs-bg: #F4F8FD;
+  --color-cs-bg2: #EAF2FB;
+  --color-cs-surface: #FFFFFF;
+  --color-cs-text: #0D2240;
+  --color-cs-dim: #3E5573;
+  --color-cs-mute: #5E728D;
+  --color-cs-line: rgba(13, 34, 64, 0.09);
+  --color-cs-primary: #1767D2;
+  --color-cs-primary-deep: #0F4FA8;
+  --color-cs-primary-soft: #5AAEFF;
+  --color-cs-amber: #AD5408;
+  --color-cs-sun: #FFB547;
+  --color-cs-danger: #D12E63;
+  --color-cs-aqua: #0A7880;
+  --color-cs-aurora-a: #CFE6FF;
+  --color-cs-aurora-b: #FFE3CC;
+  --color-cs-aurora-c: #CBF1EA;
+  --shadow-cs-sm: 0 2px 6px -1px rgba(27, 76, 143, 0.10);
+  --shadow-cs-md: 0 12px 28px -12px rgba(27, 76, 143, 0.22), 0 2px 4px rgba(27, 76, 143, 0.04);
+  --shadow-cs-lg: 0 34px 60px -24px rgba(27, 76, 143, 0.40), 0 4px 10px rgba(27, 76, 143, 0.06);
+  --shadow-cs-blue: 0 24px 48px -18px rgba(23, 103, 210, 0.55);
 
   --color-indigo-300: #A8F0DD; --color-indigo-400: #7FE8CE; --color-indigo-500: #5EE0C1; --color-indigo-600: #1C8A74; --color-indigo-700: #17705F;
   --color-violet-300: #BFE6FF; --color-violet-400: #8FD3FF; --color-violet-500: #6BBDF0; --color-violet-600: #3F95CC;
@@ -87,7 +113,7 @@ body {
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
 .glass-card:hover {
@@ -159,7 +185,7 @@ body {
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   text-decoration: none;
 }
 
@@ -254,7 +280,7 @@ body {
   font-size: 13px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.5);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
   border: none;
   background: transparent;
@@ -321,7 +347,7 @@ body {
   font-size: 14px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.5);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -536,4 +562,40 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+/* ============================================
+   Clear Sky public pages (landing, login)
+   ============================================ */
+html, body { overflow-x: clip; }
+.cs-page { background: var(--color-cs-bg); color: var(--color-cs-text); }
+.cs-page :focus-visible { outline: 3px solid var(--color-cs-primary-soft); outline-offset: 3px; }
+.cs-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cs-sky > i { position: absolute; border-radius: 9999px; will-change: transform; }
+.cs-sky > i:nth-child(1) { width: 780px; height: 780px; right: -260px; top: -320px; background: radial-gradient(closest-side, var(--color-cs-aurora-a), transparent); animation: cs-drift-a 22s ease-in-out infinite; }
+.cs-sky > i:nth-child(2) { width: 620px; height: 620px; left: -280px; top: 220px; background: radial-gradient(closest-side, var(--color-cs-aurora-b), transparent); animation: cs-drift-b 26s ease-in-out infinite; }
+.cs-sky > i:nth-child(3) { width: 560px; height: 560px; left: 38%; bottom: -320px; background: radial-gradient(closest-side, var(--color-cs-aurora-c), transparent); animation: cs-drift-a 19s ease-in-out infinite reverse; }
+@keyframes cs-drift-a { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-6%, 5%, 0) scale(1.08); } }
+@keyframes cs-drift-b { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); } 50% { transform: translate3d(7%, -4%, 0) scale(0.95); } }
+.cs-glass { background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.9); }
+.cs-rise { animation: cs-rise 620ms cubic-bezier(.2, .8, .2, 1) both; }
+.cs-rise-1 { animation-delay: 80ms; } .cs-rise-2 { animation-delay: 160ms; } .cs-rise-3 { animation-delay: 240ms; } .cs-rise-4 { animation-delay: 320ms; }
+@keyframes cs-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.cs-lift { transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+@media (hover: hover) { .cs-lift:hover { transform: translateY(-3px); } }
+.cs-lift:active { transform: scale(0.98); }
+.cs-ring { position: absolute; border-radius: 9999px; border: 1.5px solid rgba(90, 174, 255, 0.45); animation: cs-breathe 8s ease-in-out infinite; }
+.cs-ring:nth-child(2) { animation-delay: -1.4s; border-color: rgba(90, 174, 255, 0.30); }
+.cs-ring:nth-child(3) { animation-delay: -2.8s; border-color: rgba(90, 174, 255, 0.18); }
+.cs-ring--light { border-color: rgba(255, 255, 255, 0.35) !important; }
+@keyframes cs-breathe { 0%, 100% { transform: scale(0.94); opacity: 0.7; } 50% { transform: scale(1.04); opacity: 1; } }
+.cs-float { animation: cs-float 7s ease-in-out infinite; }
+@keyframes cs-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+/* Scroll-linked reveal where the browser supports it; everywhere else the content is simply there. */
+@supports (animation-timeline: view()) {
+  .cs-reveal { animation: cs-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-sky > i, .cs-rise, .cs-ring, .cs-float, .cs-reveal { animation: none !important; }
+  .cs-lift, .cs-lift:hover { transition: none; transform: none; }
 }
