@@ -7,7 +7,7 @@ import { Particles, Floaters, makeSprite, roundRectPath, clamp, FONT_DISPLAY, FO
 import { Button, drawCard } from "./engine/ui";
 import { pentatonic } from "./engine/audio";
 import { wallet } from "./engine/economy";
-import { renderScale } from "./engine/quality";
+import { renderScale, snap } from "./engine/quality";
 
 const DIFFICULTY = [
   { label: "ง่าย", keep: 42 },
@@ -275,19 +275,37 @@ class SudokuGame implements GameInstance {
     // Grid lines go over the cell highlights, so they are a separate transparent sprite.
     const C = this.cell;
     this.lines = makeSprite(C * 9 + 4, C * 9 + 4, dpr, (c) => {
-      c.translate(2, 2);
-      for (let k = 0; k <= 9; k++) {
-        const thick = k % 3 === 0;
-        c.strokeStyle = thick ? "#1e293b" : "rgba(30,41,59,0.18)";
-        c.lineWidth = thick ? 2.5 : 1;
-        c.beginPath();
-        c.moveTo(k * C, 0);
-        c.lineTo(k * C, 9 * C);
-        c.moveTo(0, k * C);
-        c.lineTo(9 * C, k * C);
-        c.stroke();
-      }
+      // Drawn in device pixels: every line covers whole pixels, so it stays crisp at any render scale.
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      const at = (k: number) => Math.round((2 + k * C) * dpr);
+      const lines = (thick: boolean, lw: number) => {
+        const end = at(9) + (thick ? Math.ceil(lw / 2) : 0);
+        const start = at(0) - (thick ? Math.floor(lw / 2) : 0);
+        c.beginPath(); // one path, one fill: crossings are not darkened twice
+        for (let k = 0; k <= 9; k++) {
+          if ((k % 3 === 0) !== thick) continue;
+          const p = at(k) - Math.floor(lw / 2);
+          c.rect(p, start, lw, end - start);
+          c.rect(start, p, end - start, lw);
+        }
+        c.fillStyle = thick ? "#1e293b" : "rgba(30,41,59,0.18)";
+        c.fill();
+      };
+      lines(false, Math.max(1, Math.round(dpr)));
+      lines(true, Math.max(2, Math.round(2.5 * dpr)));
     });
+  }
+
+  /**
+   * Fills a cell between the same device-pixel edges the grid lines use. Fractional edges left a faint
+   * see-through seam between two highlighted neighbours.
+   */
+  private fillCell(ctx: CanvasRenderingContext2D, r: number, c: number) {
+    const d = renderScale();
+    const at = (o: number, k: number) => snap(o - 2) + Math.round((2 + k * this.cell) * d) / d;
+    const x = at(this.gx, c);
+    const y = at(this.gy, r);
+    ctx.fillRect(x, y, at(this.gx, c + 1) - x, at(this.gy, r + 1) - y);
   }
 
   private padLayout() {
@@ -409,8 +427,6 @@ class SudokuGame implements GameInstance {
     for (let i = 0; i < 81; i++) {
       const r = Math.floor(i / 9);
       const c = i % 9;
-      const x = this.gx + c * C;
-      const y = this.gy + r * C;
       let fill = "";
       if (sel >= 0 && (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3)))) fill = "#eef3ff";
       if (selVal && this.values[i] === selVal) fill = "#c9d9ff";
@@ -418,7 +434,7 @@ class SudokuGame implements GameInstance {
       if (this.values[i] && !this.puzzle[i] && this.values[i] !== this.solution[i]) fill = "#ffe0e0";
       if (fill) {
         ctx.fillStyle = fill;
-        ctx.fillRect(x, y, C, C);
+        this.fillCell(ctx, r, c);
       }
     }
     for (const f of this.flash) {
@@ -427,10 +443,10 @@ class SudokuGame implements GameInstance {
       const r = Math.floor(f.i / 9);
       const c = f.i % 9;
       ctx.fillStyle = `rgba(255,214,90,${0.7 * (1 - k)})`;
-      ctx.fillRect(this.gx + c * C, this.gy + r * C, C, C);
+      this.fillCell(ctx, r, c);
     }
     // Lines
-    if (this.lines) ctx.drawImage(this.lines, this.gx - 2, this.gy - 2, C * 9 + 4, C * 9 + 4);
+    if (this.lines) ctx.drawImage(this.lines, snap(this.gx - 2), snap(this.gy - 2), this.lines.width / renderScale(), this.lines.height / renderScale());
     // Digits
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";

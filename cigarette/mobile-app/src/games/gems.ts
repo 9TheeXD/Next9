@@ -21,10 +21,12 @@ interface Layer {
   h: number;
 }
 
-function makeLayer(x: number, y: number, w: number, h: number, dpr: number, draw: (c: CanvasRenderingContext2D) => void): Layer {
+function makeLayer(x: number, y: number, w: number, h: number, dpr: number, draw: (c: CanvasRenderingContext2D) => void, reuse?: Layer | null): Layer {
   const x0 = Math.floor(x * dpr) / dpr;
   const y0 = Math.floor(y * dpr) / dpr;
-  const c = document.createElement("canvas");
+  // Reusing the canvas (setting its size clears it) avoids piling up canvases: iOS Safari frees them
+  // late, and past its canvas memory limit it hands back blank or garbled ones.
+  const c = reuse?.c ?? document.createElement("canvas");
   c.width = Math.max(1, Math.ceil((x + w - x0) * dpr));
   c.height = Math.max(1, Math.ceil((y + h - y0) * dpr));
   const ctx = c.getContext("2d")!;
@@ -38,6 +40,11 @@ function drawLayer(ctx: CanvasRenderingContext2D, l: Layer | null, ox = 0, oy = 
   if (!l) return;
   const d = renderScale();
   ctx.drawImage(l.c, Math.round(ox * d) / d + l.x, Math.round(oy * d) / d + l.y, l.w, l.h);
+}
+
+/** Releases a layer's pixels right away (iOS keeps them until GC otherwise). */
+function freeLayer(l: Layer | null | undefined) {
+  if (l) l.c.width = l.c.height = 0;
 }
 
 /** Whether the runtime draws shadowBlur right now (it switches it off on struggling devices). */
@@ -267,6 +274,7 @@ class GemsGame implements GameInstance {
   private nextId = 1;
   private sprites: HTMLCanvasElement[] = [];
   private bg: HTMLCanvasElement | null = null;
+  private bgLayer: Layer | null = null;
   private boardLayer: Layer | null = null;
   private bokehLayers: Layer[] = [];
   private scoreLayer: Layer | null = null;
@@ -642,14 +650,30 @@ class GemsGame implements GameInstance {
     // Background with the glass board (and its shadow) and the checker cells baked in. The bokeh used to
     // drift under the glass; they are now drawn on top, dimmed inside the board by what the glass and the
     // cells let through (see renderBokeh), which gives the same light.
+    // Back to front: the sky with its leaves, the drifting bokeh, then the glass board on top of them.
+    // The board has a dark backing so leaves and bokeh only show faintly through it, as soft light.
     const bg = this.bg;
-    this.boardLayer = makeLayer(0, 0, this.w, this.h, dpr, (ctx) => {
-      if (!blur) Object.defineProperty(ctx, "shadowBlur", { configurable: true, get: () => 0, set: () => {} });
+    freeLayer(this.bgLayer);
+    freeLayer(this.boardLayer);
+    this.bokehLayers.forEach(freeLayer);
+    this.bgLayer = makeLayer(0, 0, this.w, this.h, dpr, (ctx) => {
       if (bg) ctx.drawImage(bg, 0, 0, this.w, this.h);
+    });
+    if (bg) bg.width = bg.height = 0;
+    const pad = 48; // room for the glass panel's drop shadow
+    this.boardLayer = makeLayer(this.bx - 8 - pad, this.by - 8 - pad, bw + 16 + pad * 2, bh + 16 + pad * 2, dpr, (ctx) => {
+      if (!blur) Object.defineProperty(ctx, "shadowBlur", { configurable: true, get: () => 0, set: () => {} });
       glassPanel(ctx, this.bx - 8, this.by - 8, bw + 16, bh + 16, 18, 0.1);
+      ctx.fillStyle = "rgba(16,10,44,0.55)";
+      roundRectPath(ctx, this.bx - 8, this.by - 8, bw + 16, bh + 16, 18);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.2)";
+      ctx.lineWidth = 1;
+      roundRectPath(ctx, this.bx - 7.5, this.by - 7.5, bw + 15, bh + 15, 17.5);
+      ctx.stroke();
       for (let r = 0; r < ROWS; r++)
         for (let col = 0; col < COLS; col++) {
-          ctx.fillStyle = (r + col) % 2 ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.10)";
+          ctx.fillStyle = (r + col) % 2 ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.09)";
           roundRectPath(ctx, this.bx + col * c + 2, this.by + r * c + 2, c - 4, c - 4, c * 0.18);
           ctx.fill();
         }
@@ -796,18 +820,17 @@ class GemsGame implements GameInstance {
       this.layerFonts = fontGen;
       this.scoreShown = -1;
     }
-    drawLayer(ctx, this.boardLayer);
+    drawLayer(ctx, this.bgLayer);
     this.renderBokeh();
+    drawLayer(ctx, this.boardLayer);
 
     const c = this.cell;
-    const bw = c * COLS;
-    const bh = c * ROWS;
 
     ctx.save();
-    // A plain rectangle clips the same pixels as the rounded one did (gems sit well inside their cells,
-    // away from the 14 px corners) and is much cheaper than an anti-aliased path clip.
+    // Only the top edge needs clipping (new gems fall in from above). Clipping the other sides cut the
+    // selection glow of edge gems into hard squares.
     ctx.beginPath();
-    ctx.rect(this.bx - 2, this.by - 2, bw + 4, bh + 4);
+    ctx.rect(0, this.by - 2, w, h);
     ctx.clip();
     const swapP = this.phase === "swap" ? ease.inOutSine(clamp(this.phaseT / 0.18, 0, 1)) : this.phase === "swapBack" ? 1 - ease.inOutSine(clamp(this.phaseT / 0.18, 0, 1)) : 0;
     const clearK = this.phase === "clear" ? clamp(this.phaseT / 0.24, 0, 1) : 0;
@@ -900,41 +923,13 @@ class GemsGame implements GameInstance {
     }
   }
 
-  /**
-   * Bokeh glows, added with "lighter". Outside the board they are drawn as they are; over the board they are
-   * scaled by how much light the glass (its gradient) and the cells let through, as if still under them.
-   */
+  /** Bokeh glows, added with "lighter" under the glass board (which dims them where they pass behind it). */
   private renderBokeh() {
     const { ctx } = this.env;
     const { w, h } = this;
-    const c = this.cell;
-    const gx = this.bx - 8;
-    const gy = this.by - 8;
-    const gw = c * COLS + 16;
-    const gh = c * ROWS + 16;
-    const cellPass = 1 - 0.075 * ((c - 4) / c) ** 2; // average of the 0.05 / 0.10 cells and the gaps
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    ctx.rect(gx, gy, gw, gh);
-    ctx.clip("evenodd");
     this.bokeh.forEach((b, i) => drawLayer(ctx, this.bokehLayers[i], b.x * w, b.y * h));
-    ctx.restore();
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.beginPath();
-    ctx.rect(gx, gy, gw, gh);
-    ctx.clip();
-    this.bokeh.forEach((b, i) => {
-      const x = b.x * w;
-      const y = b.y * h;
-      if (x + b.r < gx || x - b.r > gx + gw || y + b.r < gy || y - b.r > gy + gh) return;
-      const t = clamp((y - gy) / gh, 0, 1);
-      const glass = 0.16 + (0.05 - 0.16) * t;
-      ctx.globalAlpha = (1 - glass) * cellPass;
-      drawLayer(ctx, this.bokehLayers[i], x, y);
-    });
     ctx.restore();
   }
 
@@ -953,7 +948,7 @@ class GemsGame implements GameInstance {
         c.font = `800 30px ${FONT_DISPLAY}`;
         c.fillStyle = "#ffffff";
         c.fillText(this.score.toLocaleString(), this.bx, 30);
-      });
+      }, this.scoreLayer);
     }
     drawLayer(ctx, this.scoreLayer);
     ctx.save();

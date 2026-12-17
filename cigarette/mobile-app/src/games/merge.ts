@@ -9,7 +9,7 @@ import { pentatonic } from "./engine/audio";
 import { coinsFor } from "./engine/economy";
 import { BoosterButton } from "./engine/booster";
 import { drawFruit, FRUITS } from "./art/fruits";
-import { renderScale } from "./engine/quality";
+import { renderScale, snap } from "./engine/quality";
 
 const LEVELS = FRUITS.length;
 
@@ -456,8 +456,9 @@ class MergeGame implements GameInstance {
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 8]);
     ctx.beginPath();
-    ctx.moveTo(J.x, this.danger);
-    ctx.lineTo(J.x + J.w, this.danger);
+    const dy = snap(this.danger); // 2 px line on whole pixels: crisp
+    ctx.moveTo(J.x, dy);
+    ctx.lineTo(J.x + J.w, dy);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -469,8 +470,8 @@ class MergeGame implements GameInstance {
       ctx.lineWidth = 2;
       ctx.setLineDash([4, 8]);
       ctx.beginPath();
-      ctx.moveTo(x, J.y);
-      ctx.lineTo(x, J.y + J.h);
+      ctx.moveTo(snap(x), J.y);
+      ctx.lineTo(snap(x), J.y + J.h);
       ctx.stroke();
       ctx.setLineDash([]);
       if (this.cooldown <= 0.25) {

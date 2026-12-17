@@ -7,7 +7,7 @@ import { Button, drawCard, glassPanel } from "./engine/ui";
 import { pentatonic } from "./engine/audio";
 import { drawFruit } from "./art/fruits";
 import { BoosterButton } from "./engine/booster";
-import { renderScale } from "./engine/quality";
+import { renderScale, snap } from "./engine/quality";
 
 const TRAY = 7;
 
@@ -171,7 +171,12 @@ class TilesGame implements GameInstance {
   private slotPos(i: number) {
     const sw = this.slotW();
     const total = sw * this.trayCap;
-    return { x: (this.w - total) / 2 + i * sw + (sw - this.tile * 0.86) / 2, y: this.trayY + 10 };
+    return { x: (this.w - total) / 2 + i * sw + (sw - this.face()) / 2, y: this.trayY + 10 };
+  }
+
+  /** Tile face size, whole pixels so the cached face sprites copy 1:1 instead of resampling soft. */
+  private face() {
+    return Math.round(this.tile * 0.86);
   }
 
   private slotW() {
@@ -282,7 +287,7 @@ class TilesGame implements GameInstance {
     this.oy = Math.round(top + (h - top - trayH - bh * this.tile * 1.1) / 2) + 6;
     this.trayY = h - trayH + 8;
     const dpr = renderScale();
-    const s = this.tile * 0.86;
+    const s = this.face();
     this.faces = Array.from({ length: 11 }, (_, k) =>
       makeSprite(s, s * 1.12, dpr, (c) => {
         // Ivory tile with a thick base edge
@@ -306,7 +311,7 @@ class TilesGame implements GameInstance {
     );
     // Tiles with their drop shadow baked in (a blurred shadow per tile per frame is very slow),
     // plus a dimmed copy for tiles that are covered by a higher layer.
-    const P = 18 / dpr + 2;
+    const P = Math.ceil(18 / dpr) + 2;
     this.shPad = P;
     const shadowed = (k: number, dim: boolean) =>
       makeSprite(s + P * 2, s * 1.12 + P * 2, dpr, (c) => {
@@ -383,7 +388,7 @@ class TilesGame implements GameInstance {
     }
     if (this.tray.filter((t) => t.state !== "gone").length >= this.trayCap) return;
     // Topmost free tile under the finger
-    const s = this.tile * 0.86;
+    const s = this.face();
     const hits = this.tiles
       .filter((t) => t.state === "board")
       .filter((t) => {
@@ -437,7 +442,7 @@ class TilesGame implements GameInstance {
     const w = this.w;
     const h = this.h;
     if (this.bg) ctx.drawImage(this.bg, 0, 0, w, h);
-    const s = this.tile * 0.86;
+    const s = this.face();
 
     // HUD
     ctx.textBaseline = "top";
@@ -473,16 +478,20 @@ class TilesGame implements GameInstance {
     if (key !== this.boardKey || !this.boardSpr) {
       this.boardKey = key;
       const P = this.shPad;
+      const k = renderScale();
       const board = this.tiles.filter((t) => t.state === "board").sort((a, b) => a.layer - b.layer || a.gy - b.gy || a.gx - b.gx);
       this.boardSpr = makeSprite(w, bh, renderScale(), (c) => {
         c.translate(0, -by0);
         for (const t of board) {
-          const { x, y } = this.tilePos(t);
-          c.drawImage(this.blocked(t) ? this.facesDim[t.kind] : this.facesSh[t.kind], x - P, y - P, s + P * 2, s * 1.12 + P * 2);
+          const p = this.tilePos(t);
+          const x = snap(p.x);
+          const y = snap(p.y);
+          const spr = this.blocked(t) ? this.facesDim[t.kind] : this.facesSh[t.kind];
+          c.drawImage(spr, x - P, y - P, spr.width / k, spr.height / k); // its own size: a 1:1 copy
         }
-      });
+      }, this.boardSpr);
     }
-    ctx.drawImage(this.boardSpr, 0, by0, w, bh);
+    ctx.drawImage(this.boardSpr, 0, by0, this.boardSpr.width / renderScale(), this.boardSpr.height / renderScale());
 
     // Tray
     const sw = this.slotW();
@@ -498,7 +507,7 @@ class TilesGame implements GameInstance {
     if (filled >= this.trayCap - 2 && this.state === "play") {
       ctx.strokeStyle = `rgba(255,120,120,${0.4 + 0.4 * Math.sin(this.time * 8)})`;
       ctx.lineWidth = 2;
-      roundRectPath(ctx, (w - tw) / 2, this.trayY, tw, s * 1.12 + 22, 16);
+      roundRectPath(ctx, snap((w - tw) / 2), snap(this.trayY), Math.round(tw), Math.round(s * 1.12 + 22), 16);
       ctx.stroke();
     }
     this.tray.forEach((t, i) => {
@@ -511,7 +520,10 @@ class TilesGame implements GameInstance {
         x = t.fromX + (to.x - t.fromX) * k;
         y = t.fromY + (to.y - t.fromY) * k - Math.sin(k * Math.PI) * 30;
       }
-      ctx.drawImage(this.faces[t.kind], x, y, s, s * 1.12);
+      const f = this.faces[t.kind];
+      const k = renderScale();
+      if (t.state === "flying") ctx.drawImage(f, x, y, s, s * 1.12);
+      else ctx.drawImage(f, snap(x), snap(y), f.width / k, f.height / k);
     });
 
     this.particles.render(ctx);

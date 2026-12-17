@@ -726,8 +726,9 @@ class StarsGame implements GameInstance {
     const availH = h - top - bottom;
     const s = Math.max(120, Math.min(availW, availH / ASPECT, 560));
     this.area = { x: (w - s) / 2, y: top + Math.max(0, (availH - s * ASPECT) / 2), w: s, h: s * ASPECT };
+    this.bgCache.forEach((c) => (c.width = c.height = 0));
     this.bgCache.clear();
-    this.layers.clear();
+    this.dropLayers();
     this.centerMap();
   }
 
@@ -1256,18 +1257,25 @@ class StarsGame implements GameInstance {
   private layer(key: string, x: number, y: number, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void): Layer {
     let l = this.layers.get(key);
     if (!l) {
-      if (this.layers.size > 400) this.layers.clear();
+      if (this.layers.size > 400) this.dropLayers();
       l = makeLayer(x, y, w, h, renderScale(), draw);
       this.layers.set(key, l);
     }
     return l;
   }
 
+  /** Empties the layer cache and frees its pixels now: iOS Safari frees canvases late and, past its
+   * canvas memory limit, draws blank or garbled ones. */
+  private dropLayers() {
+    this.layers.forEach((l) => (l.c.width = l.c.height = 0));
+    this.layers.clear();
+  }
+
   private checkLayers() {
     if (this.layerScale !== renderScale() || this.layerFonts !== fontGen) {
       this.layerScale = renderScale();
       this.layerFonts = fontGen;
-      this.layers.clear();
+      this.dropLayers();
       this.widths.clear();
     }
   }

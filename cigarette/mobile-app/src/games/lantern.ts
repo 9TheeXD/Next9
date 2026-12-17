@@ -548,7 +548,9 @@ class LanternGame implements GameInstance {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < 26; i++) {
-      const y = hz + 8 + i * i * 0.55 + (i * (h - hz)) / 40;
+      // The 1 px ripple's top edge on a device pixel row: whole crisp rows instead of half-lit ones
+      const d = renderScale();
+      const y = (Math.round((hz + 8 + i * i * 0.55 + (i * (h - hz)) / 40) * d - d / 2) + d / 2) / d;
       if (y > h) break;
       const len = 20 + ((i * 53) % 70);
       const x = ((i * 97 + this.time * (6 + (i % 5) * 3)) % (w + len)) - len;

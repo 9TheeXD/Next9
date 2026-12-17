@@ -65,9 +65,12 @@ export function makeSprite(
   w: number,
   h: number,
   dpr: number,
-  draw: (ctx: CanvasRenderingContext2D) => void
+  draw: (ctx: CanvasRenderingContext2D) => void,
+  reuse?: HTMLCanvasElement | null
 ): HTMLCanvasElement {
-  const c = document.createElement("canvas");
+  // Passing the previous canvas back redraws into it (setting its size clears it) instead of piling
+  // up new canvases, which iOS Safari frees late and, past its memory limit, shows blank or garbled.
+  const c = reuse ?? document.createElement("canvas");
   c.width = Math.max(1, Math.ceil(w * dpr));
   c.height = Math.max(1, Math.ceil(h * dpr));
   const ctx = c.getContext("2d")!;
