@@ -23,6 +23,7 @@ import { useDailyLog } from "@/hooks/useDailyLog";
 import { calculateStreak } from "@/utils/calculations";
 import type { APIResponse, UserProfile } from "@/types";
 import QRCode from "react-native-qrcode-svg";
+import LineSettings from "@/components/LineSettings";
 
 interface Badge {
   id: string;
@@ -287,6 +288,8 @@ export default function ProfileScreen() {
             />
           </View>
         </View>
+
+        {user?.role !== "EXPLORER" && <LineSettings />}
 
         {/* LINE OA Contact */}
         <Pressable

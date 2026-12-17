@@ -141,7 +141,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
         subtitle={`ทำต่อเนื่อง ${move.seconds} วินาที`}
         steps={move.steps}
         icon={move.icon}
-        accent="#14b8a6"
+        accent="#2E7A5C"
         onStart={start}
         onCancel={onDone}
         cancelLabel={idx === 0 ? "ไม่ทำตอนนี้" : "พอแล้ว ไปต่อ"}
@@ -158,7 +158,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
         <Svg width={SIZE} height={SIZE}>
           <Defs>
             <SvgGradient id="mv" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#5eead4" />
+              <Stop offset="0" stopColor="#A8CBA6" />
               <Stop offset="1" stopColor="#818cf8" />
             </SvgGradient>
           </Defs>
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   moveHow: { color: "rgba(255,255,255,0.8)", fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 8, maxWidth: 340 },
   dots: { flexDirection: "row", gap: 8, marginTop: 22 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.2)" },
-  dotDone: { backgroundColor: "#5eead4" },
+  dotDone: { backgroundColor: "#A8CBA6" },
   dotNow: { backgroundColor: "#fff", width: 22 },
   row: { flexDirection: "row", gap: 12, marginTop: 24 },
   ghost: {
@@ -236,13 +236,13 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: "#14b8a6",
+    backgroundColor: "#2E7A5C",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18,
   },
   doneTitle: { color: "#fff", fontSize: 26, fontWeight: "800" },
   doneText: { color: "rgba(255,255,255,0.8)", fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 10, marginBottom: 26 },
-  primary: { backgroundColor: "#14b8a6", paddingHorizontal: 26, paddingVertical: 15, borderRadius: 999 },
+  primary: { backgroundColor: "#2E7A5C", paddingHorizontal: 26, paddingVertical: 15, borderRadius: 999 },
   primaryText: { color: "#fff", fontSize: 16, fontWeight: "800" },
 });

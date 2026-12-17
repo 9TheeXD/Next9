@@ -20,7 +20,7 @@ export default function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: "#ef4444", // red-500
+    backgroundColor: "#C93B2E", // red-500
     paddingVertical: 6,
     paddingHorizontal: 16,
     flexDirection: "row",

@@ -7,8 +7,11 @@ import { mountGame, type GameHandle } from "@/games/engine/runtime";
 import { wallet } from "@/games/engine/economy";
 import { useGamification } from "@/contexts/GamificationContext";
 import { api } from "@/lib/api";
+import GameGuide from "@/components/GameGuide";
+import { guideFor } from "@/games/engine/guides";
 
 const MUTE_KEY = "@nb_games_muted";
+const GUIDE_KEY = "@nb_guide_seen_";
 
 interface Props {
   game: GameDefinition;
@@ -31,6 +34,8 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [coins, setCoins] = useState(0);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideWasPaused = useRef(false);
 
   useEffect(() => {
     if (Platform.OS !== "web") return;
@@ -108,6 +113,32 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, handleEvent]);
 
+  // First visit to a game shows its guide; the "?" button reopens it. The game is frozen behind it.
+  const showGuide = () => {
+    const h = handleRef.current;
+    guideWasPaused.current = !!h?.paused;
+    h?.pause();
+    setGuideOpen(true);
+  };
+  const closeGuide = () => {
+    setGuideOpen(false);
+    AsyncStorage.setItem(GUIDE_KEY + game.id, "1").catch(() => {});
+    if (!guideWasPaused.current) handleRef.current?.resume();
+  };
+  useEffect(() => {
+    if (Platform.OS !== "web" || !guideFor(game.id)) return;
+    let cancelled = false;
+    AsyncStorage.getItem(GUIDE_KEY + game.id)
+      .then((v) => {
+        if (!cancelled && v !== "1") showGuide();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.id]);
+
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -142,6 +173,11 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
             <View style={styles.coinDot} />
             <Text style={styles.coinText}>{coins.toLocaleString()}</Text>
           </View>
+          {guideFor(game.id) && (
+            <Pressable onPress={showGuide} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="วิธีเล่น">
+              <Feather name="help-circle" size={19} color="#fff" />
+            </Pressable>
+          )}
           <Pressable onPress={toggleMute} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={muted ? "เปิดเสียง" : "ปิดเสียง"}>
             <Feather name={muted ? "volume-x" : "volume-2"} size={19} color="#fff" />
           </Pressable>
@@ -164,7 +200,9 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
           </View>
         )}
 
-        {paused && (
+        {guideOpen && <GameGuide gameId={game.id} title={game.title} onClose={closeGuide} />}
+
+        {paused && !guideOpen && (
           <View style={styles.pauseOverlay}>
             <Text style={styles.pauseTitle}>พักเกมไว้</Text>
             <Text style={styles.pauseText}>หายใจลึกๆ สักครั้ง แล้วกลับมาเล่นต่อ</Text>

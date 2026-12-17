@@ -145,7 +145,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
   if (isLoading) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" color="#38bdf8" />
+        <ActivityIndicator size="large" color="#D9482B" />
       </View>
     );
   }
@@ -155,7 +155,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
       <View style={styles.container}>
         <View style={styles.card}>
           <View style={styles.iconCircleWarning}>
-            <Feather name="alert-triangle" size={32} color="#f59e0b" />
+            <Feather name="alert-triangle" size={32} color="#E9A23B" />
           </View>
           <Text style={styles.title}>คุณกำลังเปิดผ่านโซเชียลแอป</Text>
           <Text style={styles.desc}>
@@ -182,7 +182,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
   if ((pathname === '/' || pathname === '') && showWelcome && !isStandalone) {
     return (
       <LinearGradient
-        colors={['#72a9d8', '#a8d1ee', '#79b0dc']}
+        colors={['#E8A58F', '#F6D3C6', '#EDB29F']}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         style={{ flex: 1 }}
@@ -233,7 +233,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
               }),
               fontSize: 22,
               fontWeight: '700',
-              color: '#0f172a',
+              color: '#10201B',
               marginBottom: 10,
               textAlign: 'center',
               letterSpacing: -0.2,
@@ -267,7 +267,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
               }),
               fontSize: 44,
               fontWeight: '900',
-              color: '#0284c7',
+              color: '#B33A20',
               textAlign: 'center',
               lineHeight: 56,
               marginBottom: 18,
@@ -323,7 +323,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
                 }),
                 fontSize: 24,
                 fontWeight: '700',
-                color: '#0284c7',
+                color: '#B33A20',
               }}>
                 เริ่มต้น
               </Text>
@@ -339,7 +339,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
       <View style={styles.container}>
         <View style={styles.card}>
           <View style={styles.iconCirclePrimary}>
-            <Feather name="download" size={32} color="#38bdf8" />
+            <Feather name="download" size={32} color="#D9482B" />
           </View>
           <Text style={styles.title}>กรุณาติดตั้งแอปลงเครื่อง</Text>
           <Text style={styles.desc}>
@@ -349,7 +349,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
           {os === "ios" ? (
             <View style={styles.instructionBox}>
               <Text style={styles.instructionText}>
-                1. แตะที่ไอคอน <Feather name="share" size={16} color="#38bdf8" /> (แชร์) ด้านล่างของจอ
+                1. แตะที่ไอคอน <Feather name="share" size={16} color="#D9482B" /> (แชร์) ด้านล่างของจอ
               </Text>
               <Text style={styles.instructionText}>
                 2. เลื่อนหาและเลือก <Text style={{fontWeight: 'bold'}}>เพิ่มไปยังหน้าจอโฮม</Text> (Add to Home Screen)
@@ -366,7 +366,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
               {installStatus === "installed" ? (
                 <View style={{ alignItems: 'center', padding: 8 }}>
                   <View style={styles.successIcon}>
-                    <Feather name="check-circle" size={48} color="#10b981" />
+                    <Feather name="check-circle" size={48} color="#3F8F66" />
                   </View>
                   <Text style={[styles.title, { marginTop: 16, fontSize: 20 }]}>ติดตั้งเสร็จสมบูรณ์!</Text>
                   <Text style={[styles.desc, { marginBottom: 20 }]}>
@@ -378,7 +378,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
                 </View>
               ) : installStatus === "installing" ? (
                 <View style={{ alignItems: 'center', padding: 16 }}>
-                  <ActivityIndicator size="large" color="#38bdf8" style={{ marginBottom: 20, transform: [{ scale: 1.5 }] }} />
+                  <ActivityIndicator size="large" color="#D9482B" style={{ marginBottom: 20, transform: [{ scale: 1.5 }] }} />
                   <Text style={[styles.title, { fontSize: 20 }]}>กำลังติดตั้งแอปพลิเคชัน...</Text>
                   <Text style={[styles.desc, { marginBottom: 0 }]}>
                     ระบบกำลังดาวน์โหลดแอปพลิเคชันลงบนเครื่องของคุณ กรุณารอสักครู่ (ประมาณ 10-30 วินาที)
@@ -400,7 +400,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
               ) : (
                 <>
                   <Text style={styles.instructionText}>
-                    1. แตะที่ไอคอน <Feather name="more-vertical" size={16} color="#38bdf8" /> (จุด 3 จุด) ที่มุมขวาบน
+                    1. แตะที่ไอคอน <Feather name="more-vertical" size={16} color="#D9482B" /> (จุด 3 จุด) ที่มุมขวาบน
                   </Text>
                   <Text style={styles.instructionText}>
                     2. เลือก <Text style={{fontWeight: 'bold'}}>เพิ่มลงในหน้าจอหลัก</Text> หรือ <Text style={{fontWeight: 'bold'}}>ติดตั้งแอป</Text> (Install App)
@@ -428,7 +428,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: "rgba(56,189,248,0.15)",
+    backgroundColor: "rgba(217,72,43,0.15)",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 24,
@@ -470,19 +470,19 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 12,
     textAlign: "center",
   },
   desc: {
     fontSize: 15,
-    color: "#475569",
+    color: "#4E5B55",
     textAlign: "center",
     lineHeight: 24,
     marginBottom: 28,
   },
   instructionBox: {
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#FAF6EE",
     borderRadius: 16,
     padding: 20,
     width: "100%",
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   },
   instructionText: {
     fontSize: 14,
-    color: "#334155",
+    color: "#34433C",
     lineHeight: 24,
     marginBottom: 12,
   },
@@ -507,14 +507,14 @@ const styles = StyleSheet.create({
     marginTop: 20,
     paddingVertical: 12,
     paddingHorizontal: 24,
-    backgroundColor: "rgba(56,189,248,0.1)",
+    backgroundColor: "rgba(217,72,43,0.1)",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "rgba(56,189,248,0.3)",
+    borderColor: "rgba(217,72,43,0.3)",
     width: "100%",
   },
   actionButtonText: {
-    color: "#0284c7",
+    color: "#B33A20",
     fontWeight: "600",
     textAlign: "center",
   },
@@ -522,12 +522,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#D9482B',
     paddingVertical: 14,
     paddingHorizontal: 24,
     borderRadius: 12,
     width: '100%',
-    shadowColor: "#38bdf8",
+    shadowColor: "#D9482B",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,

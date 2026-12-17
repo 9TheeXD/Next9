@@ -171,7 +171,7 @@ export default function PWAUpdatePrompt() {
       {isUpdating && (
         <View style={styles.overlay}>
           <View style={styles.updatingCard}>
-            <ActivityIndicator size="large" color="#0284c7" />
+            <ActivityIndicator size="large" color="#B33A20" />
             <Text style={styles.updatingText}>กำลังอัปเดตแอปพลิเคชัน...</Text>
           </View>
         </View>
@@ -180,7 +180,7 @@ export default function PWAUpdatePrompt() {
       {showConfirm && (
         <View style={styles.overlay}>
           <View style={styles.confirmCard}>
-            <Feather name="alert-triangle" size={48} color="#f59e0b" style={{ marginBottom: 16 }} />
+            <Feather name="alert-triangle" size={48} color="#E9A23B" style={{ marginBottom: 16 }} />
             <Text style={styles.confirmTitle}>แน่ใจหรือไม่ที่จะอัปเดตตอนนี้?</Text>
             <Text style={styles.confirmDesc}>คุณกำลังอยู่ในหน้าแบบสอบถาม หากอัปเดตตอนนี้ ข้อมูลที่คุณกรอกไว้ทั้งหมดจะถูกรีเซ็ต</Text>
             
@@ -200,7 +200,7 @@ export default function PWAUpdatePrompt() {
         <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
           <View style={styles.card}>
             <View style={styles.iconContainer}>
-              <Feather name="refresh-cw" size={24} color="#0284c7" />
+              <Feather name="refresh-cw" size={24} color="#B33A20" />
             </View>
             <View style={styles.textContainer}>
               <Text style={styles.title}>มีอัปเดตใหม่</Text>
@@ -211,13 +211,13 @@ export default function PWAUpdatePrompt() {
                 <Text style={styles.buttonText}>อัปเดตตอนนี้</Text>
               </Pressable>
               <Pressable 
-                style={[styles.button, { backgroundColor: '#f1f5f9' }]} 
+                style={[styles.button, { backgroundColor: '#EFE8DA' }]} 
                 onPress={() => {
                   setShowPrompt(false);
                   localStorage.setItem('ciga_update_ignored_until', (Date.now() + 5 * 60 * 1000).toString());
                 }}
               >
-                <Text style={[styles.buttonText, { color: '#64748b' }]}>ปิด</Text>
+                <Text style={[styles.buttonText, { color: '#6B776F' }]}>ปิด</Text>
               </Pressable>
             </View>
           </View>
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#0f172a',
+    color: '#10201B',
   },
   confirmCard: {
     backgroundColor: '#ffffff',
@@ -272,13 +272,13 @@ const styles = StyleSheet.create({
   confirmTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#0f172a',
+    color: '#10201B',
     marginBottom: 12,
     textAlign: 'center',
   },
   confirmDesc: {
     fontSize: 14,
-    color: '#475569',
+    color: '#4E5B55',
     textAlign: 'center',
     marginBottom: 24,
     lineHeight: 22,
@@ -295,15 +295,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   btnCancel: {
-    backgroundColor: '#f1f5f9',
+    backgroundColor: '#EFE8DA',
   },
   btnCancelText: {
-    color: '#475569',
+    color: '#4E5B55',
     fontWeight: 'bold',
     fontSize: 16,
   },
   btnConfirm: {
-    backgroundColor: '#0284c7',
+    backgroundColor: '#B33A20',
   },
   btnConfirmText: {
     color: '#ffffff',
@@ -332,13 +332,13 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 10,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#E6DFD0',
   },
   iconContainer: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#e0f2fe',
+    backgroundColor: '#FBE3DA',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -350,16 +350,16 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#0f172a',
+    color: '#10201B',
     marginBottom: 4,
   },
   description: {
     fontSize: 12,
-    color: '#64748b',
+    color: '#6B776F',
     lineHeight: 16,
   },
   button: {
-    backgroundColor: '#0284c7',
+    backgroundColor: '#B33A20',
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 10,

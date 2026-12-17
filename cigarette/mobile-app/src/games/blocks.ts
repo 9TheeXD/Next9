@@ -295,6 +295,8 @@ class BlocksGame implements GameInstance {
     { act: "hard", label: "ทิ้งลง", color: "#ff5b8a", x: 0, y: 0, w: 0, h: 0, down: 0 },
     { act: "rotate", label: "หมุน", color: "#22c7e8", x: 0, y: 0, w: 0, h: 0, down: 0 },
   ];
+  private visPiece: Piece | null = null;
+  private visX = 0;
   private padTouch = new Map<number, Act>(); // pointer id -> pad held by that finger
   // keyboard auto-repeat
   private keys = new Map<string, number>();
@@ -380,7 +382,7 @@ class BlocksGame implements GameInstance {
     if (this.collides(p, p.x + dx, p.y, p.cells)) return false;
     p.x += dx;
     this.touchLock();
-    this.env.sfx.tone({ freq: 220, dur: 0.05, vol: 0.05, type: "triangle" });
+    this.env.sfx.tone({ freq: 240, dur: 0.07, vol: 0.12, type: "triangle" });
     return true;
   }
 
@@ -394,7 +396,7 @@ class BlocksGame implements GameInstance {
         p.y += ky;
         p.cells = cells;
         this.touchLock();
-        this.env.sfx.tone({ freq: 523, dur: 0.07, vol: 0.06, type: "sine", glideTo: 660 });
+        this.env.sfx.tone({ freq: 523, dur: 0.07, vol: 0.11, type: "sine", glideTo: 660 });
         return;
       }
     }
@@ -450,7 +452,7 @@ class BlocksGame implements GameInstance {
       this.hold = k;
       this.spawn();
     }
-    this.env.sfx.tone({ freq: 330, dur: 0.12, vol: 0.07, glideTo: 440 });
+    this.env.sfx.tone({ freq: 330, dur: 0.12, vol: 0.12, glideTo: 440 });
   }
 
   private lock() {
@@ -713,7 +715,7 @@ class BlocksGame implements GameInstance {
           this.env.store.set("gestures", this.gestures ? "on" : "off");
           this.syncGestLabel();
           this.hintLayers = [];
-          this.env.sfx.tone({ freq: 660, dur: 0.05, vol: 0.05 });
+          this.env.sfx.tone({ freq: 660, dur: 0.05, vol: 0.08 });
         } else if (b && this.stateT > 0.25) this.start();
       }
       if (p.type === "cancel") for (const x of btns) x.pressed = false;
@@ -862,6 +864,10 @@ class BlocksGame implements GameInstance {
     }
     const p = this.piece;
     if (!p) return;
+    if (this.visPiece !== p) {
+      this.visPiece = p;
+      this.visX = p.x;
+    } else this.visX += (p.x - this.visX) * Math.min(1, dt * 32);
     if (this.onGround(p)) {
       this.lockT += dt;
       if (this.lockT > 0.5) this.lock();
@@ -1047,9 +1053,15 @@ class BlocksGame implements GameInstance {
       }
       // Active piece with a soft glow; it flickers slightly while about to lock
       const lockFlash = this.onGround(p) ? 0.75 + 0.25 * Math.cos(this.lockT * 20) : 1;
+      // Between gravity steps the piece slides down the part of a row it has earned, and sideways moves
+      // ease over a few frames, so it glides instead of hopping a whole cell at a time.
+      const slide = this.onGround(p) ? 0 : clamp(this.fallT / this.gravityInterval(), 0, 1) * c;
+      const slideX = (this.visPiece === p ? this.visX - p.x : 0) * c;
       for (const [cx, cy] of p.cells) {
         if (p.y + cy < HIDDEN) continue;
-        const { px, py } = this.cellRect(p.x + cx, p.y + cy);
+        const cr = this.cellRect(p.x + cx, p.y + cy);
+        const px = cr.px + slideX;
+        const py = cr.py + slide;
         const gs = this.glowSprites[p.kind];
         if (gs) ctx.drawImage(gs, px + c / 2 - c * 1.1, py + c / 2 - c * 1.1, c * 2.2, c * 2.2);
         ctx.globalAlpha = lockFlash;

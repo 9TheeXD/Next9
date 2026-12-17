@@ -85,17 +85,17 @@ export default function FamilyDashboard() {
     const isNotLinked = error.includes("No linked smoker found") || error.includes("404");
     return (
       <View style={styles.center}>
-        <Feather name={isNotLinked ? "link" : "alert-circle"} size={48} color={isNotLinked ? "#38bdf8" : "#f87171"} style={{ marginBottom: 16 }} />
-        <Text style={[styles.errorText, isNotLinked && { color: "#1e293b", fontSize: 18, fontWeight: "600", marginBottom: 8 }]}>
+        <Feather name={isNotLinked ? "link" : "alert-circle"} size={48} color={isNotLinked ? "#D9482B" : "#E27468"} style={{ marginBottom: 16 }} />
+        <Text style={[styles.errorText, isNotLinked && { color: "#1C2B26", fontSize: 18, fontWeight: "600", marginBottom: 8 }]}>
           {isNotLinked ? "คุณยังไม่ได้เชื่อมต่อกับผู้สูบ" : error}
         </Text>
         {isNotLinked && (
           <>
-            <Text style={{ textAlign: "center", color: "#64748b", marginBottom: 24, paddingHorizontal: 32 }}>
+            <Text style={{ textAlign: "center", color: "#6B776F", marginBottom: 24, paddingHorizontal: 32 }}>
               กรุณาเชื่อมต่อรหัสประจำตัวของผู้สูบ เพื่อเริ่มติดตามข้อมูล
             </Text>
             <Pressable 
-              style={{ backgroundColor: "#38bdf8", paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 }}
+              style={{ backgroundColor: "#D9482B", paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 }}
               onPress={() => router.push("/(auth)/follow" as any)}
             >
               <Text style={{ color: "#fff", fontWeight: "600", fontSize: 16 }}>ไปที่หน้าเชื่อมต่อ</Text>
@@ -111,7 +111,7 @@ export default function FamilyDashboard() {
   return (
     <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.container}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchSummary} tintColor="#38bdf8" />}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchSummary} tintColor="#D9482B" />}
     >
       {summary.followedSmokers && summary.followedSmokers.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.smokerList}>
@@ -136,7 +136,7 @@ export default function FamilyDashboard() {
 
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Feather name="activity" size={24} color="#38bdf8" />
+          <Feather name="activity" size={24} color="#D9482B" />
           <Text style={styles.cardTitle}>จำนวนบุหรี่ที่สูบวันนี้</Text>
         </View>
         <Text style={styles.bigValue}>
@@ -152,14 +152,14 @@ export default function FamilyDashboard() {
           <Text style={styles.cardValue}>{summary.xp} XP</Text>
         </View>
         <View style={[styles.card, styles.halfCard]}>
-          <Feather name="alert-triangle" size={20} color="#f87171" style={{ marginBottom: 8 }} />
+          <Feather name="alert-triangle" size={20} color="#E27468" style={{ marginBottom: 8 }} />
           <Text style={styles.cardTitle}>ความอยากสูบ</Text>
           <Text style={styles.cardValue}>{summary.cravingCount} ครั้ง</Text>
         </View>
       </View>
       <View style={styles.rowCards}>
         <View style={[styles.card, { flex: 1, marginBottom: 0 }]}>
-          <Feather name="smile" size={20} color="#34d399" style={{ marginBottom: 8 }} />
+          <Feather name="smile" size={20} color="#7FB58A" style={{ marginBottom: 8 }} />
           <Text style={styles.cardTitle}>อารมณ์/ความรู้สึก</Text>
           <Text style={styles.cardValue}>{summary.mood}</Text>
         </View>
@@ -168,7 +168,7 @@ export default function FamilyDashboard() {
       {summary.notes ? (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Feather name="file-text" size={20} color="#7dd3fc" />
+            <Feather name="file-text" size={20} color="#F0866B" />
             <Text style={styles.cardTitle}>โน้ตจากผู้สูบ</Text>
           </View>
           <Text style={styles.noteText}>{summary.notes}</Text>
@@ -179,7 +179,7 @@ export default function FamilyDashboard() {
       {recentLogs.length > 0 && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Feather name="bar-chart-2" size={20} color="#8b5cf6" />
+            <Feather name="bar-chart-2" size={20} color="#8A6A4F" />
             <Text style={styles.cardTitle}>แนวโน้ม 7 วันล่าสุด (มวน)</Text>
           </View>
           <View style={styles.chartContainer}>
@@ -194,7 +194,7 @@ export default function FamilyDashboard() {
                 <View key={index} style={styles.barCol}>
                   <Text style={styles.barValue}>{log.cigarettesSmoked}</Text>
                   <View style={styles.barTrack}>
-                    <View style={[styles.barFill, { height: `${heightPct}%`, backgroundColor: isOverTarget ? '#f87171' : '#38bdf8' }]} />
+                    <View style={[styles.barFill, { height: `${heightPct}%`, backgroundColor: isOverTarget ? '#E27468' : '#D9482B' }]} />
                   </View>
                   <Text style={styles.barDate}>{dateStr}</Text>
                 </View>
@@ -220,11 +220,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     padding: 24,
   },
   errorText: {
-    color: "#f87171",
+    color: "#E27468",
     fontSize: 16,
     textAlign: "center",
   },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   smokerChip: {
-    backgroundColor: '#e0f2fe',
+    backgroundColor: '#FBE3DA',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
@@ -242,11 +242,11 @@ const styles = StyleSheet.create({
     borderColor: '#bae6fd',
   },
   smokerChipActive: {
-    backgroundColor: '#38bdf8',
-    borderColor: '#0284c7',
+    backgroundColor: '#D9482B',
+    borderColor: '#B33A20',
   },
   smokerChipText: {
-    color: '#0369a1',
+    color: '#8F2B17',
     fontWeight: '600',
     fontSize: 14,
   },
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     padding: 20,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
   },
   header: {
     marginBottom: 24,
@@ -264,12 +264,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: "#475569",
+    color: "#4E5B55",
   },
   card: {
     backgroundColor: "#ffffff",
@@ -287,17 +287,17 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    color: "#475569",
+    color: "#4E5B55",
     fontWeight: "500",
   },
   bigValue: {
     fontSize: 48,
     fontWeight: "800",
-    color: "#1e293b",
+    color: "#1C2B26",
   },
   targetText: {
     fontSize: 20,
-    color: "#475569",
+    color: "#4E5B55",
     fontWeight: "600",
   },
   rowCards: {
@@ -312,14 +312,14 @@ const styles = StyleSheet.create({
   cardValue: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
   },
   noteText: {
     fontSize: 16,
-    color: "#475569",
+    color: "#4E5B55",
     lineHeight: 24,
     fontStyle: "italic",
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#FAF6EE",
     padding: 16,
     borderRadius: 12,
   },
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 24,
     right: 24,
-    backgroundColor: "#38bdf8",
+    backgroundColor: "#D9482B",
     width: 60,
     height: 60,
     borderRadius: 30,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   barTrack: {
     height: 120,
     width: 20,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: '#EFE8DA',
     borderRadius: 10,
     justifyContent: 'flex-end',
     overflow: 'hidden',
@@ -366,11 +366,11 @@ const styles = StyleSheet.create({
   barValue: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: '#4E5B55',
   },
   barDate: {
     fontSize: 11,
-    color: '#64748b',
+    color: '#6B776F',
     fontWeight: '500',
   },
   barWrapper: {
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     fontSize: 10,
-    color: '#94a3b8',
+    color: '#A3ACA5',
     marginTop: 4,
   }
 });

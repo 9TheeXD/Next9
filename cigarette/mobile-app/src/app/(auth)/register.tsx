@@ -73,7 +73,7 @@ export default function RegisterScreen() {
           {/* Logo */}
           <View style={styles.logoContainer}>
             <View style={styles.logoCircle}>
-              <Feather name="heart" size={32} color="#38bdf8" />
+              <Feather name="heart" size={32} color="#D9482B" />
             </View>
             <Text style={styles.appName}>Next Breath</Text>
             <Text style={styles.tagline}>เริ่มการเดินทางเลิกบุหรี่ของคุณวันนี้</Text>
@@ -130,7 +130,7 @@ export default function RegisterScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="เช่น 1234"
-                    placeholderTextColor="#64748b"
+                    placeholderTextColor="#6B776F"
                     value={targetDisplayId}
                     onChangeText={setTargetDisplayId}
                     keyboardType="numeric"
@@ -173,7 +173,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
   },
   flex: { flex: 1 },
   scrollContent: {
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 20,
-    backgroundColor: "rgba(56,189,248,0.2)",
+    backgroundColor: "rgba(217,72,43,0.2)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
@@ -198,12 +198,12 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 24,
     fontWeight: "800",
-    color: "#1e293b",
+    color: "#1C2B26",
     letterSpacing: -0.5,
   },
   tagline: {
     fontSize: 13,
-    color: "#475569",
+    color: "#4E5B55",
     marginTop: 4,
   },
   formCard: {
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   formTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 20,
   },
   errorBox: {
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(248,113,113,0.3)",
   },
   errorText: {
-    color: "#f87171",
+    color: "#E27468",
     fontSize: 13,
     lineHeight: 18,
   },
@@ -251,11 +251,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   roleButtonActive: {
-    borderColor: "#38bdf8",
-    backgroundColor: "#38bdf8",
+    borderColor: "#D9482B",
+    backgroundColor: "#D9482B",
   },
   roleButtonText: {
-    color: "#475569",
+    color: "#4E5B55",
     fontSize: 14,
     fontWeight: "600",
   },
@@ -265,22 +265,22 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#475569",
+    color: "#4E5B55",
     marginBottom: 6,
   },
   input: {
     borderRadius: 14,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.1)",
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 15,
-    color: "#1e293b",
+    color: "#1C2B26",
   },
   divider: {
     height: 1,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     marginVertical: 16,
   },
   sectionTitle: {
@@ -305,9 +305,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingVertical: 16,
     borderRadius: 16,
-    backgroundColor: "#38bdf8",
+    backgroundColor: "#D9482B",
     alignItems: "center",
-    shadowColor: "#38bdf8",
+    shadowColor: "#D9482B",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
@@ -329,11 +329,11 @@ const styles = StyleSheet.create({
   },
   switchText: {
     fontSize: 14,
-    color: "#475569",
+    color: "#4E5B55",
   },
   switchLink: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#7dd3fc",
+    color: "#F0866B",
   },
 });

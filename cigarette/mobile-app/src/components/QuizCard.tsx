@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 14,
-    backgroundColor: "rgba(56,189,248,0.15)",
+    backgroundColor: "rgba(217,72,43,0.15)",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 16,
@@ -65,12 +65,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 4,
   },
   description: {
     fontSize: 12,
-    color: "#475569",
+    color: "#4E5B55",
     lineHeight: 16,
   },
   footer: {
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 10,
     fontWeight: "600",
-    color: "#7dd3fc",
+    color: "#F0866B",
     textTransform: "uppercase",
   },
   arrowContainer: {

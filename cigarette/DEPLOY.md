@@ -40,6 +40,7 @@ push เข้า branch production ของ Vercel แล้ว Vercel จะ 
 - `NEXT_PUBLIC_APP_URL` — ลิงก์ไปแอปจากหน้า landing
 - `FIREBASE_SERVICE_ACCOUNT` — JSON ของ service account ทั้งไฟล์ (บรรทัดเดียว)
 - `CRON_SECRET` — กุญแจของ cron ทุกตัว (ดูหัวข้อ Cron)
+- `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_LOGIN_CHANNEL_ID`, `LIFF_ID`, `NEXT_PUBLIC_LIFF_ID` — ระบบ LINE (ดูหัวข้อ LINE)
 - `CF_ACCOUNT_ID`, `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_BUCKET` — เก็บไฟล์เสียงที่ admin อัปโหลด
 
 **ciga-app** (`mobile-app/.env.example`) — อ่านตอน build เท่านั้น
@@ -56,6 +57,7 @@ Vercel Hobby ไม่มี cron ถี่ จึงใช้ cron-job.org เ�
 | Endpoint | ความถี่ | หน้าที่ |
 |---|---|---|
 | `/api/cron/smart-push?key=…` | ทุก 5 นาที | แจ้งเตือนรายวันตามเวลาที่ผู้ใช้เลือก |
+| `/api/cron/line-remind?key=…` | ทุก 5 นาที | ส่งข้อความเตือนทาง LINE ตามที่ผู้ใช้ตั้งไว้ (ไม่ได้บันทึกกี่วัน เวลา ช่วงห้ามรบกวน ฯลฯ) |
 | `/api/cron/craving-push?key=…` | ไม่บังคับ | แจ้งเตือนช่วงเวลาเสี่ยงอยากสูบ |
 | `/api/cron/notifications?key=…` | ไม่บังคับ | แจ้งเตือนแบบเดิม (สำรอง) |
 
@@ -113,3 +115,23 @@ cd cigarette/mobile-app && npm run build    # tsc --noEmit + expo export + servi
 ## ข้อมูลเกมของผู้ใช้
 เหรียญ ของในร้าน อัปเกรด คะแนนสูงสุด และด่านที่ปลดล็อก เก็บบนเครื่องและซิงก์ขึ้นตาราง `GameSave` ตามบัญชี (`/api/game-state`)
 ตารางนี้สร้างด้วย `admin-web/prisma/migrations/20261114080000_game_save/migration.sql` (รันซ้ำได้) — ถ้าตั้ง DB ใหม่ให้รันไฟล์นี้ด้วย
+
+
+## LINE (บอท LINE OA + เว็บใน LINE + Rich Menu)
+
+ทำงานอย่างไร: ผู้ใช้กด "รับรหัส 4 หลัก" ในแอป (โปรไฟล์ › เชื่อมต่อ LINE) แล้วพิมพ์รหัสส่งในแชท OA (รหัสอายุ 10 นาที พิมพ์ผิด 5 ครั้งโดนล็อก 15 นาที)
+หลังเชื่อมแล้ว บอทจะเตือน/ตอบคำสั่ง และเมนูด้านล่างแชทเปิดบันทึก สถานะ เคล็ดลับ แอป และหน้าตั้งค่า (`/liff`)
+ผู้ใช้เปิด/ปิดและตั้งเวลาได้เองทั้งหมดในแอปหรือหน้า `/liff` ส่วนรหัส PIN 4 หลักใช้ล็อกหน้าเว็บใน LINE (เก็บแบบ hash, ผิด 5 ครั้งล็อก 15 นาที)
+
+ขั้นตอนที่ต้องทำเอง (ทำจากโค้ดไม่ได้):
+1. **ฐานข้อมูล** — รัน SQL ใน `admin-web/prisma/migrations/20261217000000_line/migration.sql` บน Supabase (หรือ `npx prisma db push`) **ก่อน** deploy โค้ดนี้
+2. **LINE Developers Console** → Messaging API channel ของ OA: คัดลอก *Channel secret* → `LINE_CHANNEL_SECRET`, ออก *Channel access token (long-lived)* → `LINE_CHANNEL_ACCESS_TOKEN`
+   ตั้ง *Webhook URL* = `https://ciga-next9.vercel.app/api/line/webhook` กด Verify แล้วเปิด *Use webhook*
+   ใน LINE Official Account Manager ปิด *Auto-reply messages* และเปิด *Webhooks*
+3. สร้าง **LINE Login channel** (provider เดียวกัน) แล้วเพิ่ม **LIFF app**: Endpoint URL = `https://ciga-next9.vercel.app/liff`, Scope = `openid` (ตั้ง size เป็น Full)
+   ได้ LIFF ID → `LIFF_ID` และ `NEXT_PUBLIC_LIFF_ID` (ค่าเดียวกัน), และ Channel ID ของ Login channel → `LINE_LOGIN_CHANNEL_ID`
+4. ตั้งค่า env ใน Vercel (ciga-next9) แล้ว **Redeploy** (`NEXT_PUBLIC_LIFF_ID` อ่านตอน build)
+5. **Rich Menu** — รันครั้งเดียวจากเครื่องที่ตั้ง env แล้ว:
+   `LINE_CHANNEL_ACCESS_TOKEN=… LIFF_ID=… node admin-web/scripts/create-richmenu.mjs`
+   (ใช้รูป `admin-web/scripts/richmenu.png` 2500×1686; แก้ดีไซน์ที่ `richmenu.html` แล้วรัน `node admin-web/scripts/render-richmenu.mjs`)
+6. **cron-job.org** — เพิ่มงานเรียก `https://ciga-next9.vercel.app/api/cron/line-remind?key=<CRON_SECRET>` ทุก 5 นาที

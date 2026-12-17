@@ -205,6 +205,15 @@ export const api = {
     return request<{ count: number }>(url);
   },
 
+  // ── LINE ─────────────────────────────────────────
+  lineGetSettings: () => request<{ linked: boolean; settings: Record<string, any> | null; hasPin: boolean }>("/line/settings"),
+  linePutSettings: (data: Record<string, boolean | number>) => request("/line/settings", { method: "PUT", body: JSON.stringify(data) }),
+  lineLinkCode: () => request<{ code: string; expiresAt: string }>("/line/link-code", { method: "POST" }),
+  lineUnlink: () => request("/line/link", { method: "DELETE" }),
+  linePinCheck: (pin: string) => request("/line/pin", { method: "POST", body: JSON.stringify({ pin }) }),
+  linePinSet: (pin: string | null, currentPin?: string) =>
+    request("/line/pin", { method: "PUT", body: JSON.stringify({ pin, currentPin }) }),
+
   // ── Sounds ───────────────────────────────────────
   getSounds: (category?: string) => {
     let url = "/mobile/sounds";

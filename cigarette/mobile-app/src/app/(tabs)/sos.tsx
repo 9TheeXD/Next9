@@ -22,7 +22,7 @@ type SOSView = "MENU" | "RESCUE" | "GAME" | "MOVE" | "SLIP" | "JOURNAL" | "VOICE
 const VIEWS: SOSView[] = ["MENU", "RESCUE", "GAME", "MOVE", "SLIP", "JOURNAL", "VOICE_MSG", "ACTIVITIES"];
 
 const TAB_BAR = {
-  backgroundColor: "#f0fdfa",
+  backgroundColor: "#F6F0E4",
   borderTopColor: "rgba(0,0,0,0.04)",
   borderTopWidth: 1,
   height: 65,
@@ -145,7 +145,7 @@ export default function SOSScreen() {
   }
   if (currentView === "MOVE" || currentView === "SLIP") {
     return (
-      <LinearGradient colors={["#0b1027", "#1e1b4b", "#0f3b47"]} style={styles.full}>
+      <LinearGradient colors={["#0B1613", "#12241E", "#1B3D33"]} style={styles.full}>
         <View style={styles.darkHeader}>
           <Pressable onPress={() => changeView("MENU")} style={styles.darkBack} accessibilityRole="button" accessibilityLabel="กลับ">
             <Feather name="chevron-left" size={22} color="#fff" />
@@ -164,7 +164,7 @@ export default function SOSScreen() {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.subViewHeader}>
           <Pressable onPress={() => changeView("MENU")} style={styles.backButton} accessibilityRole="button">
-            <Feather name="chevron-left" size={22} color="#0f766e" />
+            <Feather name="chevron-left" size={22} color="#1F4D3F" />
             <Text style={styles.backButtonText}>กลับ</Text>
           </Pressable>
           <Text style={styles.subViewTitle}>{title}</Text>
@@ -200,7 +200,7 @@ export default function SOSScreen() {
           accessibilityRole="button"
           accessibilityLabel="ฉันอยากสูบตอนนี้ เริ่มขั้นตอนรับมือ"
         >
-          <LinearGradient colors={["#4f46e5", "#7c3aed", "#db2777"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={["#D9482B", "#C23E22"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View style={styles.heroIcon}>
               <Feather name="life-buoy" size={30} color="#fff" />
             </View>
@@ -214,9 +214,9 @@ export default function SOSScreen() {
 
         {stats && stats.total > 0 ? (
           <View style={styles.statsRow}>
-            <Stat value={`${stats.resisted}`} label="ครั้งที่ผ่านความอยาก" color="#0f766e" />
-            <Stat value={stats.avgDrop !== null ? `−${stats.avgDrop.toFixed(1)}` : "–"} label="ความอยากลดลงเฉลี่ย" color="#7c3aed" />
-            <Stat value={`${stats.thisWeek}`} label="ครั้งในสัปดาห์นี้" color="#db2777" />
+            <Stat value={`${stats.resisted}`} label="ครั้งที่ผ่านความอยาก" color="#1F4D3F" />
+            <Stat value={stats.avgDrop !== null ? `−${stats.avgDrop.toFixed(1)}` : "–"} label="ความอยากลดลงเฉลี่ย" color="#2E6B57" />
+            <Stat value={`${stats.thisWeek}`} label="ครั้งในสัปดาห์นี้" color="#D9482B" />
           </View>
         ) : null}
 
@@ -224,17 +224,17 @@ export default function SOSScreen() {
         <GameLibrary onPlay={openGame} />
 
         <Text style={styles.sectionHeader}>เครื่องมืออื่นๆ</Text>
-        <Row icon="activity" color="#14b8a6" title="ขยับร่างกาย 4 นาที" desc="6 ท่าง่ายๆ ในห้อง ออกกำลังสั้นๆ ช่วยลดความอยาก" onPress={() => { playClick(); changeView("MOVE"); }} />
-        <Row icon="mic" color="#10b981" title="ข้อความให้กำลังใจ" desc="ฟังเสียงให้กำลังใจเมื่อรู้สึกท้อ" onPress={() => { playClick(); changeView("VOICE_MSG"); }} />
-        <Row icon="edit-3" color="#0ea5e9" title="บันทึกความอยาก" desc="จดสิ่งกระตุ้นและความรู้สึก เพื่อรู้ทันตัวเอง" onPress={() => { playClick(); changeView("JOURNAL"); }} />
-        <Row icon="coffee" color="#f59e0b" title="กิจกรรมทดแทน" desc="ไอเดียสิ่งที่ทำแทนการสูบ" onPress={() => { playClick(); changeView("ACTIVITIES"); }} />
-        <Row icon="refresh-ccw" color="#f43f5e" title="เผลอสูบไป" desc="ไม่ต้องโทษตัวเอง มาวางแผนรับมือครั้งหน้ากัน" onPress={() => { playClick(); changeView("SLIP"); }} />
+        <Row icon="activity" color="#2E7A5C" title="ขยับร่างกาย 4 นาที" desc="6 ท่าง่ายๆ ในห้อง ออกกำลังสั้นๆ ช่วยลดความอยาก" onPress={() => { playClick(); changeView("MOVE"); }} />
+        <Row icon="mic" color="#3F8F66" title="ข้อความให้กำลังใจ" desc="ฟังเสียงให้กำลังใจเมื่อรู้สึกท้อ" onPress={() => { playClick(); changeView("VOICE_MSG"); }} />
+        <Row icon="edit-3" color="#C23E22" title="บันทึกความอยาก" desc="จดสิ่งกระตุ้นและความรู้สึก เพื่อรู้ทันตัวเอง" onPress={() => { playClick(); changeView("JOURNAL"); }} />
+        <Row icon="coffee" color="#E9A23B" title="กิจกรรมทดแทน" desc="ไอเดียสิ่งที่ทำแทนการสูบ" onPress={() => { playClick(); changeView("ACTIVITIES"); }} />
+        <Row icon="refresh-ccw" color="#C93B52" title="เผลอสูบไป" desc="ไม่ต้องโทษตัวเอง มาวางแผนรับมือครั้งหน้ากัน" onPress={() => { playClick(); changeView("SLIP"); }} />
 
         <Text style={styles.sectionHeader}>คุยกับคน</Text>
         <Row icon="phone-call" color="#dc2626" title="โทร 1600 สายเลิกบุหรี่" desc="โทรฟรี ผู้เชี่ยวชาญช่วยวางแผนเลิกและให้กำลังใจ" onPress={() => Linking.openURL("tel:1600")} />
         <Row icon="smartphone" color="#3b82f6" title="โทรหาคนสนิท" desc="ผู้ติดต่อที่คุณตั้งไว้ในโปรไฟล์" onPress={() => { playClick(); handleQuickCall(); }} />
         <Row icon="bell" color="#ea580c" title="ขอกำลังใจจากครอบครัว" desc="ส่งแจ้งเตือนไปหาคนที่ติดตามคุณในแอป" onPress={() => { playClick(); handleFamilyAlert(); }} />
-        <Row icon="heart" color="#8b5cf6" title="สายด่วนสุขภาพจิต 1323" desc="เครียด กังวล หรือรู้สึกไม่ไหว โทรฟรี" onPress={() => Linking.openURL("tel:1323")} />
+        <Row icon="heart" color="#8A6A4F" title="สายด่วนสุขภาพจิต 1323" desc="เครียด กังวล หรือรู้สึกไม่ไหว โทรฟรี" onPress={() => Linking.openURL("tel:1323")} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -259,19 +259,19 @@ function Row({ icon, color, title, desc, onPress }: { icon: string; color: strin
         <Text style={styles.sosTitle}>{title}</Text>
         <Text style={styles.sosDesc}>{desc}</Text>
       </View>
-      <Feather name="chevron-right" size={18} color="#94a3b8" />
+      <Feather name="chevron-right" size={18} color="#A3ACA5" />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   full: { flex: 1 },
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   scroll: { flex: 1 },
   scrollContent: { padding: 20, paddingBottom: 48 },
-  title: { fontSize: 26, fontWeight: "800", color: "#1e293b", letterSpacing: -0.3, marginTop: 4 },
-  subtitle: { fontSize: 14, color: "#475569", marginTop: 6, lineHeight: 21 },
-  heroWrap: { marginTop: 18, borderRadius: 24, shadowColor: "#7c3aed", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
+  title: { fontSize: 26, fontWeight: "800", color: "#1C2B26", letterSpacing: -0.3, marginTop: 4 },
+  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 6, lineHeight: 21 },
+  heroWrap: { marginTop: 18, borderRadius: 24, shadowColor: "#2E6B57", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
   hero: { flexDirection: "row", alignItems: "center", gap: 14, padding: 20, borderRadius: 24 },
   heroIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   heroTitle: { color: "#fff", fontSize: 21, fontWeight: "800" },
@@ -279,8 +279,8 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: "row", gap: 10, marginTop: 14 },
   stat: { flex: 1, backgroundColor: "#fff", borderRadius: 16, padding: 12, borderWidth: 1, borderColor: "rgba(0,0,0,0.06)" },
   statValue: { fontSize: 22, fontWeight: "900" },
-  statLabel: { fontSize: 11, color: "#64748b", marginTop: 2, lineHeight: 15 },
-  sectionHeader: { fontSize: 18, fontWeight: "800", color: "#1e293b", marginTop: 28, marginBottom: 12 },
+  statLabel: { fontSize: 11, color: "#6B776F", marginTop: 2, lineHeight: 15 },
+  sectionHeader: { fontSize: 18, fontWeight: "800", color: "#1C2B26", marginTop: 28, marginBottom: 12 },
   sosCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -294,12 +294,12 @@ const styles = StyleSheet.create({
   },
   sosIconContainer: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   sosContent: { flex: 1 },
-  sosTitle: { fontSize: 15, fontWeight: "700", color: "#1e293b" },
-  sosDesc: { fontSize: 12, color: "#64748b", marginTop: 3, lineHeight: 17 },
+  sosTitle: { fontSize: 15, fontWeight: "700", color: "#1C2B26" },
+  sosDesc: { fontSize: 12, color: "#6B776F", marginTop: 3, lineHeight: 17 },
   subViewHeader: { flexDirection: "row", alignItems: "center", padding: 12, borderBottomWidth: 1, borderBottomColor: "rgba(0,0,0,0.08)" },
   backButton: { flexDirection: "row", alignItems: "center", padding: 6 },
-  backButtonText: { color: "#0f766e", fontSize: 16, fontWeight: "700" },
-  subViewTitle: { color: "#1e293b", fontSize: 18, fontWeight: "800", marginLeft: 10 },
+  backButtonText: { color: "#1F4D3F", fontSize: 16, fontWeight: "700" },
+  subViewTitle: { color: "#1C2B26", fontSize: 18, fontWeight: "800", marginLeft: 10 },
   darkHeader: { flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingTop: 10 },
   darkBack: { flexDirection: "row", alignItems: "center", padding: 8, width: 70 },
   darkBackText: { color: "#fff", fontSize: 15, fontWeight: "700" },

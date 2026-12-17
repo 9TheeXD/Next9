@@ -98,7 +98,7 @@ export default function PlanDashboardScreen() {
               {index < RECOVERY_TIMELINE.length - 1 && <View style={styles.timelineLineVertical} />}
             </View>
             <View style={styles.timelineEventContent}>
-              <Text style={[styles.timelineTime, event.milestone && { color: '#10b981' }]}>{event.time}</Text>
+              <Text style={[styles.timelineTime, event.milestone && { color: '#3F8F66' }]}>{event.time}</Text>
               <Text style={styles.timelineTitle}>{event.title}</Text>
               <Text style={styles.timelineDesc}>{event.description}</Text>
             </View>
@@ -155,7 +155,7 @@ export default function PlanDashboardScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Feather name="compass" size={28} color="#38bdf8" />
+          <Feather name="compass" size={28} color="#D9482B" />
           <Text style={styles.title}>แผนลงมือทำ</Text>
         </View>
         <Text style={styles.subtitle}>คู่มือสุขภาพจิตวิทยาเพื่ออิสรภาพของคุณ</Text>
@@ -202,7 +202,7 @@ export default function PlanDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   header: { 
     padding: 24, 
     paddingBottom: 16,
@@ -210,8 +210,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "rgba(0,0,0,0.04)"
   },
-  title: { fontSize: 28, fontWeight: "800", color: "#1e293b", letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, color: "#475569", marginTop: 4 },
+  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", letterSpacing: -0.5 },
+  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 4 },
   tabContainer: {
     flexDirection: "row",
     backgroundColor: "rgba(0,0,0,0.05)",
@@ -226,12 +226,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   activeTab: {
-    backgroundColor: "#38bdf8",
+    backgroundColor: "#D9482B",
   },
   tabText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#475569",
+    color: "#4E5B55",
   },
   activeTabText: {
     color: "#ffffff",
@@ -247,13 +247,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
     paddingHorizontal: 24,
     marginBottom: 4,
   },
   sectionDesc: {
     fontSize: 14,
-    color: "#475569",
+    color: "#4E5B55",
     paddingHorizontal: 24,
     marginBottom: 16,
   },
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(56,189,248, 0.15)",
+    backgroundColor: "rgba(217,72,43, 0.15)",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 16,
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   stepNumber: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#38bdf8",
+    color: "#D9482B",
   },
   stepContent: {
     flex: 1,
@@ -292,12 +292,12 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 2,
   },
   stepShortDesc: {
     fontSize: 13,
-    color: "#475569",
+    color: "#4E5B55",
   },
   
   // Article Card Styles
@@ -323,13 +323,13 @@ const styles = StyleSheet.create({
   articleTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 8,
     lineHeight: 22,
   },
   articleExcerpt: {
     fontSize: 13,
-    color: "#475569",
+    color: "#4E5B55",
     lineHeight: 20,
   },
   
@@ -354,8 +354,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   timelineDotActive: {
-    backgroundColor: "#10b981",
-    shadowColor: "#10b981",
+    backgroundColor: "#3F8F66",
+    shadowColor: "#3F8F66",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 6,
@@ -373,13 +373,13 @@ const styles = StyleSheet.create({
   timelineTime: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#475569",
+    color: "#4E5B55",
     marginBottom: 4,
   },
   timelineTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 4,
   },
   timelineDesc: {

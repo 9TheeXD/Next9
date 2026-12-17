@@ -91,12 +91,12 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
         <LinearGradient
           colors={
             isCompleted
-              ? ['#10b981', '#059669']
+              ? ['#3F8F66', '#059669']
               : isFailed
-              ? ['#f59e0b', '#d97706']
+              ? ['#E9A23B', '#d97706']
               : isSurvey
-              ? ['#8b5cf6', '#6d28d9']
-              : ['#38bdf8', '#0284c7']
+              ? ['#8A6A4F', '#6d28d9']
+              : ['#D9482B', '#B33A20']
           }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
@@ -127,7 +127,7 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
                   ? '#064e3b'
                   : isFailed
                   ? '#78350f'
-                  : '#0369a1',
+                  : '#8F2B17',
               },
             ]}
           >

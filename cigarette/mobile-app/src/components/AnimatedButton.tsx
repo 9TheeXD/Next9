@@ -81,7 +81,7 @@ export default function AnimatedButton({
         style={[animatedStyle, disabled && { opacity: 0.6 }]}
       >
         <LinearGradient
-          colors={["#38bdf8", "#0ea5e9"]}
+          colors={["#D9482B", "#C23E22"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.base, styles.primary, style]}
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primary: {
-    shadowColor: "#38bdf8",
+    shadowColor: "#D9482B",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
@@ -130,12 +130,12 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   secondary: {
-    backgroundColor: "rgba(56,189,248,0.12)",
+    backgroundColor: "rgba(217,72,43,0.12)",
     borderWidth: 1,
-    borderColor: "rgba(56,189,248,0.3)",
+    borderColor: "rgba(217,72,43,0.3)",
   },
   secondaryText: {
-    color: "#0ea5e9",
+    color: "#C23E22",
     fontSize: 16,
     fontWeight: "700",
   },
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,0,0,0.15)",
   },
   outlineText: {
-    color: "#475569",
+    color: "#4E5B55",
     fontSize: 16,
     fontWeight: "600",
   },

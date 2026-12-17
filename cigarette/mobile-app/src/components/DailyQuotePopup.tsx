@@ -78,11 +78,11 @@ export default function DailyQuotePopup({ visible, onClose }: Props) {
       <View style={styles.overlay}>
         <Animated.View style={[styles.modalContainer, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
           <LinearGradient
-            colors={['#f0fdfa', '#ffffff']}
+            colors={['#F6F0E4', '#ffffff']}
             style={styles.card}
           >
             <View style={styles.iconContainer}>
-              <Feather name="sun" size={32} color="#f59e0b" />
+              <Feather name="sun" size={32} color="#E9A23B" />
             </View>
             
             <Text style={styles.title}>ข้อความกำลังใจวันนี้</Text>
@@ -134,19 +134,19 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#1C2B26',
     marginBottom: 16,
   },
   quoteText: {
     fontSize: 16,
-    color: '#475569',
+    color: '#4E5B55',
     textAlign: 'center',
     lineHeight: 24,
     marginBottom: 24,
     fontStyle: 'italic',
   },
   button: {
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#D9482B',
     paddingHorizontal: 32,
     paddingVertical: 12,
     borderRadius: 99,

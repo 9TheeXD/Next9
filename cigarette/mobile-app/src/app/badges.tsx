@@ -87,7 +87,7 @@ export default function BadgesScreen() {
       {/* Custom Header */}
       <View style={styles.headerBar}>
         <Pressable style={styles.backButton} onPress={() => router.replace("/(tabs)/profile" as any)}>
-          <Feather name="arrow-left" size={24} color="#1e293b" />
+          <Feather name="arrow-left" size={24} color="#1C2B26" />
         </Pressable>
         <Text style={styles.headerBarTitle}>เหรียญตราและภารกิจ</Text>
         <View style={{ width: 40 }} />
@@ -127,9 +127,9 @@ export default function BadgesScreen() {
             </View>
           </View>
           {dailyMissions.login ? (
-            <Feather name="check-circle" size={28} color="#34d399" />
+            <Feather name="check-circle" size={28} color="#7FB58A" />
           ) : (
-            <CircularProgress size={28} strokeWidth={3} progress={0} color="#7dd3fc" unfilledColor="rgba(0,0,0,0.1)" />
+            <CircularProgress size={28} strokeWidth={3} progress={0} color="#F0866B" unfilledColor="rgba(0,0,0,0.1)" />
           )}
         </View>
 
@@ -142,9 +142,9 @@ export default function BadgesScreen() {
             </View>
           </View>
           {dailyMissions.minigame ? (
-            <Feather name="check-circle" size={28} color="#34d399" />
+            <Feather name="check-circle" size={28} color="#7FB58A" />
           ) : (
-            <CircularProgress size={28} strokeWidth={3} progress={0} color="#7dd3fc" unfilledColor="rgba(0,0,0,0.1)" />
+            <CircularProgress size={28} strokeWidth={3} progress={0} color="#F0866B" unfilledColor="rgba(0,0,0,0.1)" />
           )}
         </View>
 
@@ -157,9 +157,9 @@ export default function BadgesScreen() {
             </View>
           </View>
           {dailyMissions.article ? (
-            <Feather name="check-circle" size={28} color="#34d399" />
+            <Feather name="check-circle" size={28} color="#7FB58A" />
           ) : (
-            <CircularProgress size={28} strokeWidth={3} progress={0} color="#7dd3fc" unfilledColor="rgba(0,0,0,0.1)" />
+            <CircularProgress size={28} strokeWidth={3} progress={0} color="#F0866B" unfilledColor="rgba(0,0,0,0.1)" />
           )}
         </View>
 
@@ -180,7 +180,7 @@ export default function BadgesScreen() {
         </View>
 
         {loading ? (
-          <ActivityIndicator color="#7dd3fc" size="large" style={styles.loader} />
+          <ActivityIndicator color="#F0866B" size="large" style={styles.loader} />
         ) : (
           <View style={styles.grid}>
             {badges.map((badge) => {
@@ -196,7 +196,7 @@ export default function BadgesScreen() {
                     <Feather 
                       name={getBadgeFeatherIcon(badge.iconName)} 
                       size={36} 
-                      color={isEarned ? "#7dd3fc" : "rgba(0,0,0,0.35)"} 
+                      color={isEarned ? "#F0866B" : "rgba(0,0,0,0.35)"} 
                     />
                   </View>
                   <Text
@@ -214,7 +214,7 @@ export default function BadgesScreen() {
                     </Text>
                   ) : (
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                      <Feather name="lock" size={10} color="#64748b" />
+                      <Feather name="lock" size={10} color="#6B776F" />
                       <Text style={styles.badgeLocked}>ยังไม่ปลดล็อค</Text>
                     </View>
                   )}
@@ -238,7 +238,7 @@ export default function BadgesScreen() {
               <Feather 
                 name={getBadgeFeatherIcon(selectedBadge?.iconName ?? "")} 
                 size={56} 
-                color="#7dd3fc" 
+                color="#F0866B" 
               />
             </View>
             <Text style={styles.modalName}>{selectedBadge?.name}</Text>
@@ -268,7 +268,7 @@ export default function BadgesScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   headerBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "rgba(0,0,0,0.08)",
   },
   backButton: { padding: 8 },
-  headerBarTitle: { fontSize: 18, fontWeight: "700", color: "#1e293b" },
+  headerBarTitle: { fontSize: 18, fontWeight: "700", color: "#1C2B26" },
   
   scroll: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 40 },
@@ -293,18 +293,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 32,
   },
-  xpTitle: { fontSize: 14, color: "#475569", marginBottom: 8, fontWeight: "600" },
+  xpTitle: { fontSize: 14, color: "#4E5B55", marginBottom: 8, fontWeight: "600" },
   xpRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginBottom: 12 },
   xpValue: { fontSize: 48, fontWeight: "900", color: "#fbbf24", letterSpacing: -1 },
   xpLabel: { fontSize: 20, fontWeight: "700", color: "#fbbf24" },
-  levelText: { fontSize: 16, fontWeight: "700", color: "#1e293b", marginBottom: 12 },
+  levelText: { fontSize: 16, fontWeight: "700", color: "#1C2B26", marginBottom: 12 },
   levelProgressBg: { width: "100%", height: 8, backgroundColor: "rgba(0,0,0,0.1)", borderRadius: 4, overflow: "hidden", marginBottom: 8 },
   levelProgressFill: { height: "100%", backgroundColor: "#fbbf24", borderRadius: 4 },
-  levelNext: { fontSize: 12, color: "#475569" },
+  levelNext: { fontSize: 12, color: "#4E5B55" },
 
   sectionHeader: { marginBottom: 16 },
-  sectionTitle: { fontSize: 22, fontWeight: "800", color: "#1e293b" },
-  subtitle: { fontSize: 14, color: "#475569", marginTop: 4 },
+  sectionTitle: { fontSize: 22, fontWeight: "800", color: "#1C2B26" },
+  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 4 },
 
   missionCard: {
     flexDirection: "row",
@@ -318,22 +318,22 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   missionInfo: { flex: 1 },
-  missionName: { fontSize: 16, fontWeight: "600", color: "#1e293b", marginBottom: 4 },
+  missionName: { fontSize: 16, fontWeight: "600", color: "#1C2B26", marginBottom: 4 },
   missionReward: { fontSize: 13, color: "#fbbf24", fontWeight: "700" },
   rewardRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  progressTextInline: { fontSize: 12, color: "#94a3b8", fontWeight: "600" },
+  progressTextInline: { fontSize: 12, color: "#A3ACA5", fontWeight: "600" },
 
   progressBar: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     marginBottom: 24,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
     borderRadius: 3,
-    backgroundColor: "#7dd3fc",
+    backgroundColor: "#F0866B",
   },
 
   loader: { marginTop: 40 },
@@ -359,9 +359,9 @@ const styles = StyleSheet.create({
   },
   badgeIcon: { alignItems: "center", justifyContent: "center" },
   badgeIconLocked: { opacity: 0.3 },
-  badgeName: { fontSize: 13, fontWeight: "700", color: "#1e293b", textAlign: "center" },
+  badgeName: { fontSize: 13, fontWeight: "700", color: "#1C2B26", textAlign: "center" },
   badgeNameLocked: { color: "rgba(0,0,0,0.55)" },
-  badgeDate: { fontSize: 10, color: "#34d399", fontWeight: "600" },
+  badgeDate: { fontSize: 10, color: "#7FB58A", fontWeight: "600" },
   badgeLocked: { fontSize: 10, color: "rgba(0,0,0,0.55)" },
 
   modalOverlay: {
@@ -374,18 +374,18 @@ const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     borderRadius: 24,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     padding: 28,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.1)",
   },
   modalIcon: { fontSize: 56, marginBottom: 12 },
-  modalName: { fontSize: 22, fontWeight: "800", color: "#1e293b", marginBottom: 8 },
-  modalDesc: { fontSize: 14, color: "#475569", textAlign: "center", lineHeight: 20 },
+  modalName: { fontSize: 22, fontWeight: "800", color: "#1C2B26", marginBottom: 8 },
+  modalDesc: { fontSize: 14, color: "#4E5B55", textAlign: "center", lineHeight: 20 },
   modalDivider: { height: 1, backgroundColor: "rgba(0,0,0,0.06)", width: "100%", marginVertical: 16 },
-  modalCriteria: { fontSize: 13, color: "#7dd3fc", fontWeight: "600" },
-  modalCategory: { fontSize: 11, color: "#64748b", marginTop: 4, textTransform: "uppercase", letterSpacing: 1 },
+  modalCriteria: { fontSize: 13, color: "#F0866B", fontWeight: "600" },
+  modalCategory: { fontSize: 11, color: "#6B776F", marginTop: 4, textTransform: "uppercase", letterSpacing: 1 },
   modalClose: { marginTop: 20, paddingVertical: 12, paddingHorizontal: 32, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.06)" },
-  modalCloseText: { fontSize: 14, fontWeight: "600", color: "#1e293b" },
+  modalCloseText: { fontSize: 14, fontWeight: "600", color: "#1C2B26" },
 });

@@ -5,9 +5,9 @@ import { useGamification } from '@/contexts/GamificationContext';
 
 const ACTIVITIES = [
   { id: 1, title: 'ดื่มน้ำเย็น 1 แก้ว', icon: 'droplet', color: '#3b82f6', duration: '1 นาที' },
-  { id: 2, title: 'ลุกขึ้นเดินยืดเส้นยืดสาย', icon: 'activity', color: '#10b981', duration: '5 นาที' },
-  { id: 3, title: 'เคี้ยวหมากฝรั่ง', icon: 'smile', color: '#f59e0b', duration: '10 นาที' },
-  { id: 4, title: 'โทรหาเพื่อนสนิท', icon: 'phone-call', color: '#8b5cf6', duration: '15 นาที' },
+  { id: 2, title: 'ลุกขึ้นเดินยืดเส้นยืดสาย', icon: 'activity', color: '#3F8F66', duration: '5 นาที' },
+  { id: 3, title: 'เคี้ยวหมากฝรั่ง', icon: 'smile', color: '#E9A23B', duration: '10 นาที' },
+  { id: 4, title: 'โทรหาเพื่อนสนิท', icon: 'phone-call', color: '#8A6A4F', duration: '15 นาที' },
   { id: 5, title: 'ล้างหน้าให้สดชื่น', icon: 'wind', color: '#06b6d4', duration: '2 นาที' },
 ];
 
@@ -51,12 +51,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#1e293b',
+    color: '#1C2B26',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#475569',
+    color: '#4E5B55',
     marginBottom: 24,
   },
   grid: {
@@ -83,14 +83,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   activityTitle: {
-    color: '#1e293b',
+    color: '#1C2B26',
     fontSize: 15,
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: 4,
   },
   activityDuration: {
-    color: '#64748b',
+    color: '#6B776F',
     fontSize: 12,
   },
 });

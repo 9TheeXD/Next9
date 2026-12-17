@@ -387,7 +387,7 @@ class GemsGame implements GameInstance {
     this.phase = "swap";
     this.phaseT = 0;
     this.cascade = 0;
-    this.env.sfx.tone({ freq: 440, dur: 0.08, vol: 0.05, glideTo: 520 });
+    { const f = 400 + Math.random() * 120; this.env.sfx.tone({ freq: f, dur: 0.09, vol: 0.08, glideTo: f * 1.25, type: "triangle" }); }
   }
 
   private afterSwap() {
@@ -426,7 +426,7 @@ class GemsGame implements GameInstance {
       this.swapCells(a, b); // put them back; the animation runs from swapped to original
       this.phase = "swapBack";
       this.phaseT = 0;
-      this.env.sfx.tone({ freq: 200, dur: 0.12, vol: 0.06, type: "triangle", glideTo: 160 });
+      this.env.sfx.tone({ freq: 200, dur: 0.12, vol: 0.09, type: "triangle", glideTo: 160 });
       return;
     }
     this.resolve([a, b]);
@@ -504,7 +504,7 @@ class GemsGame implements GameInstance {
       this.floaters.list = this.floaters.list.filter((f) => !words.includes(f.text));
       this.floaters.add(words[Math.min(this.cascade, 5)] || "มหัศจรรย์!", this.w / 2, this.by - 6, "#ffe38a", 26, 1.3);
     }
-    this.env.sfx.chime(pentatonic(4 + Math.min(this.cascade, 8) + (n > 4 ? 2 : 0)), 0.12);
+    this.env.sfx.chime(pentatonic(4 + Math.min(this.cascade, 8) + (n > 4 ? 2 : 0)), 0.16);
     if (n >= 5) this.env.sfx.chime(pentatonic(9 + Math.min(this.cascade, 6)), 0.08, 0.06);
   }
 
@@ -701,7 +701,7 @@ class GemsGame implements GameInstance {
       this.drag = { r: at[0], c: at[1], x: p.x, y: p.y, id: p.id, tapSwap: besideSel };
       if (!besideSel) {
         this.sel = at;
-        this.env.sfx.tone({ freq: 660, dur: 0.05, vol: 0.04 });
+        this.env.sfx.tone({ freq: 660, dur: 0.05, vol: 0.07 });
       }
     } else if (p.type === "move" && this.drag && this.drag.id === p.id) {
       const dx = p.x - this.drag.x;

@@ -394,7 +394,7 @@ class TilesGame implements GameInstance {
     const t = hits[0];
     if (!t) return;
     if (this.blocked(t)) {
-      this.env.sfx.tone({ freq: 180, dur: 0.06, vol: 0.04, type: "triangle" });
+      this.env.sfx.tone({ freq: 180, dur: 0.06, vol: 0.08, type: "triangle" });
       return;
     }
     this.take(t);

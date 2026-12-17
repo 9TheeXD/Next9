@@ -170,7 +170,7 @@ export default function TrackerScreen() {
         {/* XP & Level Progress */}
         <View style={styles.levelCardContainer}>
           <LinearGradient
-            colors={['#38bdf8', '#34d399']}
+            colors={['#1F4D3F', '#2E6B57']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.levelCard}
@@ -209,7 +209,7 @@ export default function TrackerScreen() {
           <View style={styles.streakRow}>
             <View style={styles.streakItem}>
               {isLogsLoading ? (
-                <ActivityIndicator size="small" color="#38bdf8" style={{ marginVertical: 2 }} />
+                <ActivityIndicator size="small" color="#D9482B" style={{ marginVertical: 2 }} />
               ) : (
                 <Text style={styles.streakValue}>{currentStreak}</Text>
               )}
@@ -218,7 +218,7 @@ export default function TrackerScreen() {
             <View style={styles.divider} />
             <View style={styles.streakItem}>
               {isLogsLoading ? (
-                <ActivityIndicator size="small" color="#38bdf8" style={{ marginVertical: 2 }} />
+                <ActivityIndicator size="small" color="#D9482B" style={{ marginVertical: 2 }} />
               ) : (
                 <Text style={styles.streakValue}>{totalAvoided}</Text>
               )}
@@ -227,9 +227,9 @@ export default function TrackerScreen() {
             <View style={styles.divider} />
             <View style={styles.streakItem}>
               {isLogsLoading ? (
-                <ActivityIndicator size="small" color="#34d399" style={{ marginVertical: 2 }} />
+                <ActivityIndicator size="small" color="#7FB58A" style={{ marginVertical: 2 }} />
               ) : (
-                <Text style={[styles.streakValue, { color: '#34d399' }]}>{formatCurrency(moneySaved)}</Text>
+                <Text style={[styles.streakValue, { color: '#7FB58A' }]}>{formatCurrency(moneySaved)}</Text>
               )}
               <Text style={styles.streakLabel}>ประหยัด (฿)</Text>
             </View>
@@ -243,7 +243,7 @@ export default function TrackerScreen() {
           accessibilityRole="button"
           accessibilityLabel="อยากสูบตอนนี้ เริ่มขั้นตอนรับมือ"
         >
-          <LinearGradient colors={["#4f46e5", "#7c3aed", "#db2777"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.rescueCard}>
+          <LinearGradient colors={["#D9482B", "#C23E22"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.rescueCard}>
             <View style={styles.rescueIcon}>
               <Feather name="life-buoy" size={26} color="#fff" />
             </View>
@@ -259,9 +259,9 @@ export default function TrackerScreen() {
           style={styles.planLink}
           accessibilityRole="button"
         >
-          <Feather name="git-branch" size={16} color="#0f766e" />
+          <Feather name="git-branch" size={16} color="#1F4D3F" />
           <Text style={styles.planLinkText}>แผนรับมือและเหตุผลของฉัน</Text>
-          <Feather name="chevron-right" size={16} color="#0f766e" />
+          <Feather name="chevron-right" size={16} color="#1F4D3F" />
         </Pressable>
 
         <View style={{ height: 40 }} />
@@ -323,16 +323,16 @@ export default function TrackerScreen() {
 }
 
 const styles = StyleSheet.create({
-  rescueWrap: { marginTop: 18, borderRadius: 22, shadowColor: "#7c3aed", shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  rescueWrap: { marginTop: 18, borderRadius: 22, shadowColor: "#2E6B57", shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   rescueCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 18, borderRadius: 22 },
   rescueIcon: { width: 50, height: 50, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   rescueTitle: { color: "#fff", fontSize: 19, fontWeight: "800" },
   rescueSub: { color: "rgba(255,255,255,0.88)", fontSize: 13, marginTop: 2 },
   planLink: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "center", marginTop: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(15,118,110,0.08)" },
-  planLinkText: { color: "#0f766e", fontWeight: "700", fontSize: 14 },
+  planLinkText: { color: "#1F4D3F", fontWeight: "700", fontSize: 14 },
   safeArea: {
     flex: 1,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
   },
   scroll: {
     flex: 1,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
     borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#38bdf8',
+    shadowColor: '#D9482B',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   levelBadgeText: {
-    color: '#38bdf8',
+    color: '#D9482B',
     fontWeight: '800',
     fontSize: 12,
   },
@@ -419,11 +419,11 @@ const styles = StyleSheet.create({
   streakValue: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#1e293b",
+    color: "#1C2B26",
   },
   streakLabel: {
     fontSize: 11,
-    color: "#475569",
+    color: "#4E5B55",
     fontWeight: "600",
     marginTop: 2,
   },
@@ -438,13 +438,13 @@ const styles = StyleSheet.create({
     right: 24,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#34d399',
+    backgroundColor: '#7FB58A',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
     gap: 8,
-    shadowColor: '#38bdf8',
+    shadowColor: '#D9482B',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -5,
     right: -5,
-    backgroundColor: '#ef4444',
+    backgroundColor: '#C93B2E',
     borderRadius: 12,
     minWidth: 24,
     height: 24,
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 6,
     borderWidth: 2,
-    borderColor: '#f0fdfa',
+    borderColor: '#F6F0E4',
   },
   unreadBadgeText: {
     color: '#ffffff',

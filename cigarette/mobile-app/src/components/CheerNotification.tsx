@@ -86,9 +86,9 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
       <Pressable style={styles.card} onPress={handlePlayAudio}>
         <View style={styles.iconContainer}>
           {isLoadingAudio ? (
-            <ActivityIndicator size="small" color="#f43f5e" />
+            <ActivityIndicator size="small" color="#C93B52" />
           ) : (
-            <Feather name="volume-2" size={24} color="#f43f5e" />
+            <Feather name="volume-2" size={24} color="#C93B52" />
           )}
         </View>
         <View style={styles.content}>
@@ -98,7 +98,7 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
           </Text>
         </View>
         <Pressable onPress={handleDismiss} style={styles.closeButton}>
-          <Feather name="x" size={16} color="#64748b" />
+          <Feather name="x" size={16} color="#6B776F" />
         </Pressable>
       </Pressable>
     </Animated.View>
@@ -139,12 +139,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#db2777", // Darker pink for readability
+    color: "#D9482B", // Darker pink for readability
     marginBottom: 4,
   },
   message: {
     fontSize: 14,
-    color: "#1e293b",
+    color: "#1C2B26",
     fontWeight: "500",
   },
   closeButton: {
@@ -152,6 +152,6 @@ const styles = StyleSheet.create({
   },
   closeIcon: {
     fontSize: 16,
-    color: "#475569",
+    color: "#4E5B55",
   },
 });

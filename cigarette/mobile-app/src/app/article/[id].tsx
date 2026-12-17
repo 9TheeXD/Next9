@@ -17,7 +17,7 @@ export default function ArticleScreen() {
 
   const title = articleData ? articleData.title : (stepData ? `Step ${stepData.stepNumber}: ${stepData.title}` : "ไม่พบเนื้อหา");
   const content = articleData ? articleData.content : (stepData ? stepData.content : "");
-  const color = articleData ? articleData.color : "#38bdf8";
+  const color = articleData ? articleData.color : "#D9482B";
 
   // Grant XP for reading an article
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function ArticleScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.topNav}>
         <Pressable onPress={() => router.replace('/(tabs)/knowledge')} style={styles.backButton}>
-          <Feather name="arrow-left" size={24} color="#1e293b" />
+          <Feather name="arrow-left" size={24} color="#1C2B26" />
         </Pressable>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
@@ -76,7 +76,7 @@ export default function ArticleScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   topNav: {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  title: { fontSize: 28, fontWeight: "800", color: "#1e293b", marginBottom: 16, lineHeight: 36 },
+  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", marginBottom: 16, lineHeight: 36 },
   divider: { height: 4, width: 40, borderRadius: 2, marginBottom: 24 },
   contentContainer: {
     backgroundColor: "#ffffff",
@@ -121,6 +121,6 @@ const styles = StyleSheet.create({
   },
   boldText: {
     fontWeight: "bold",
-    color: "#1e293b",
+    color: "#1C2B26",
   }
 });

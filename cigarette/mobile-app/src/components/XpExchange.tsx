@@ -41,7 +41,7 @@ export default function XpExchange() {
             มี {coins.toLocaleString()} เหรียญ · {xp.toLocaleString()} XP
           </Text>
         </View>
-        <Feather name={open ? "chevron-up" : "chevron-down"} size={20} color="#64748b" />
+        <Feather name={open ? "chevron-up" : "chevron-down"} size={20} color="#6B776F" />
       </Pressable>
       {open ? (
         <View style={{ marginTop: 10, gap: 10 }}>
@@ -75,15 +75,15 @@ export default function XpExchange() {
 const styles = StyleSheet.create({
   card: { backgroundColor: "#eef2ff", borderRadius: 16, padding: 12, borderWidth: 1, borderColor: "#c7d2fe" },
   head: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontSize: 15, fontWeight: "800", color: "#312e81" },
-  sub: { fontSize: 12, color: "#64748b", marginTop: 1 },
-  rate: { fontSize: 12, color: "#475569" },
+  title: { fontSize: 15, fontWeight: "800", color: "#1F4D3F" },
+  sub: { fontSize: 12, color: "#6B776F", marginTop: 1 },
+  rate: { fontSize: 12, color: "#4E5B55" },
   row: { flexDirection: "row", gap: 8 },
   btn: { flex: 1, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
   buy: { backgroundColor: "#e0e7ff" },
   sell: { backgroundColor: "#fef3c7" },
   btnTop: { fontSize: 14, fontWeight: "800", color: "#3730a3" },
-  btnSub: { fontSize: 11, color: "#4f46e5", marginTop: 2 },
-  note: { fontSize: 13, fontWeight: "700", color: "#0f766e", textAlign: "center" },
-  hint: { fontSize: 11, color: "#94a3b8", textAlign: "center" },
+  btnSub: { fontSize: 11, color: "#1F4D3F", marginTop: 2 },
+  note: { fontSize: 13, fontWeight: "700", color: "#1F4D3F", textAlign: "center" },
+  hint: { fontSize: 11, color: "#A3ACA5", textAlign: "center" },
 });

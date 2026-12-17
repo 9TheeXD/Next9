@@ -82,27 +82,27 @@ function FamilyHistoryView() {
   if (loading && logs.length === 0) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#38bdf8" />
+        <ActivityIndicator size="large" color="#D9482B" />
       </View>
     );
   }
 
   // Trend analysis
   const getTrendAnalysis = () => {
-    if (trend.length < 2) return { text: 'ข้อมูลยังไม่เพียงพอ', color: '#64748b', icon: 'minus' as const };
+    if (trend.length < 2) return { text: 'ข้อมูลยังไม่เพียงพอ', color: '#6B776F', icon: 'minus' as const };
     const half = Math.floor(trend.length / 2);
     const firstHalf = trend.slice(0, half);
     const secondHalf = trend.slice(half);
     const firstAvg = firstHalf.reduce((sum, t) => sum + t.cigarettesSmoked, 0) / firstHalf.length;
     const secondAvg = secondHalf.reduce((sum, t) => sum + t.cigarettesSmoked, 0) / secondHalf.length;
     
-    if (firstAvg === 0 && secondAvg === 0) return { text: 'ไม่มีข้อมูลการสูบ', color: '#64748b', icon: 'minus' as const };
+    if (firstAvg === 0 && secondAvg === 0) return { text: 'ไม่มีข้อมูลการสูบ', color: '#6B776F', icon: 'minus' as const };
     
     const changePercent = firstAvg === 0 ? 100 : Math.round(((secondAvg - firstAvg) / firstAvg) * 100);
     
-    if (changePercent < -5) return { text: `ลดลง ${Math.abs(changePercent)}%`, color: '#10b981', icon: 'trending-down' as const };
-    if (changePercent > 5) return { text: `เพิ่มขึ้น ${Math.abs(changePercent)}%`, color: '#f43f5e', icon: 'trending-up' as const };
-    return { text: 'คงที่', color: '#f59e0b', icon: 'minus' as const };
+    if (changePercent < -5) return { text: `ลดลง ${Math.abs(changePercent)}%`, color: '#3F8F66', icon: 'trending-down' as const };
+    if (changePercent > 5) return { text: `เพิ่มขึ้น ${Math.abs(changePercent)}%`, color: '#C93B52', icon: 'trending-up' as const };
+    return { text: 'คงที่', color: '#E9A23B', icon: 'minus' as const };
   };
 
   const trendAnalysis = getTrendAnalysis();
@@ -120,7 +120,7 @@ function FamilyHistoryView() {
       style={styles.scroll} 
       contentContainerStyle={styles.scrollContent}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#38bdf8']} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#D9482B']} />
       }
     >
       <View style={styles.header}>
@@ -136,7 +136,7 @@ function FamilyHistoryView() {
             style={[familyStyles.tab, activeSection === tab.key && familyStyles.tabActive]}
             onPress={() => setActiveSection(tab.key)}
           >
-            <Feather name={tab.icon} size={16} color={activeSection === tab.key ? '#0284c7' : '#94a3b8'} />
+            <Feather name={tab.icon} size={16} color={activeSection === tab.key ? '#B33A20' : '#A3ACA5'} />
             <Text style={[familyStyles.tabText, activeSection === tab.key && familyStyles.tabTextActive]}>
               {tab.label}
             </Text>
@@ -149,7 +149,7 @@ function FamilyHistoryView() {
         <View>
           {/* XP Banner */}
           <LinearGradient
-            colors={['#38bdf8', '#34d399']}
+            colors={['#1F4D3F', '#2E6B57']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={familyStyles.xpBanner}
@@ -170,14 +170,14 @@ function FamilyHistoryView() {
           <View style={familyStyles.summaryGrid}>
             {[
               { icon: 'flame' as const, value: `${summary.currentStreak} วัน`, label: 'สตรีคปัจจุบัน', color: '#f97316', bg: '#ffedd5' },
-              { icon: 'minus-circle' as const, value: summary.totalAvoided.toLocaleString(), label: `ลดได้ (${summary.smokingType === 'POD' ? 'พัฟ' : 'มวน'})`, color: '#10b981', bg: '#d1fae5' },
-              { icon: 'dollar-sign' as const, value: `฿${summary.totalMoneySaved.toLocaleString()}`, label: 'ประหยัดเงิน', color: '#f59e0b', bg: '#fef3c7' },
-              { icon: 'award' as const, value: summary.badgesEarned, label: 'เหรียญตรา', color: '#8b5cf6', bg: '#ede9fe' },
-              { icon: 'check-square' as const, value: summary.totalQuizzesDone, label: 'แบบทดสอบ', color: '#38bdf8', bg: '#e0f2fe' },
-              { icon: 'alert-triangle' as const, value: summary.totalCravings, label: 'ความอยาก', color: '#ef4444', bg: '#fee2e2' },
-              { icon: 'calendar' as const, value: summary.totalLoggedDays, label: 'กรอกบุหรี่ (วัน)', color: '#64748b', bg: '#f1f5f9' },
-              { icon: 'book-open' as const, value: summary.totalArticlesRead, label: 'อ่านคู่มือ', color: '#14b8a6', bg: '#ccfbf1' },
-              { icon: 'play-circle' as const, value: summary.totalGamesPlayed, label: 'เล่นเกม', color: '#f43f5e', bg: '#fce7f3' },
+              { icon: 'minus-circle' as const, value: summary.totalAvoided.toLocaleString(), label: `ลดได้ (${summary.smokingType === 'POD' ? 'พัฟ' : 'มวน'})`, color: '#3F8F66', bg: '#d1fae5' },
+              { icon: 'dollar-sign' as const, value: `฿${summary.totalMoneySaved.toLocaleString()}`, label: 'ประหยัดเงิน', color: '#E9A23B', bg: '#fef3c7' },
+              { icon: 'award' as const, value: summary.badgesEarned, label: 'เหรียญตรา', color: '#8A6A4F', bg: '#ede9fe' },
+              { icon: 'check-square' as const, value: summary.totalQuizzesDone, label: 'แบบทดสอบ', color: '#D9482B', bg: '#FBE3DA' },
+              { icon: 'alert-triangle' as const, value: summary.totalCravings, label: 'ความอยาก', color: '#C93B2E', bg: '#fee2e2' },
+              { icon: 'calendar' as const, value: summary.totalLoggedDays, label: 'กรอกบุหรี่ (วัน)', color: '#6B776F', bg: '#EFE8DA' },
+              { icon: 'book-open' as const, value: summary.totalArticlesRead, label: 'อ่านคู่มือ', color: '#2E7A5C', bg: '#ccfbf1' },
+              { icon: 'play-circle' as const, value: summary.totalGamesPlayed, label: 'เล่นเกม', color: '#C93B52', bg: '#fce7f3' },
               { icon: 'mic' as const, value: summary.totalSoundsListened, label: 'ฟังเสียง', color: '#06b6d4', bg: '#cffafe' },
             ].map((item, i) => (
               <View key={i} style={[familyStyles.summaryBox, { backgroundColor: item.bg }]}>
@@ -204,7 +204,7 @@ function FamilyHistoryView() {
 
           {logs.length === 0 ? (
             <View style={familyStyles.emptyState}>
-              <Feather name="inbox" size={48} color="#cbd5e1" />
+              <Feather name="inbox" size={48} color="#D8D2C4" />
               <Text style={familyStyles.emptyText}>ยังไม่มีประวัติการบันทึก</Text>
             </View>
           ) : (
@@ -220,11 +220,11 @@ function FamilyHistoryView() {
                 </View>
                 <View style={styles.logBody}>
                   <View style={styles.logStat}>
-                    <Feather name="minus-circle" size={16} color="#ef4444" />
+                    <Feather name="minus-circle" size={16} color="#C93B2E" />
                     <Text style={styles.logStatText}>สูบไป {log.cigarettesSmoked} มวน</Text>
                   </View>
                   <View style={styles.logStat}>
-                    <Feather name="activity" size={16} color="#f59e0b" />
+                    <Feather name="activity" size={16} color="#E9A23B" />
                     <Text style={styles.logStatText}>ความอยาก {log.cravingCount} ครั้ง</Text>
                   </View>
                 </View>
@@ -249,19 +249,19 @@ function FamilyHistoryView() {
               onPress={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1 || loading}
             >
-              <Feather name="chevron-left" size={24} color={page === 1 ? "#cbd5e1" : "#0ea5e9"} />
-              <Text style={[styles.pageButtonText, page === 1 && {color: "#cbd5e1"}]}>ก่อนหน้า</Text>
+              <Feather name="chevron-left" size={24} color={page === 1 ? "#D8D2C4" : "#C23E22"} />
+              <Text style={[styles.pageButtonText, page === 1 && {color: "#D8D2C4"}]}>ก่อนหน้า</Text>
             </Pressable>
             
-            {loading && <ActivityIndicator size="small" color="#38bdf8" />}
+            {loading && <ActivityIndicator size="small" color="#D9482B" />}
 
             <Pressable 
               style={[styles.pageButton, !hasMore && styles.pageButtonDisabled]}
               onPress={() => setPage(p => p + 1)}
               disabled={!hasMore || loading}
             >
-              <Text style={[styles.pageButtonText, !hasMore && {color: "#cbd5e1"}]}>ถัดไป</Text>
-              <Feather name="chevron-right" size={24} color={!hasMore ? "#cbd5e1" : "#0ea5e9"} />
+              <Text style={[styles.pageButtonText, !hasMore && {color: "#D8D2C4"}]}>ถัดไป</Text>
+              <Feather name="chevron-right" size={24} color={!hasMore ? "#D8D2C4" : "#C23E22"} />
             </Pressable>
           </View>
         </View>
@@ -284,7 +284,7 @@ function FamilyHistoryView() {
             <Text style={familyStyles.chartTitle}>แนวโน้มการสูบ (30 วันล่าสุด)</Text>
             {trend.length === 0 ? (
               <View style={familyStyles.emptyState}>
-                <Feather name="bar-chart" size={48} color="#cbd5e1" />
+                <Feather name="bar-chart" size={48} color="#D8D2C4" />
                 <Text style={familyStyles.emptyText}>ยังไม่มีข้อมูลสำหรับแสดงกราฟ</Text>
               </View>
             ) : (
@@ -309,7 +309,7 @@ function FamilyHistoryView() {
                             familyStyles.chartBar, 
                             { 
                               height: `${heightPct}%`,
-                              backgroundColor: isOverTarget ? '#f43f5e' : '#38bdf8',
+                              backgroundColor: isOverTarget ? '#C93B52' : '#D9482B',
                             }
                           ]} />
                           <Text style={familyStyles.barBottomLabel}>{dayLabel}</Text>
@@ -320,9 +320,9 @@ function FamilyHistoryView() {
                 </ScrollView>
                 {summary?.targetCigarettes && (
                   <View style={familyStyles.legendRow}>
-                    <View style={[familyStyles.legendDot, { backgroundColor: '#38bdf8' }]} />
+                    <View style={[familyStyles.legendDot, { backgroundColor: '#D9482B' }]} />
                     <Text style={familyStyles.legendText}>ไม่เกินเป้า</Text>
-                    <View style={[familyStyles.legendDot, { backgroundColor: '#f43f5e', marginLeft: 12 }]} />
+                    <View style={[familyStyles.legendDot, { backgroundColor: '#C93B52', marginLeft: 12 }]} />
                     <Text style={familyStyles.legendText}>เกินเป้า ({summary.targetCigarettes} มวน)</Text>
                   </View>
                 )}
@@ -333,7 +333,7 @@ function FamilyHistoryView() {
           {/* XP Summary */}
           {summary && (
             <LinearGradient
-              colors={['#38bdf8', '#34d399']}
+              colors={['#1F4D3F', '#2E6B57']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={familyStyles.xpSummaryCard}
@@ -407,7 +407,7 @@ export default function HistoryScreen() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#38bdf8" />
+          <ActivityIndicator size="large" color="#D9482B" />
         </View>
       </SafeAreaView>
     );
@@ -454,11 +454,11 @@ export default function HistoryScreen() {
             </View>
             <View style={styles.logBody}>
               <View style={styles.logStat}>
-                <Feather name="minus-circle" size={16} color="#ef4444" />
+                <Feather name="minus-circle" size={16} color="#C93B2E" />
                 <Text style={styles.logStatText}>สูบไป {log.cigarettesSmoked} มวน</Text>
               </View>
               <View style={styles.logStat}>
-                <Feather name="activity" size={16} color="#f59e0b" />
+                <Feather name="activity" size={16} color="#E9A23B" />
                 <Text style={styles.logStatText}>ความอยาก {log.cravingCount} ครั้ง</Text>
               </View>
             </View>
@@ -483,46 +483,46 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   scroll: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 40 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   header: { marginBottom: 24 },
-  title: { fontSize: 28, fontWeight: "800", color: "#1e293b", letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, color: "#475569", marginTop: 4, lineHeight: 20 },
+  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", letterSpacing: -0.5 },
+  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 4, lineHeight: 20 },
   
   statsCard: { padding: 18, borderRadius: 20, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "rgba(0,0,0,0.08)", marginBottom: 24 },
   statRow: { flexDirection: "row", alignItems: "center" },
   statItem: { flex: 1, alignItems: "center" },
-  statValue: { fontSize: 22, fontWeight: "800", color: "#1e293b" },
+  statValue: { fontSize: 22, fontWeight: "800", color: "#1C2B26" },
   statLabel: { fontSize: 10, color: "rgba(0,0,0,0.55)", fontWeight: "600", marginTop: 2 },
   statDivider: { width: 1, height: 30, backgroundColor: "rgba(0,0,0,0.06)" },
 
-  sectionHeader: { fontSize: 18, fontWeight: "700", color: "#1e293b", marginBottom: 16 },
+  sectionHeader: { fontSize: 18, fontWeight: "700", color: "#1C2B26", marginBottom: 16 },
   logCard: { backgroundColor: "#ffffff", padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "rgba(0,0,0,0.08)", marginBottom: 12 },
   logHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
-  logDate: { fontSize: 14, fontWeight: "700", color: "#1e293b" },
+  logDate: { fontSize: 14, fontWeight: "700", color: "#1C2B26" },
   logMood: { fontSize: 14 },
   logBody: { flexDirection: "row", gap: 16, marginBottom: 8 },
   logStat: { flexDirection: "row", alignItems: "center", gap: 6 },
-  logStatText: { fontSize: 14, color: "#475569" },
-  logNotes: { fontSize: 13, color: "#64748b", fontStyle: "italic", marginTop: 8 },
+  logStatText: { fontSize: 14, color: "#4E5B55" },
+  logNotes: { fontSize: 13, color: "#6B776F", fontStyle: "italic", marginTop: 8 },
   
-  nextButton: { paddingVertical: 14, backgroundColor: "rgba(56,189,248,0.1)", borderRadius: 12, alignItems: "center", marginTop: 12, borderWidth: 1, borderColor: "rgba(56,189,248,0.3)" },
-  nextButtonText: { color: "#0284c7", fontWeight: "700" },
+  nextButton: { paddingVertical: 14, backgroundColor: "rgba(217,72,43,0.1)", borderRadius: 12, alignItems: "center", marginTop: 12, borderWidth: 1, borderColor: "rgba(217,72,43,0.3)" },
+  nextButtonText: { color: "#B33A20", fontWeight: "700" },
   
   // Family view specific styles
   summaryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   summaryItem: { width: "30%", alignItems: "center", marginBottom: 16 },
-  summaryValue: { fontSize: 18, fontWeight: "800", color: "#1e293b", marginTop: 4 },
-  summaryLabel: { fontSize: 10, color: "#64748b", textAlign: "center", marginTop: 2 },
-  pageText: { fontSize: 13, color: "#64748b", fontWeight: "600" },
+  summaryValue: { fontSize: 18, fontWeight: "800", color: "#1C2B26", marginTop: 4 },
+  summaryLabel: { fontSize: 10, color: "#6B776F", textAlign: "center", marginTop: 2 },
+  pageText: { fontSize: 13, color: "#6B776F", fontWeight: "600" },
   paginationControls: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 16, paddingHorizontal: 16 },
-  pageButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: "#e0f2fe", borderRadius: 8 },
-  pageButtonDisabled: { backgroundColor: "#f1f5f9" },
-  pageButtonText: { color: "#0ea5e9", fontWeight: "600" },
+  pageButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: "#FBE3DA", borderRadius: 8 },
+  pageButtonDisabled: { backgroundColor: "#EFE8DA" },
+  pageButtonText: { color: "#C23E22", fontWeight: "600" },
   activityBadges: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(0,0,0,0.04)" },
-  activityBadge: { backgroundColor: "#f1f5f9", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontSize: 11, color: "#475569", fontWeight: "500", overflow: "hidden" },
+  activityBadge: { backgroundColor: "#EFE8DA", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontSize: 11, color: "#4E5B55", fontWeight: "500", overflow: "hidden" },
 });
 
 const familyStyles = StyleSheet.create({
@@ -546,15 +546,15 @@ const familyStyles = StyleSheet.create({
     borderRadius: 12,
   },
   tabActive: {
-    backgroundColor: '#e0f2fe',
+    backgroundColor: '#FBE3DA',
   },
   tabText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#94a3b8',
+    color: '#A3ACA5',
   },
   tabTextActive: {
-    color: '#0284c7',
+    color: '#B33A20',
   },
 
   // XP Banner
@@ -573,7 +573,7 @@ const familyStyles = StyleSheet.create({
   },
   xpLabel: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#A3ACA5',
     fontWeight: '500',
   },
   xpValue: {
@@ -616,12 +616,12 @@ const familyStyles = StyleSheet.create({
   summaryBoxValue: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#1e293b',
+    color: '#1C2B26',
     marginBottom: 2,
   },
   summaryBoxLabel: {
     fontSize: 11,
-    color: '#475569',
+    color: '#4E5B55',
     fontWeight: '500',
     textAlign: 'center',
   },
@@ -633,7 +633,7 @@ const familyStyles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 12,
-    color: '#94a3b8',
+    color: '#A3ACA5',
     fontSize: 14,
   },
 
@@ -659,7 +659,7 @@ const familyStyles = StyleSheet.create({
   },
   trendSubtext: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#A3ACA5',
   },
 
   // Chart
@@ -674,7 +674,7 @@ const familyStyles = StyleSheet.create({
   chartTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#1C2B26',
     marginBottom: 16,
   },
   yAxisLabels: {
@@ -688,7 +688,7 @@ const familyStyles = StyleSheet.create({
   },
   yLabel: {
     fontSize: 9,
-    color: '#94a3b8',
+    color: '#A3ACA5',
     textAlign: 'right',
   },
   chartScroll: {
@@ -710,7 +710,7 @@ const familyStyles = StyleSheet.create({
   barTopValue: {
     fontSize: 9,
     fontWeight: '700',
-    color: '#475569',
+    color: '#4E5B55',
     marginBottom: 2,
   },
   chartBar: {
@@ -720,7 +720,7 @@ const familyStyles = StyleSheet.create({
   },
   barBottomLabel: {
     fontSize: 9,
-    color: '#94a3b8',
+    color: '#A3ACA5',
     marginTop: 4,
   },
   legendRow: {
@@ -737,12 +737,12 @@ const familyStyles = StyleSheet.create({
   },
   legendText: {
     fontSize: 11,
-    color: '#64748b',
+    color: '#6B776F',
   },
 
   // XP Summary Card
   xpSummaryCard: {
-    backgroundColor: '#1e293b',
+    backgroundColor: '#1C2B26',
     borderRadius: 20,
     padding: 20,
     marginBottom: 16,
@@ -797,11 +797,11 @@ const familyStyles = StyleSheet.create({
   quickStatValue: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#1e293b',
+    color: '#1C2B26',
   },
   quickStatLabel: {
     fontSize: 10,
-    color: '#64748b',
+    color: '#6B776F',
     fontWeight: '600',
     marginTop: 2,
   },

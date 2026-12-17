@@ -292,7 +292,7 @@ class Dots implements GameInstance {
       }
     }
     if (closed) this.env.sfx.chime(pentatonic(4 + this.score[this.turn] % 6), 0.09);
-    else this.env.sfx.tone({ freq: 420, dur: 0.05, vol: 0.05, type: "triangle" });
+    else this.env.sfx.tone({ freq: 420, dur: 0.06, vol: 0.09, type: "triangle" });
     if (this.boxes.every((b) => b)) {
       this.endT = 1.4;
       return;
@@ -325,7 +325,7 @@ class Dots implements GameInstance {
     }
     const btns = [this.btnUndo, this.btnRestart, this.btnMenu];
     if (p.type === "down") for (const b of btns) b.pressed = b.hit(p.x, p.y);
-    if (p.type === "up") {
+    if (p.type === "up" && !this.drag) {
       const b = btns.find((x) => x.pressed && x.hit(p.x, p.y));
       for (const x of btns) x.pressed = false;
       if (b === this.btnUndo) this.undo();
@@ -336,8 +336,51 @@ class Dots implements GameInstance {
       }
       return;
     }
-    if (p.type !== "down" || !this.humans[this.turn] || this.endT > 0) return;
-    // Nearest free edge to the tap
+    if (!this.humans[this.turn] || this.endT > 0) {
+      this.drag = null;
+      return;
+    }
+    // Drag from one dot to a neighbouring dot draws the line between them; a plain tap picks the
+    // nearest free line. A press that lands on a dot waits to see which one it is.
+    if (p.type === "down") {
+      const d = this.dotAt(p.x, p.y, 0.3);
+      if (d) {
+        this.drag = { ...d, x: p.x, y: p.y };
+        return;
+      }
+      this.tapEdge(p.x, p.y);
+    } else if (p.type === "move" && this.drag) {
+      this.drag.x = p.x;
+      this.drag.y = p.y;
+    } else if (p.type === "up" && this.drag) {
+      const from = this.drag;
+      this.drag = null;
+      const to = this.dotAt(p.x, p.y, 0.45);
+      if (to && Math.abs(to.r - from.r) + Math.abs(to.c - from.c) === 1) {
+        const e = this.edgeBetween(from, to);
+        if (e >= 0 && !this.edges[e]) return this.play(e);
+      }
+      this.tapEdge(p.x, p.y);
+    } else if (p.type === "cancel") this.drag = null;
+  }
+
+  private drag: { r: number; c: number; x: number; y: number } | null = null;
+
+  private dotAt(x: number, y: number, k: number) {
+    const c = Math.round((x - this.gx) / this.gs);
+    const r = Math.round((y - this.gy) / this.gs);
+    if (r < 0 || c < 0 || r > this.n || c > this.n) return null;
+    return Math.hypot(x - (this.gx + c * this.gs), y - (this.gy + r * this.gs)) < this.gs * k ? { r, c } : null;
+  }
+
+  private edgeBetween(a: { r: number; c: number }, b: { r: number; c: number }) {
+    const r = Math.min(a.r, b.r);
+    const c = Math.min(a.c, b.c);
+    return a.r === b.r ? r * this.n + c : this.hCount + r * (this.n + 1) + c;
+  }
+
+  private tapEdge(x: number, y: number) {
+    const p = { x, y };
     let best = -1;
     let bestD = this.gs * 0.4;
     for (let e = 0; e < this.edges.length; e++) {
@@ -509,12 +552,40 @@ class Dots implements GameInstance {
         b.render(c, b !== this.btnUndo || this.history.length > 0);
       });
       if (this.humans[this.turn] && this.state === "play" && this.endT < 0) {
+        // First move: a pulsing line shows where a line goes; a drag shows its own preview
+        if (this.history.length === 0 && !this.drag) {
+          const mid = Math.floor(this.n / 2);
+          const [x1, y1, x2, y2] = this.edgePts(mid * this.n + Math.floor(this.n / 2));
+          c.strokeStyle = COLORS[this.turn];
+          c.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(this.time * 3));
+          c.lineWidth = 7;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(x1, y1);
+          c.lineTo(x2, y2);
+          c.stroke();
+          c.globalAlpha = 1;
+        }
+        if (this.drag) {
+          const d = this.drag;
+          c.strokeStyle = COLORS[this.turn];
+          c.globalAlpha = 0.7;
+          c.lineWidth = 6;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(this.gx + d.c * this.gs, this.gy + d.r * this.gs);
+          c.lineTo(d.x, d.y);
+          c.stroke();
+          c.globalAlpha = 1;
+        }
+      }
+      if (this.humans[this.turn] && this.state === "play" && this.endT < 0) {
         glow(c, w / 2, this.gy + this.n * this.gs + 22, 40, COLORS[this.turn], 0.2);
         c.font = `700 13px ${FONT_DISPLAY}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.fillStyle = COLORS[this.turn];
-        c.fillText(`ตา${NAMES[this.turn]} · แตะระหว่างจุดเพื่อลากเส้น`, w / 2, this.gy + this.n * this.gs + 22);
+        c.fillText(this.history.length < 2 ? "แตะที่เส้นระหว่างจุด หรือลากจากจุดไปจุด" : `ตา${NAMES[this.turn]} · แตะเส้นหรือลากจากจุดไปจุด`, w / 2, this.gy + this.n * this.gs + 22, w - 16);
       }
     }
     this.particles.render(c);

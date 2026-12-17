@@ -73,7 +73,7 @@ export default function GameLibrary({ onPlay, showWhy = true, only }: Props) {
           accessibilityRole="button"
           accessibilityLabel={`ร้านค้าเหรียญ มี ${coins} เหรียญ`}
         >
-          <LinearGradient colors={["#312e81", "#7c3aed"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={["#1F4D3F", "#2E6B57"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
           <View style={styles.shopCoin}>
             <Feather name="star" size={18} color="#92400e" />
           </View>
@@ -96,7 +96,7 @@ export default function GameLibrary({ onPlay, showWhy = true, only }: Props) {
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
             >
-              <Feather name={s.icon as any} size={13} color={on ? "#fff" : "#475569"} />
+              <Feather name={s.icon as any} size={13} color={on ? "#fff" : "#4E5B55"} />
               <Text style={[styles.shelfText, on && styles.shelfTextOn]}>{s.label}</Text>
             </Pressable>
           );
@@ -151,7 +151,7 @@ function GameCard({
         />
         {badge ? (
           <View style={styles.badge}>
-            <Feather name="star" size={11} color="#1e1b4b" />
+            <Feather name="star" size={11} color="#12241E" />
             <Text style={styles.badgeText}>{badge}</Text>
           </View>
         ) : null}
@@ -177,7 +177,7 @@ function GameCard({
       </ImageBackground>
       {showWhy ? (
         <View style={styles.why}>
-          <Feather name="info" size={13} color="#64748b" style={{ marginTop: 2 }} />
+          <Feather name="info" size={13} color="#6B776F" style={{ marginTop: 2 }} />
           <Text style={styles.whyText}>{game.why}</Text>
         </View>
       ) : null}
@@ -193,15 +193,15 @@ const styles = StyleSheet.create({
   shopText: { color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2, lineHeight: 16 },
   shelves: { gap: 8, paddingRight: 8 },
   shelf: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "rgba(0,0,0,0.08)" },
-  shelfOn: { backgroundColor: "#4f46e5", borderColor: "#4f46e5" },
-  shelfText: { fontSize: 13, fontWeight: "700", color: "#475569" },
+  shelfOn: { backgroundColor: "#1F4D3F", borderColor: "#1F4D3F" },
+  shelfText: { fontSize: 13, fontWeight: "700", color: "#4E5B55" },
   shelfTextOn: { color: "#ffffff" },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", rowGap: 12, columnGap: 10 },
   card: {
     borderRadius: 20,
     overflow: "hidden",
     backgroundColor: "#0b0f2e",
-    shadowColor: "#1e1b4b",
+    shadowColor: "#12241E",
     shadowOpacity: 0.25,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
   },
-  badgeText: { fontSize: 11, fontWeight: "800", color: "#1e1b4b" },
+  badgeText: { fontSize: 11, fontWeight: "800", color: "#12241E" },
   minutes: {
     position: "absolute",
     top: 10,
@@ -253,5 +253,5 @@ const styles = StyleSheet.create({
   },
   minutesText: { color: "#fff", fontSize: 11, fontWeight: "600" },
   why: { flexDirection: "row", gap: 8, padding: 12, backgroundColor: "#ffffff" },
-  whyText: { flex: 1, fontSize: 12, lineHeight: 18, color: "#475569" },
+  whyText: { flex: 1, fontSize: 12, lineHeight: 18, color: "#4E5B55" },
 });

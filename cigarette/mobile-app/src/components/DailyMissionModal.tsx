@@ -110,12 +110,12 @@ export default function DailyMissionModal({
           <LinearGradient
             colors={
               isCompleted
-                ? ['#10b981', '#059669']
+                ? ['#3F8F66', '#059669']
                 : isFailed
-                ? ['#f59e0b', '#d97706']
+                ? ['#E9A23B', '#d97706']
                 : isSurvey
-                ? ['#8b5cf6', '#6d28d9']
-                : ['#0284c7', '#38bdf8']
+                ? ['#8A6A4F', '#6d28d9']
+                : ['#B33A20', '#D9482B']
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -151,7 +151,7 @@ export default function DailyMissionModal({
             {!isSurvey ? (
               <View style={styles.mainDirectiveCard}>
                 <View style={styles.timeBadge}>
-                  <Feather name="clock" size={13} color="#0284c7" style={{ marginRight: 5 }} />
+                  <Feather name="clock" size={13} color="#B33A20" style={{ marginRight: 5 }} />
                   <Text style={styles.timeBadgeText}>{mission.timeWindow}</Text>
                 </View>
                 
@@ -223,7 +223,7 @@ export default function DailyMissionModal({
                 <Feather 
                   name={showDetails ? "chevron-up" : "chevron-down"} 
                   size={16} 
-                  color="#0284c7" 
+                  color="#B33A20" 
                   style={{ marginRight: 6 }} 
                 />
                 <Text style={styles.toggleDetailsText}>
@@ -238,7 +238,7 @@ export default function DailyMissionModal({
                 {/* Calculated Reason Card */}
                 <View style={styles.reasonCard}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                    <Feather name="cpu" size={14} color="#0284c7" style={{ marginRight: 6 }} />
+                    <Feather name="cpu" size={14} color="#B33A20" style={{ marginRight: 6 }} />
                     <Text style={styles.reasonHeader}>ที่มาของการคำนวณภารกิจนี้</Text>
                   </View>
                   <Text style={styles.reasonText}>{mission.calculatedReason}</Text>
@@ -375,18 +375,18 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   mainDirectiveCard: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#FAF6EE',
     padding: 20,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#e2e8f0',
+    borderColor: '#E6DFD0',
     marginBottom: 16,
     alignItems: 'center',
   },
   timeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0f2fe',
+    backgroundColor: '#FBE3DA',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -395,12 +395,12 @@ const styles = StyleSheet.create({
   timeBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0284c7',
+    color: '#B33A20',
   },
   mainHeadlineText: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#0f172a',
+    color: '#10201B',
     lineHeight: 30,
     textAlign: 'center',
     marginBottom: 6,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   subDirectiveText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#475569',
+    color: '#4E5B55',
     lineHeight: 22,
     textAlign: 'center',
   },
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   toggleDetailsText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0284c7',
+    color: '#B33A20',
   },
   expandedSection: {
     marginBottom: 14,
@@ -438,15 +438,15 @@ const styles = StyleSheet.create({
   reasonHeader: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0369a1',
+    color: '#8F2B17',
   },
   reasonText: {
     fontSize: 13,
-    color: '#0369a1',
+    color: '#8F2B17',
     lineHeight: 19,
   },
   tipCard: {
-    backgroundColor: '#ecfdf5',
+    backgroundColor: '#EEF1E2',
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
@@ -467,22 +467,22 @@ const styles = StyleSheet.create({
   },
   surveyIntroText: {
     fontSize: 14,
-    color: '#475569',
+    color: '#4E5B55',
     marginBottom: 14,
     lineHeight: 20,
   },
   surveyQuestionBox: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#FAF6EE',
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#E6DFD0',
     marginBottom: 12,
   },
   surveyQuestionText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0f172a',
+    color: '#10201B',
     marginBottom: 10,
   },
   surveyOptionsGrid: {
@@ -496,10 +496,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: '#D8D2C4',
   },
   surveyOptionBtnSelected: {
-    borderColor: '#8b5cf6',
+    borderColor: '#8A6A4F',
     backgroundColor: '#f5f3ff',
   },
   radioCircle: {
@@ -507,16 +507,16 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: '#94a3b8',
+    borderColor: '#A3ACA5',
     marginRight: 10,
   },
   radioCircleSelected: {
-    borderColor: '#8b5cf6',
+    borderColor: '#8A6A4F',
     borderWidth: 5,
   },
   surveyOptionText: {
     fontSize: 13,
-    color: '#334155',
+    color: '#34433C',
     flex: 1,
   },
   surveyOptionTextSelected: {
@@ -551,8 +551,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   completeBtn: {
-    backgroundColor: '#38bdf8',
-    shadowColor: '#0284c7',
+    backgroundColor: '#D9482B',
+    shadowColor: '#B33A20',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,

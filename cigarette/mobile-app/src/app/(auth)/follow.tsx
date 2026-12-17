@@ -51,13 +51,13 @@ export default function FollowScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <Feather name="arrow-left" size={24} color="#1e293b" />
+            <Feather name="arrow-left" size={24} color="#1C2B26" />
           </Pressable>
         </View>
 
         <View style={styles.logoContainer}>
           <View style={styles.logoCircle}>
-            <Feather name="users" size={32} color="#38bdf8" />
+            <Feather name="users" size={32} color="#D9482B" />
           </View>
           <Text style={styles.appName}>ติดตามผู้สูบ</Text>
         </View>
@@ -72,7 +72,7 @@ export default function FollowScreen() {
           <Text style={styles.promptText}>กรุณาระบุรหัส 4 หลักของผู้สูบ</Text>
           
           <View style={styles.instructionBox}>
-            <Feather name="info" size={20} color="#0284c7" style={{ marginTop: 2 }} />
+            <Feather name="info" size={20} color="#B33A20" style={{ marginTop: 2 }} />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.instructionTitle}>วิธีดูรหัส 4 หลัก:</Text>
               <Text style={styles.instructionText}>
@@ -84,7 +84,7 @@ export default function FollowScreen() {
           <TextInput
             style={styles.input}
             placeholder="เช่น 1234"
-            placeholderTextColor="#cbd5e1"
+            placeholderTextColor="#D8D2C4"
             value={targetId}
             onChangeText={setTargetId}
             keyboardType="numeric"
@@ -105,22 +105,22 @@ export default function FollowScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   container: { flex: 1, padding: 24, paddingTop: 40 },
   header: { marginBottom: 20 },
   backButton: { padding: 8, marginLeft: -8 },
   logoContainer: { alignItems: "center", marginBottom: 36 },
-  logoCircle: { width: 72, height: 72, borderRadius: 22, backgroundColor: "rgba(56,189,248,0.2)", alignItems: "center", justifyContent: "center", marginBottom: 16 },
-  appName: { fontSize: 28, fontWeight: "800", color: "#1e293b" },
+  logoCircle: { width: 72, height: 72, borderRadius: 22, backgroundColor: "rgba(217,72,43,0.2)", alignItems: "center", justifyContent: "center", marginBottom: 16 },
+  appName: { fontSize: 28, fontWeight: "800", color: "#1C2B26" },
   card: { backgroundColor: "#fff", padding: 24, borderRadius: 16, elevation: 4, shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
-  promptText: { fontSize: 18, fontWeight: "600", color: "#1e293b", textAlign: "center", marginBottom: 16 },
-  instructionBox: { flexDirection: "row", backgroundColor: "#e0f2fe", padding: 16, borderRadius: 12, marginBottom: 24 },
-  instructionTitle: { fontSize: 14, fontWeight: "700", color: "#0369a1", marginBottom: 4 },
+  promptText: { fontSize: 18, fontWeight: "600", color: "#1C2B26", textAlign: "center", marginBottom: 16 },
+  instructionBox: { flexDirection: "row", backgroundColor: "#FBE3DA", padding: 16, borderRadius: 12, marginBottom: 24 },
+  instructionTitle: { fontSize: 14, fontWeight: "700", color: "#8F2B17", marginBottom: 4 },
   instructionText: { fontSize: 14, color: "#0c4a6e", lineHeight: 20 },
   button: { paddingVertical: 16, borderRadius: 12, alignItems: "center" },
-  primaryButton: { backgroundColor: "#38bdf8" },
+  primaryButton: { backgroundColor: "#D9482B" },
   primaryButtonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   errorBox: { backgroundColor: "rgba(248,113,113,0.1)", padding: 12, borderRadius: 8, marginBottom: 16 },
-  errorText: { color: "#ef4444", textAlign: "center", fontSize: 14 },
-  input: { backgroundColor: "#f8fafc", borderWidth: 1, borderColor: "#e2e8f0", padding: 16, borderRadius: 12, fontSize: 24, fontWeight: "700", textAlign: "center", marginBottom: 24, letterSpacing: 4 }
+  errorText: { color: "#C93B2E", textAlign: "center", fontSize: 14 },
+  input: { backgroundColor: "#FAF6EE", borderWidth: 1, borderColor: "#E6DFD0", padding: 16, borderRadius: 12, fontSize: 24, fontWeight: "700", textAlign: "center", marginBottom: 24, letterSpacing: 4 }
 });

@@ -313,7 +313,7 @@ class BlastGame implements GameInstance {
         if (this.hammer.active) this.hammer.active = false;
         else if (this.hammer.available() && this.board.some((row) => row.some((v) => v !== null))) this.hammer.active = true;
         else this.hammer.consume();
-        this.env.sfx.tone({ freq: 600, dur: 0.05, vol: 0.05 });
+        this.env.sfx.tone({ freq: 600, dur: 0.05, vol: 0.09 });
         return;
       }
       if (this.reroll.hit(p.x, p.y)) {
@@ -348,7 +348,7 @@ class BlastGame implements GameInstance {
       const i = clamp(Math.floor((p.x - 12) / slotW), 0, 2);
       if (this.pieces[i] && !this.pieces[i].used) {
         this.drag = { i, x: p.x, y: p.y, id: p.id };
-        this.env.sfx.tone({ freq: 520, dur: 0.05, vol: 0.05 });
+        this.env.sfx.tone({ freq: 520, dur: 0.1, vol: 0.2, type: "triangle", glideTo: 700 });
       }
     } else if (p.type === "move" && this.drag && this.drag.id === p.id) {
       this.drag.x = p.x;
@@ -358,7 +358,7 @@ class BlastGame implements GameInstance {
       const i = this.drag.i;
       this.drag = null;
       if (t && t.ok && p.type === "up" && !this.clearing) this.place(i, t.gx, t.gy);
-      else this.env.sfx.tone({ freq: 200, dur: 0.08, vol: 0.04, type: "triangle" });
+      else this.env.sfx.tone({ freq: 200, dur: 0.08, vol: 0.12, type: "triangle" });
     }
   }
 

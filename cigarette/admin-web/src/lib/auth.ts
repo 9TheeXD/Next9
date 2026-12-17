@@ -39,9 +39,9 @@ const JWT_SECRET = getJWTSecret();
 const TOKEN_EXPIRY = "3650d";
 const SALT_ROUNDS = 12;
 
-export function createToken(payload: JWTPayload): string {
+export function createToken(payload: JWTPayload, expiresIn: string = TOKEN_EXPIRY): string {
   return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: TOKEN_EXPIRY,
+    expiresIn: expiresIn as jwt.SignOptions["expiresIn"],
     algorithm: "HS256",
   });
 }

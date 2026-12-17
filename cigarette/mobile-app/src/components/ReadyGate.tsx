@@ -42,7 +42,7 @@ export default function ReadyGate({
   kicker,
   subtitle,
   icon = "play-circle",
-  accent = "#14b8a6",
+  accent = "#2E7A5C",
   startLabel = "พร้อมแล้ว แตะเพื่อเริ่ม",
   countdown = 3,
   tone = "dark",
@@ -165,8 +165,8 @@ const darkColors = {
 };
 
 const lightColors = {
-  text: "#1e293b",
-  muted: "#64748b",
+  text: "#1C2B26",
+  muted: "#6B776F",
   card: "#ffffff",
   border: "rgba(0,0,0,0.08)",
   circle: "#ffffff",

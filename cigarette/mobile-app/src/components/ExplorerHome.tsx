@@ -30,14 +30,14 @@ export default function ExplorerHome() {
 
           <Pressable style={styles.hero} onPress={() => router.push("/(tabs)/games" as any)} accessibilityRole="button">
             <View style={styles.heroIcon}>
-              <Feather name="play" size={28} color="#0f766e" />
+              <Feather name="play" size={28} color="#1F4D3F" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.heroTitle}>เล่นเกมผ่อนคลาย</Text>
               <Text style={styles.heroText}>เกมไขปริศนา หมากรุก เกมกับเพื่อน และอื่นๆ อีกหลายสิบเกม เล่นกับบอทหรือเพื่อนในเครื่องเดียวกันก็ได้</Text>
               {Platform.OS === "web" ? <Text style={styles.coins}>เหรียญของคุณ {coins.toLocaleString()}</Text> : null}
             </View>
-            <Feather name="chevron-right" size={22} color="#0f766e" />
+            <Feather name="chevron-right" size={22} color="#1F4D3F" />
           </Pressable>
 
           <Text style={styles.label}>พร้อมแล้วค่อยเลือก ไม่ต้องรีบ</Text>
@@ -47,14 +47,14 @@ export default function ExplorerHome() {
             onPress={() => router.push({ pathname: "/onboarding", params: { as: "smoker" } } as any)}
             accessibilityRole="button"
           >
-            <View style={[styles.rowIcon, { backgroundColor: "#e0f2fe" }]}>
-              <Feather name="wind" size={22} color="#0369a1" />
+            <View style={[styles.rowIcon, { backgroundColor: "#FBE3DA" }]}>
+              <Feather name="wind" size={22} color="#8F2B17" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowTitle}>อยากเริ่มเลิกสูบ</Text>
               <Text style={styles.rowText}>ตั้งแผนและติดตามวันที่ไม่สูบ เหรียญและความคืบหน้าที่มีอยู่จะอยู่ต่อ</Text>
             </View>
-            <Feather name="chevron-right" size={20} color="#94a3b8" />
+            <Feather name="chevron-right" size={20} color="#A3ACA5" />
           </Pressable>
 
           <Pressable
@@ -69,7 +69,7 @@ export default function ExplorerHome() {
               <Text style={styles.rowTitle}>อยากช่วยคนใกล้ตัว</Text>
               <Text style={styles.rowText}>ส่งกำลังใจให้คนที่คุณห่วงด้วยรหัส 4 หลักของเขา</Text>
             </View>
-            <Feather name="chevron-right" size={20} color="#94a3b8" />
+            <Feather name="chevron-right" size={20} color="#A3ACA5" />
           </Pressable>
 
           <View style={styles.note}>
@@ -83,11 +83,11 @@ export default function ExplorerHome() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#f0fdfa" },
+  safe: { flex: 1, backgroundColor: "#F6F0E4" },
   scroll: { alignItems: "center", paddingHorizontal: 20, paddingTop: 28, paddingBottom: 110 },
   wrap: { width: "100%", maxWidth: 520 },
-  hello: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 28, fontWeight: "800", color: "#0f172a" },
-  sub: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 14, color: "#64748b", marginTop: 4, marginBottom: 18, lineHeight: 21 },
+  hello: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 28, fontWeight: "800", color: "#10201B" },
+  sub: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 14, color: "#6B776F", marginTop: 4, marginBottom: 18, lineHeight: 21 },
   hero: {
     flexDirection: "row",
     alignItems: "center",
@@ -98,10 +98,10 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   heroIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
-  heroTitle: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 20, fontWeight: "700", color: "#0f766e" },
+  heroTitle: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 20, fontWeight: "700", color: "#1F4D3F" },
   heroText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#115e59", marginTop: 2, lineHeight: 19 },
-  coins: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, fontWeight: "700", color: "#0f766e", marginTop: 6 },
-  label: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 14, fontWeight: "600", color: "#64748b", marginBottom: 10 },
+  coins: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, fontWeight: "700", color: "#1F4D3F", marginTop: 6 },
+  label: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 14, fontWeight: "600", color: "#6B776F", marginBottom: 10 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -111,11 +111,11 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: "#E6DFD0",
   },
   rowIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  rowTitle: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 16, fontWeight: "700", color: "#0f172a" },
-  rowText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#64748b", marginTop: 1, lineHeight: 19 },
+  rowTitle: { fontFamily: font("'Kanit', sans-serif", "Kanit"), fontSize: 16, fontWeight: "700", color: "#10201B" },
+  rowText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#6B776F", marginTop: 1, lineHeight: 19 },
   note: { flexDirection: "row", gap: 10, backgroundColor: "rgba(15,118,110,0.08)", borderRadius: 14, padding: 14, marginTop: 8 },
   noteText: { flex: 1, fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, lineHeight: 20, color: "#115e59" },
 });

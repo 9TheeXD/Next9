@@ -20,7 +20,7 @@ function AuthGate() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#38bdf8" />
+        <ActivityIndicator size="large" color="#D9482B" />
         <Text style={styles.loadingText}>กำลังเตรียมความพร้อม...</Text>
       </View>
     );
@@ -52,7 +52,7 @@ function NotificationManager() {
 }
 
 function WebWrapper({ children }: { children: React.ReactNode }) {
-  return <View style={{ flex: 1, backgroundColor: '#f0fdfa' }}>{children}</View>;
+  return <View style={{ flex: 1, backgroundColor: '#F6F0E4' }}>{children}</View>;
 }
 
 export default function RootLayout() {
@@ -89,7 +89,7 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#f0fdfa',
+    backgroundColor: '#F6F0E4',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -97,6 +97,6 @@ const styles = StyleSheet.create({
     marginTop: 16,
     fontFamily: 'Sarabun',
     fontSize: 14,
-    color: '#64748b',
+    color: '#6B776F',
   },
 });

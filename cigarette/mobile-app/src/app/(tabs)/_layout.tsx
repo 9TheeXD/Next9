@@ -12,7 +12,7 @@ export default function TabsLayout() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#38bdf8" />
+        <ActivityIndicator size="large" color="#D9482B" />
       </View>
     );
   }
@@ -30,8 +30,8 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: "#7dd3fc",
-        tabBarInactiveTintColor: "rgba(0,0,0,0.45)",
+        tabBarActiveTintColor: "#B33A20",
+        tabBarInactiveTintColor: "rgba(28,43,38,0.55)",
         tabBarLabelStyle: styles.tabBarLabel,
       }}
       screenListeners={{
@@ -131,12 +131,12 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#f0fdfa',
+    backgroundColor: '#F6F0E4',
     alignItems: 'center',
     justifyContent: 'center',
   },
   tabBar: {
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     borderTopColor: "rgba(0,0,0,0.04)",
     borderTopWidth: 1,
     height: 65,
@@ -159,18 +159,18 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#D9482B',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#38bdf8',
+    shadowColor: '#D9482B',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.5,
     shadowRadius: 10,
     elevation: 10,
     borderWidth: 5,
-    borderColor: '#f0fdfa', // Match app background
+    borderColor: '#F6F0E4', // Match app background
   },
   fabFocused: {
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#D9482B',
   },
 });

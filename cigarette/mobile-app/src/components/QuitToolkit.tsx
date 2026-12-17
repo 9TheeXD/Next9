@@ -55,7 +55,7 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
       {/* What the craving log shows */}
       <View style={styles.card}>
         <View style={styles.cardHead}>
-          <Feather name="bar-chart-2" size={18} color="#7c3aed" />
+          <Feather name="bar-chart-2" size={18} color="#2E6B57" />
           <Text style={styles.cardTitle}>สิ่งที่เรียนรู้จากความอยากของคุณ</Text>
         </View>
         {ins.total === 0 ? (
@@ -110,7 +110,7 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
               accessibilityRole="button"
               accessibilityLabel={`ลบ ${r}`}
             >
-              <Feather name="x" size={16} color="#94a3b8" />
+              <Feather name="x" size={16} color="#A3ACA5" />
             </Pressable>
           </View>
         ))}
@@ -119,7 +119,7 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
             value={reasonText}
             onChangeText={setReasonText}
             placeholder="เพิ่มเหตุผลของคุณ"
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor="#A3ACA5"
             style={styles.input}
             onSubmitEditing={() => addReason(reasonText)}
             maxLength={80}
@@ -133,7 +133,7 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
             .slice(0, 5)
             .map((r) => (
               <Pressable key={r} style={styles.chip} onPress={() => addReason(r)} accessibilityRole="button">
-                <Feather name="plus" size={11} color="#475569" />
+                <Feather name="plus" size={11} color="#4E5B55" />
                 <Text style={styles.chipText}>{r}</Text>
               </Pressable>
             ))}
@@ -143,7 +143,7 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
       {/* If-then plans */}
       <View style={styles.card}>
         <View style={styles.cardHead}>
-          <Feather name="git-branch" size={18} color="#0f766e" />
+          <Feather name="git-branch" size={18} color="#1F4D3F" />
           <Text style={styles.cardTitle}>แผน "ถ้า…ฉันจะ…"</Text>
         </View>
         <Text style={styles.muted}>คิดคำตอบไว้ก่อนเจอสถานการณ์เสี่ยง พอเจอจริงจะทำได้ทันทีโดยไม่ต้องสู้กับความอยาก งานวิจัยพบว่าแผนแบบนี้ช่วยให้เลิกได้มากขึ้น</Text>
@@ -156,7 +156,7 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
               <Text style={styles.planThen}>→ ฉันจะ{actionLabel(p.action)}</Text>
             </View>
             <Pressable onPress={() => change((x) => ({ ...x, plans: x.plans.filter((y) => y.id !== p.id) }))} hitSlop={10} accessibilityRole="button" accessibilityLabel="ลบแผน">
-              <Feather name="trash-2" size={16} color="#94a3b8" />
+              <Feather name="trash-2" size={16} color="#A3ACA5" />
             </Pressable>
           </View>
         ))}
@@ -204,7 +204,7 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
           </View>
         ) : (
           <Pressable style={styles.addPlan} onPress={() => setAdding(true)} accessibilityRole="button">
-            <Feather name="plus-circle" size={18} color="#0f766e" />
+            <Feather name="plus-circle" size={18} color="#1F4D3F" />
             <Text style={styles.addPlanText}>เพิ่มแผน</Text>
           </Pressable>
         )}
@@ -239,10 +239,10 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
             <Text style={styles.helpTitle}>สายเลิกบุหรี่ 1600</Text>
             <Text style={styles.helpText}>โทรฟรี ผู้ให้คำปรึกษาช่วยวางแผนเลิก และโทรติดตามให้ ใช้สิทธิบัตรทองได้</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#94a3b8" />
+          <Feather name="chevron-right" size={18} color="#A3ACA5" />
         </Pressable>
         <View style={styles.help}>
-          <View style={[styles.helpIcon, { backgroundColor: "#0ea5e9" }]}>
+          <View style={[styles.helpIcon, { backgroundColor: "#C23E22" }]}>
             <Feather name="plus-square" size={18} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
@@ -254,14 +254,14 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
           </View>
         </View>
         <Pressable style={styles.help} onPress={() => Linking.openURL("tel:1323")} accessibilityRole="button">
-          <View style={[styles.helpIcon, { backgroundColor: "#8b5cf6" }]}>
+          <View style={[styles.helpIcon, { backgroundColor: "#8A6A4F" }]}>
             <Feather name="heart" size={18} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.helpTitle}>สายด่วนสุขภาพจิต 1323</Text>
             <Text style={styles.helpText}>ถ้าช่วงเลิกทำให้เครียด เศร้า หรือรู้สึกไม่ไหว โทรคุยได้ฟรี</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#94a3b8" />
+          <Feather name="chevron-right" size={18} color="#A3ACA5" />
         </Pressable>
         {isPod ? (
           <View style={styles.podNote}>
@@ -302,46 +302,46 @@ const styles = StyleSheet.create({
   wrap: { padding: 20, gap: 14 },
   card: { backgroundColor: "#fff", borderRadius: 20, padding: 16, borderWidth: 1, borderColor: "rgba(0,0,0,0.06)" },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
-  cardTitle: { fontSize: 17, fontWeight: "800", color: "#1e293b" },
-  muted: { fontSize: 13, color: "#64748b", lineHeight: 20, marginBottom: 10 },
-  line: { fontSize: 14, color: "#334155", lineHeight: 22, marginTop: 6 },
-  bold: { fontWeight: "800", color: "#1e293b" },
+  cardTitle: { fontSize: 17, fontWeight: "800", color: "#1C2B26" },
+  muted: { fontSize: 13, color: "#6B776F", lineHeight: 20, marginBottom: 10 },
+  line: { fontSize: 14, color: "#34433C", lineHeight: 22, marginTop: 6 },
+  bold: { fontWeight: "800", color: "#1C2B26" },
   statRow: { flexDirection: "row", gap: 8, marginVertical: 4 },
   stat: { flex: 1, backgroundColor: "#f5f3ff", borderRadius: 14, padding: 10 },
   statN: { fontSize: 22, fontWeight: "900", color: "#6d28d9" },
   statL: { fontSize: 11, color: "#6b7280", marginTop: 2 },
-  inlineBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#7c3aed", paddingHorizontal: 16, paddingVertical: 11, borderRadius: 999, alignSelf: "flex-start" },
+  inlineBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#2E6B57", paddingHorizontal: 16, paddingVertical: 11, borderRadius: 999, alignSelf: "flex-start" },
   inlineBtnText: { color: "#fff", fontWeight: "800", fontSize: 14 },
-  ghostBtn: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: 999, borderWidth: 1, borderColor: "#cbd5e1", justifyContent: "center" },
-  ghostBtnText: { color: "#475569", fontWeight: "700" },
+  ghostBtn: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: 999, borderWidth: 1, borderColor: "#D8D2C4", justifyContent: "center" },
+  ghostBtnText: { color: "#4E5B55", fontWeight: "700" },
   reason: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff1f2", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 },
-  reasonText: { flex: 1, fontSize: 15, color: "#1e293b", fontWeight: "600" },
+  reasonText: { flex: 1, fontSize: 15, color: "#1C2B26", fontWeight: "600" },
   addRow: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 2 },
-  input: { flex: 1, backgroundColor: "#f8fafc", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderWidth: 1, borderColor: "#e2e8f0", color: "#1e293b" },
+  input: { flex: 1, backgroundColor: "#FAF6EE", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderWidth: 1, borderColor: "#E6DFD0", color: "#1C2B26" },
   addBtn: { width: 42, height: 42, borderRadius: 12, backgroundColor: "#e11d48", alignItems: "center", justifyContent: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: "#f1f5f9", borderWidth: 1, borderColor: "#e2e8f0" },
-  chipOn: { backgroundColor: "#0f766e", borderColor: "#0f766e" },
-  chipText: { fontSize: 12, color: "#475569", fontWeight: "600" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: "#EFE8DA", borderWidth: 1, borderColor: "#E6DFD0" },
+  chipOn: { backgroundColor: "#1F4D3F", borderColor: "#1F4D3F" },
+  chipText: { fontSize: 12, color: "#4E5B55", fontWeight: "600" },
   chipTextOn: { color: "#fff" },
-  planRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#f0fdfa", borderRadius: 12, padding: 12, marginBottom: 8 },
-  planText: { fontSize: 14, color: "#334155" },
-  planThen: { fontSize: 14, color: "#0f766e", fontWeight: "700", marginTop: 2 },
-  builder: { backgroundColor: "#f8fafc", borderRadius: 14, padding: 12, marginTop: 4 },
-  builderLabel: { fontSize: 14, fontWeight: "800", color: "#1e293b" },
+  planRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#F6F0E4", borderRadius: 12, padding: 12, marginBottom: 8 },
+  planText: { fontSize: 14, color: "#34433C" },
+  planThen: { fontSize: 14, color: "#1F4D3F", fontWeight: "700", marginTop: 2 },
+  builder: { backgroundColor: "#FAF6EE", borderRadius: 14, padding: 12, marginTop: 4 },
+  builderLabel: { fontSize: 14, fontWeight: "800", color: "#1C2B26" },
   addPlan: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10 },
-  addPlanText: { color: "#0f766e", fontWeight: "800", fontSize: 14 },
+  addPlanText: { color: "#1F4D3F", fontWeight: "800", fontSize: 14 },
   phase: { flexDirection: "row", gap: 12 },
   phaseRail: { width: 14, alignItems: "center" },
   phaseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#fdba74", marginTop: 5 },
   phaseLine: { flex: 1, width: 2, backgroundColor: "#fed7aa", marginTop: 4 },
-  phaseWhen: { fontSize: 14, fontWeight: "800", color: "#1e293b" },
-  phaseWhat: { fontSize: 13, color: "#475569", lineHeight: 20, marginTop: 2 },
-  help: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#f1f5f9" },
+  phaseWhen: { fontSize: 14, fontWeight: "800", color: "#1C2B26" },
+  phaseWhat: { fontSize: 13, color: "#4E5B55", lineHeight: 20, marginTop: 2 },
+  help: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#EFE8DA" },
   helpIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  helpTitle: { fontSize: 15, fontWeight: "800", color: "#1e293b" },
-  helpText: { fontSize: 13, color: "#475569", lineHeight: 20, marginTop: 2 },
-  helpNote: { fontSize: 12, color: "#94a3b8", lineHeight: 18, marginTop: 6 },
+  helpTitle: { fontSize: 15, fontWeight: "800", color: "#1C2B26" },
+  helpText: { fontSize: 13, color: "#4E5B55", lineHeight: 20, marginTop: 2 },
+  helpNote: { fontSize: 12, color: "#A3ACA5", lineHeight: 18, marginTop: 6 },
   podNote: { flexDirection: "row", gap: 8, backgroundColor: "#fffbeb", padding: 12, borderRadius: 12, marginTop: 6 },
   podText: { flex: 1, fontSize: 13, color: "#92400e", lineHeight: 19 },
 });

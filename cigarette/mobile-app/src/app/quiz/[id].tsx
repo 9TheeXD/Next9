@@ -40,7 +40,7 @@ export default function QuizScreen() {
         <View style={styles.center}>
           <Text style={styles.errorText}>Quiz not found.</Text>
           <Pressable style={styles.backButton} onPress={handleClose}>
-            <Feather name="x" size={20} color="#1e293b" />
+            <Feather name="x" size={20} color="#1C2B26" />
           </Pressable>
         </View>
       </SafeAreaView>
@@ -54,7 +54,7 @@ export default function QuizScreen() {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
           <Pressable onPress={handleClose} style={styles.backButton} accessibilityRole="button" accessibilityLabel="ปิด">
-            <Feather name="x" size={20} color="#64748b" />
+            <Feather name="x" size={20} color="#6B776F" />
           </Pressable>
           <Text style={styles.headerTitle}>แบบทดสอบ</Text>
           <View style={styles.progressContainer}>
@@ -169,7 +169,7 @@ export default function QuizScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
         <Pressable onPress={handleClose} style={styles.backButton}>
-          <Feather name="x" size={20} color="#64748b" />
+          <Feather name="x" size={20} color="#6B776F" />
         </Pressable>
         <Text style={styles.headerTitle}>{quiz.title}</Text>
         <View style={styles.progressContainer}>
@@ -186,20 +186,20 @@ export default function QuizScreen() {
 
         <View style={styles.optionsContainer}>
           {question.options.map((opt, idx) => {
-            let bgColor = "#f0fdfa";
+            let bgColor = "#F6F0E4";
             let borderColor = "rgba(0,0,0,0.1)";
 
             if (isAnswered) {
               if (idx === question.correctAnswerIndex) {
                 bgColor = "rgba(52,211,153,0.15)";
-                borderColor = "#34d399";
+                borderColor = "#7FB58A";
               } else if (idx === selectedOption) {
                 bgColor = "rgba(248,113,113,0.15)";
-                borderColor = "#f87171";
+                borderColor = "#E27468";
               }
             } else if (idx === selectedOption) {
-              bgColor = "rgba(56,189,248,0.2)";
-              borderColor = "#38bdf8";
+              bgColor = "rgba(217,72,43,0.2)";
+              borderColor = "#D9482B";
             }
 
             return (
@@ -223,7 +223,7 @@ export default function QuizScreen() {
             <Text
               style={[
                 styles.resultTitle,
-                { color: isCorrect ? "#34d399" : "#f87171" },
+                { color: isCorrect ? "#7FB58A" : "#E27468" },
               ]}
             >
               {isCorrect ? "Correct!" : "Not quite!"}
@@ -253,10 +253,10 @@ export default function QuizScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  errorText: { fontSize: 18, color: "#1e293b", marginBottom: 16 },
-  button: { paddingVertical: 14, paddingHorizontal: 32, backgroundColor: "#38bdf8", borderRadius: 16 },
+  errorText: { fontSize: 18, color: "#1C2B26", marginBottom: 16 },
+  button: { paddingVertical: 14, paddingHorizontal: 32, backgroundColor: "#D9482B", borderRadius: 16 },
   buttonText: { fontSize: 16, fontWeight: "700", color: "#ffffff" },
 
   header: {
@@ -269,16 +269,16 @@ const styles = StyleSheet.create({
     borderBottomColor: "rgba(0,0,0,0.08)",
   },
   backButton: { padding: 8 },
-  headerTitle: { fontSize: 16, fontWeight: "700", color: "#1e293b" },
+  headerTitle: { fontSize: 16, fontWeight: "700", color: "#1C2B26" },
   progressContainer: { padding: 8 },
-  progressText: { fontSize: 14, fontWeight: "600", color: "#7dd3fc" },
+  progressText: { fontSize: 14, fontWeight: "600", color: "#F0866B" },
 
   scroll: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 40 },
   questionCard: {
     marginBottom: 32,
   },
-  questionText: { fontSize: 22, fontWeight: "700", color: "#1e293b", lineHeight: 30 },
+  questionText: { fontSize: 22, fontWeight: "700", color: "#1C2B26", lineHeight: 30 },
   
   optionsContainer: { gap: 12 },
   optionButton: {
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
   },
-  optionText: { fontSize: 16, color: "#1e293b", fontWeight: "500" },
+  optionText: { fontSize: 16, color: "#1C2B26", fontWeight: "500" },
 
   explanationCard: {
     marginTop: 32,
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(0,0,0,0.04)",
   },
   nextButton: {
-    backgroundColor: "#38bdf8",
+    backgroundColor: "#D9482B",
     paddingVertical: 16,
     borderRadius: 16,
     alignItems: "center",
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   nextButtonText: { fontSize: 16, fontWeight: "700", color: "#ffffff" },
 
   emojiIcon: { fontSize: 64, marginBottom: 24 },
-  title: { fontSize: 28, fontWeight: "800", color: "#1e293b", marginBottom: 12 },
-  scoreText: { fontSize: 20, fontWeight: "700", color: "#34d399", marginBottom: 8 },
-  subtitle: { fontSize: 15, color: "#475569", textAlign: "center", marginBottom: 32 },
+  title: { fontSize: 28, fontWeight: "800", color: "#1C2B26", marginBottom: 12 },
+  scoreText: { fontSize: 20, fontWeight: "700", color: "#7FB58A", marginBottom: 8 },
+  subtitle: { fontSize: 15, color: "#4E5B55", textAlign: "center", marginBottom: 32 },
 });

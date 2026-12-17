@@ -40,13 +40,13 @@ export default function WeeklyQuests() {
       </View>
       
       {isClaimed ? (
-        <Feather name="check-circle" size={28} color="#34d399" />
+        <Feather name="check-circle" size={28} color="#7FB58A" />
       ) : isMet ? (
         <Pressable style={styles.claimButton} onPress={onClaim}>
           <Text style={styles.claimButtonText}>รับรางวัล</Text>
         </Pressable>
       ) : (
-        <CircularProgress size={28} strokeWidth={3} progress={progressPercent} color="#7dd3fc" unfilledColor="rgba(0,0,0,0.1)" />
+        <CircularProgress size={28} strokeWidth={3} progress={progressPercent} color="#F0866B" unfilledColor="rgba(0,0,0,0.1)" />
       )}
     </View>
   );
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#1e293b',
+    color: '#1C2B26',
   },
   missionCard: {
     flexDirection: 'row',
@@ -135,12 +135,12 @@ const styles = StyleSheet.create({
   missionName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1e293b',
+    color: '#1C2B26',
     marginBottom: 4,
   },
   missionDesc: {
     fontSize: 13,
-    color: '#64748b',
+    color: '#6B776F',
     marginBottom: 6,
   },
   missionReward: {
@@ -155,11 +155,11 @@ const styles = StyleSheet.create({
   },
   progressTextInline: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#A3ACA5',
     fontWeight: '600',
   },
   claimButton: {
-    backgroundColor: '#34d399',
+    backgroundColor: '#7FB58A',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,

@@ -11,7 +11,7 @@ import VoiceMessages from "@/components/VoiceMessages";
 type View_ = "MENU" | "GAME" | "VOICE_MSG";
 
 const TAB_BAR = {
-  backgroundColor: "#f0fdfa",
+  backgroundColor: "#F6F0E4",
   borderTopColor: "rgba(0,0,0,0.04)",
   borderTopWidth: 1,
   height: 65,
@@ -84,7 +84,7 @@ export default function GamesScreen() {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.subViewHeader}>
           <Pressable onPress={() => changeView("MENU")} style={styles.backButton} accessibilityRole="button">
-            <Feather name="chevron-left" size={22} color="#0f766e" />
+            <Feather name="chevron-left" size={22} color="#1F4D3F" />
             <Text style={styles.backButtonText}>กลับ</Text>
           </Pressable>
           <Text style={styles.subViewTitle}>ข้อความให้กำลังใจ</Text>
@@ -115,13 +115,13 @@ export default function GamesScreen() {
         <Text style={styles.sectionHeader}>อื่นๆ</Text>
         <Pressable style={styles.card} onPress={() => { playClick(); changeView("VOICE_MSG"); }} accessibilityRole="button">
           <View style={[styles.icon, { backgroundColor: "rgba(16,185,129,0.15)" }]}>
-            <Feather name="mic" size={22} color="#10b981" />
+            <Feather name="mic" size={22} color="#3F8F66" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>ข้อความให้กำลังใจ</Text>
             <Text style={styles.cardDesc}>ฟังเสียงให้กำลังใจ</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#94a3b8" />
+          <Feather name="chevron-right" size={18} color="#A3ACA5" />
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -129,17 +129,17 @@ export default function GamesScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
+  safeArea: { flex: 1, backgroundColor: "#F6F0E4" },
   scrollContent: { padding: 20, paddingBottom: 48 },
-  title: { fontSize: 26, fontWeight: "800", color: "#1e293b", marginTop: 4 },
-  subtitle: { fontSize: 14, color: "#475569", marginTop: 6, lineHeight: 21 },
-  sectionHeader: { fontSize: 18, fontWeight: "800", color: "#1e293b", marginTop: 26, marginBottom: 12 },
+  title: { fontSize: 26, fontWeight: "800", color: "#1C2B26", marginTop: 4 },
+  subtitle: { fontSize: 14, color: "#4E5B55", marginTop: 6, lineHeight: 21 },
+  sectionHeader: { fontSize: 18, fontWeight: "800", color: "#1C2B26", marginTop: 26, marginBottom: 12 },
   card: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 16, backgroundColor: "#fff", borderWidth: 1, borderColor: "rgba(0,0,0,0.06)", gap: 14 },
   icon: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: "#1e293b" },
-  cardDesc: { fontSize: 12, color: "#64748b", marginTop: 3 },
+  cardTitle: { fontSize: 15, fontWeight: "700", color: "#1C2B26" },
+  cardDesc: { fontSize: 12, color: "#6B776F", marginTop: 3 },
   subViewHeader: { flexDirection: "row", alignItems: "center", padding: 12, borderBottomWidth: 1, borderBottomColor: "rgba(0,0,0,0.08)" },
   backButton: { flexDirection: "row", alignItems: "center", padding: 6 },
-  backButtonText: { color: "#0f766e", fontSize: 16, fontWeight: "700" },
-  subViewTitle: { color: "#1e293b", fontSize: 18, fontWeight: "800", marginLeft: 10 },
+  backButtonText: { color: "#1F4D3F", fontSize: 16, fontWeight: "700" },
+  subViewTitle: { color: "#1C2B26", fontSize: 18, fontWeight: "800", marginLeft: 10 },
 });

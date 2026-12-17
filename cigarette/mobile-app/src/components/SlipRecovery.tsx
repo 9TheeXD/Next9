@@ -82,7 +82,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
                 accessibilityRole="button"
                 accessibilityState={{ selected: trigger === t.id }}
               >
-                <Feather name={t.icon as any} size={14} color={trigger === t.id ? "#1e1b4b" : "#e2e8f0"} />
+                <Feather name={t.icon as any} size={14} color={trigger === t.id ? "#12241E" : "#E6DFD0"} />
                 <Text style={[styles.chipText, trigger === t.id && styles.chipTextOn]}>{t.label}</Text>
               </Pressable>
             ))}
@@ -106,9 +106,9 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
                 accessibilityRole="button"
                 accessibilityState={{ selected: action === a.id }}
               >
-                <Feather name={a.icon as any} size={18} color={action === a.id ? "#5eead4" : "#94a3b8"} />
+                <Feather name={a.icon as any} size={18} color={action === a.id ? "#A8CBA6" : "#A3ACA5"} />
                 <Text style={styles.optionText}>{a.label}</Text>
-                {action === a.id ? <Feather name="check-circle" size={18} color="#5eead4" /> : null}
+                {action === a.id ? <Feather name="check-circle" size={18} color="#A8CBA6" /> : null}
               </Pressable>
             ))}
           </View>
@@ -121,7 +121,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
       {step === 3 && (
         <View>
           <View style={[styles.hug, { backgroundColor: "rgba(94,234,212,0.15)" }]}>
-            <Feather name="sunrise" size={34} color="#5eead4" />
+            <Feather name="sunrise" size={34} color="#A8CBA6" />
           </View>
           <Text style={styles.h1}>เริ่มใหม่ตั้งแต่ตอนนี้</Text>
           {trigger && action ? (
@@ -194,8 +194,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.15)",
   },
   chipOn: { backgroundColor: "#c7d2fe", borderColor: "#c7d2fe" },
-  chipText: { color: "#e2e8f0", fontSize: 14, fontWeight: "600" },
-  chipTextOn: { color: "#1e1b4b" },
+  chipText: { color: "#E6DFD0", fontSize: 14, fontWeight: "600" },
+  chipTextOn: { color: "#12241E" },
   option: {
     flexDirection: "row",
     alignItems: "center",
@@ -206,13 +206,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.1)",
   },
-  optionOn: { borderColor: "#5eead4", backgroundColor: "rgba(94,234,212,0.1)" },
+  optionOn: { borderColor: "#A8CBA6", backgroundColor: "rgba(94,234,212,0.1)" },
   optionText: { flex: 1, color: "#fff", fontSize: 15, fontWeight: "600" },
   primary: { backgroundColor: "#6366f1", paddingVertical: 16, borderRadius: 999, alignItems: "center", marginTop: 22 },
   primaryText: { color: "#fff", fontSize: 16, fontWeight: "800" },
   disabled: { opacity: 0.4 },
   planCard: { backgroundColor: "rgba(94,234,212,0.1)", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "rgba(94,234,212,0.35)", marginBottom: 14 },
-  planLabel: { color: "#5eead4", fontSize: 12, fontWeight: "800", marginBottom: 4 },
+  planLabel: { color: "#A8CBA6", fontSize: 12, fontWeight: "800", marginBottom: 4 },
   planText: { color: "#fff", fontSize: 17, lineHeight: 26 },
   bold: { fontWeight: "800" },
   tip: { flexDirection: "row", gap: 10 },

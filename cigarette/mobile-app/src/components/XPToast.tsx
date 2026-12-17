@@ -52,7 +52,7 @@ export default function XPToast() {
   return (
     <Animated.View style={[styles.container, { opacity, transform: [{ translateY }] }]}>
       <View style={styles.iconContainer}>
-        <Feather name="star" size={24} color="#f59e0b" />
+        <Feather name="star" size={24} color="#E9A23B" />
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.amountText}>+{activeToast.amount} พลังใจ</Text>
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   },
   messageText: {
     fontSize: 13,
-    color: '#475569', // Dark gray for readability
+    color: '#4E5B55', // Dark gray for readability
     lineHeight: 18,
   },
 });

@@ -70,7 +70,7 @@ export default function DailyTracker({
     borderColor: interpolateColor(
       colorProgress.value,
       [0, 0.5, 1],
-      ["#10b981", "#f59e0b", "#ef4444"]
+      ["#3F8F66", "#E9A23B", "#C93B2E"]
     ),
   }));
 
@@ -137,7 +137,7 @@ export default function DailyTracker({
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Feather name="activity" size={28} color="#38bdf8" />
+          <Feather name="activity" size={28} color="#D9482B" />
           <Text style={styles.title}>ตัวติดตามวันนี้</Text>
         </View>
         <Text style={styles.subtitle}>
@@ -157,7 +157,7 @@ export default function DailyTracker({
           <View style={styles.counterInner}>
             <Text style={styles.counterLabel}>{smokingType === "POD" ? "จำนวนพัฟ (Pod)" : "จำนวนบุหรี่"}</Text>
             {isLoading ? (
-              <ActivityIndicator size="large" color="#38bdf8" style={{ marginVertical: 10 }} />
+              <ActivityIndicator size="large" color="#D9482B" style={{ marginVertical: 10 }} />
             ) : (
               <Text style={styles.counterNumber}>{count}</Text>
             )}
@@ -253,12 +253,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#1e293b",
+    color: "#1C2B26",
     letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 14,
-    color: "#475569",
+    color: "#4E5B55",
     marginTop: 4,
   },
   counterWrapper: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   },
   counterLabel: {
     fontSize: 12,
-    color: "#475569",
+    color: "#4E5B55",
     fontWeight: "600",
     textTransform: "uppercase",
     letterSpacing: 1.5,
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   counterNumber: {
     fontSize: 72,
     fontWeight: "900",
-    color: "#1e293b",
+    color: "#1C2B26",
     lineHeight: 84,
   },
   counterToday: {
@@ -320,12 +320,12 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   decrementButton: {
-    backgroundColor: "#ef4444",
+    backgroundColor: "#C93B2E",
     borderWidth: 0,
     borderColor: "transparent",
   },
   incrementButton: {
-    backgroundColor: "#10b981",
+    backgroundColor: "#3F8F66",
     borderWidth: 0,
     borderColor: "transparent",
   },
@@ -354,8 +354,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 48,
     borderRadius: 16,
-    backgroundColor: "#38bdf8",
-    shadowColor: "#38bdf8",
+    backgroundColor: "#D9482B",
+    shadowColor: "#D9482B",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
@@ -382,20 +382,20 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 18,
     borderRadius: 20,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.08)",
   },
   quickPillActive: {
-    backgroundColor: "rgba(56,189,248,0.2)",
-    borderColor: "rgba(56,189,248,0.4)",
+    backgroundColor: "rgba(217,72,43,0.2)",
+    borderColor: "rgba(217,72,43,0.4)",
   },
   quickPillText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#475569",
+    color: "#4E5B55",
   },
   quickPillTextActive: {
-    color: "#7dd3fc",
+    color: "#F0866B",
   },
 });

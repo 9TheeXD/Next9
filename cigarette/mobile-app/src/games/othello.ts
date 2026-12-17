@@ -122,7 +122,7 @@ class Othello extends TurnDuel<number[]> {
       this.flipT[j] = -k * 0.05;
     });
     this.env.sfx.tone({ freq: 260, dur: 0.06, vol: 0.09, type: "triangle" });
-    f.forEach((_, k) => this.env.sfx.tone({ freq: pentatonic(k + 3), dur: 0.05, vol: 0.03, delay: 0.05 + k * 0.05 }));
+    f.forEach((_, k) => this.env.sfx.tone({ freq: pentatonic(k + 3), dur: 0.05, vol: 0.07, delay: 0.05 + k * 0.05 }));
     const opp: Side = side === 1 ? 2 : 1;
     if (movesFor(this.cells, opp).length) return this.endMove(opp);
     if (movesFor(this.cells, side).length) {
@@ -359,14 +359,41 @@ class Othello extends TurnDuel<number[]> {
       c.arc(b.x + ((this.last % N) + 0.5) * cs, b.y + (Math.floor(this.last / N) + 0.5) * cs, 3.5, 0, TAU);
       c.fill();
     }
-    // Legal move hints for the person
+    // Legal move hints for the person: a pulsing ring with how many discs the move flips
     if (this.state === "play" && !this.winner && !this.isBotTurn()) {
+      const pulse = 1 + 0.12 * Math.sin(this.time * 5);
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.font = `800 ${Math.round(cs * 0.26)}px ${FONT_DISPLAY}`;
       for (const m of movesFor(this.cells, this.turn)) {
-        c.fillStyle = this.turn === 1 ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.35)";
+        const x = b.x + ((m % N) + 0.5) * cs;
+        const y = b.y + (Math.floor(m / N) + 0.5) * cs;
+        const dark = this.turn === 1;
+        c.fillStyle = dark ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.3)";
         c.beginPath();
-        c.arc(b.x + ((m % N) + 0.5) * cs, b.y + (Math.floor(m / N) + 0.5) * cs, cs * 0.13, 0, TAU);
+        c.arc(x, y, cs * 0.3 * pulse, 0, TAU);
         c.fill();
+        c.strokeStyle = dark ? "rgba(0,0,0,0.6)" : "rgba(255,255,255,0.8)";
+        c.lineWidth = 2;
+        c.stroke();
+        c.fillStyle = dark ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.75)";
+        c.fillText(`+${flips(this.cells, m, this.turn).length}`, x, y + 1);
       }
+      c.textAlign = "center";
+    }
+    // Rule reminder and what to do now
+    if (this.state === "play" && !this.winner) {
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      // One line under the board (the toolbar sits below it): the action and the rule take turns
+      c.font = `700 13px ${FONT_DISPLAY}`;
+      c.fillStyle = "rgba(255,255,255,0.9)";
+      const msg = this.isBotTurn()
+        ? "รอบอทวางหมาก…"
+        : Math.floor(this.time / 3.5) % 2
+          ? "วางหมากให้คร่อมหมากอีกฝ่ายเพื่อพลิก"
+          : "แตะวงที่มีเลข + เพื่อวางหมาก (เลข = จำนวนที่พลิก)";
+      c.fillText(msg, b.x + b.w / 2, b.y + b.h + 33, b.w);
     }
     if (this.noteT > 0) {
       c.font = `700 16px ${FONT_DISPLAY}`;

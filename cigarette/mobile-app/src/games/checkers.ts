@@ -4,7 +4,7 @@
 
 import type { GameDefinition, GameEnv } from "./engine/types";
 import { TurnDuel, type Side } from "./engine/turnduel";
-import { clamp, roundRectPath, TAU, ease, FONT_DISPLAY, makeSprite } from "./engine/fx";
+import { clamp, roundRectPath, TAU, ease, FONT_DISPLAY, makeSprite, glow } from "./engine/fx";
 import { renderScale } from "./engine/quality";
 import { pentatonic } from "./engine/audio";
 
@@ -220,8 +220,52 @@ class Checkers extends TurnDuel<St> {
     this.endMove(opp);
   }
 
+  private hint: Mv | null = null;
+  private idleT = 0;
+
+  /** The move to suggest: a capture if one is forced, else the one the evaluation likes best. */
+  private suggest(): Mv | null {
+    const all = gen(this.cells, this.turn);
+    if (!all.length) return null;
+    if (all[0].caps.length) return all.slice().sort((a, b) => b.caps.length - a.caps.length)[0];
+    let best = all[0];
+    let bs = -1e9;
+    for (const m of all) {
+      const t = this.cells.slice();
+      apply(t, m);
+      const v = this.evaluate(t, this.turn) + Math.random() * 0.1;
+      if (v > bs) {
+        bs = v;
+        best = m;
+      }
+    }
+    return best;
+  }
+
+  private hintPill() {
+    const b = this.board;
+    return { x: b.x + b.w - 62, y: b.y + b.h + 22, w: 62, h: 24 };
+  }
+
+  private tickHint(dt: number) {
+    const mine = this.state === "play" && !this.winner && !this.isBotTurn() && !this.anim;
+    this.idleT = mine ? this.idleT + dt : 0;
+    if (!mine) this.hint = null;
+    else if (this.idleT > 7 && !this.hint && this.sel < 0) this.hint = this.suggest(); // stuck: show it unasked
+  }
+
   tapBoard(x: number, y: number) {
     if (this.anim) return;
+    const hp = this.hintPill();
+    if (x >= hp.x && x <= hp.x + hp.w && y >= hp.y && y <= hp.y + hp.h) {
+      this.hint = this.suggest();
+      this.sel = -1;
+      this.targets = [];
+      this.env.sfx.tone({ freq: 700, dur: 0.08, vol: 0.09, glideTo: 880 });
+      return;
+    }
+    this.idleT = 0;
+    this.hint = null;
     const b = this.board;
     let c = Math.floor((x - b.x) / this.cs);
     let r = Math.floor((y - b.y) / this.cs);
@@ -238,7 +282,7 @@ class Checkers extends TurnDuel<St> {
     if (mine.length) {
       this.sel = i;
       this.targets = mine;
-      this.env.sfx.tone({ freq: 520, dur: 0.04, vol: 0.04 });
+      this.env.sfx.tone({ freq: 520, dur: 0.05, vol: 0.09 });
     } else {
       if (sideOf(this.cells[i]) === this.turn && all.some((m) => m.caps.length)) {
         this.note = "ต้องกินก่อน! (บังคับกิน)";
@@ -315,6 +359,7 @@ class Checkers extends TurnDuel<St> {
       if (this.anim.t >= this.anim.m.path.length) this.anim = null;
     }
     this.noteT = Math.max(0, this.noteT - dt);
+    this.tickHint(dt);
   }
 
   swatch(c: CanvasRenderingContext2D, x: number, y: number, r: number, side: Side) {
@@ -433,6 +478,15 @@ class Checkers extends TurnDuel<St> {
       const p = this.pos(this.sel);
       c.fillStyle = "rgba(56,189,248,0.4)";
       c.fillRect(p.x - cs / 2, p.y - cs / 2, cs, cs);
+    } else if (movable.length) {
+      // Nothing picked yet: every piece that can move breathes, so the player sees what to touch
+      const seen = new Set<number>();
+      for (const m of movable) {
+        if (seen.has(m.from)) continue;
+        seen.add(m.from);
+        const p = this.pos(m.from);
+        glow(c, p.x, p.y, cs * (0.62 + 0.1 * Math.sin(this.time * 4)), forced ? "#facc15" : "#38bdf8", 0.35 + 0.2 * Math.sin(this.time * 4));
+      }
     }
 
     const anim = this.anim;
@@ -461,9 +515,11 @@ class Checkers extends TurnDuel<St> {
     }
     for (const m of this.targets) {
       const q = this.pos(m.path[m.path.length - 1]);
-      c.fillStyle = m.caps.length ? "rgba(239,68,68,0.6)" : "rgba(34,197,94,0.6)";
+      const pulse = 1 + 0.18 * Math.sin(this.time * 6);
+      glow(c, q.x, q.y, cs * 0.5 * pulse, m.caps.length ? "#ef4444" : "#22c55e", 0.55);
+      c.fillStyle = m.caps.length ? "rgba(239,68,68,0.9)" : "rgba(34,197,94,0.9)";
       c.beginPath();
-      c.arc(q.x, q.y, cs * 0.16, 0, TAU);
+      c.arc(q.x, q.y, cs * 0.16 * pulse, 0, TAU);
       c.fill();
       if (m.path.length > 1)
         for (const s of m.path.slice(0, -1)) {
@@ -472,6 +528,54 @@ class Checkers extends TurnDuel<St> {
           c.arc(qq.x, qq.y, cs * 0.08, 0, TAU);
           c.fill();
         }
+    }
+    if (this.hint) {
+      // Arrow from the suggested piece to where it should land
+      const m = this.hint;
+      const pts = [m.from, ...m.path].map((i) => this.pos(i));
+      const bob = 0.6 + 0.4 * Math.sin(this.time * 7);
+      c.strokeStyle = `rgba(250,204,21,${bob})`;
+      c.fillStyle = `rgba(250,204,21,${bob})`;
+      c.lineWidth = 5;
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.beginPath();
+      pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)));
+      c.stroke();
+      const a = pts[pts.length - 2];
+      const e = pts[pts.length - 1];
+      const ang = Math.atan2(e.y - a.y, e.x - a.x);
+      c.beginPath();
+      c.moveTo(e.x, e.y);
+      c.lineTo(e.x - Math.cos(ang - 0.5) * cs * 0.34, e.y - Math.sin(ang - 0.5) * cs * 0.34);
+      c.lineTo(e.x - Math.cos(ang + 0.5) * cs * 0.34, e.y - Math.sin(ang + 0.5) * cs * 0.34);
+      c.closePath();
+      c.fill();
+    }
+    // Status line: always says what to do next
+    if (this.state === "play" && !this.winner) {
+      const hp = this.hintPill();
+      let msg = "";
+      if (this.isBotTurn() || this.anim) msg = "รอบอทเดิน…";
+      else if (this.sel >= 0) msg = this.targets[0]?.caps.length ? "แตะจุดแดงเพื่อกิน!" : "เลือกจุดที่จะเดิน (จุดเขียว)";
+      else msg = forced ? "ต้องกินต่อ! แตะหมากที่เรืองแสง" : "เลือกหมากของคุณ (ตัวที่เรืองแสง)";
+      c.font = `700 13px ${FONT_DISPLAY}`;
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.fillStyle = forced && !this.isBotTurn() ? "#fde047" : "rgba(255,255,255,0.85)";
+      c.fillText(msg, b.x, hp.y + hp.h / 2, b.w - hp.w - 8);
+      if (!this.isBotTurn() && !this.anim) {
+        c.fillStyle = "rgba(250,204,21,0.18)";
+        roundRectPath(c, hp.x, hp.y, hp.w, hp.h, 12);
+        c.fill();
+        c.strokeStyle = "rgba(250,204,21,0.7)";
+        c.lineWidth = 1.5;
+        c.stroke();
+        c.fillStyle = "#fde68a";
+        c.textAlign = "center";
+        c.fillText("แนะนำ", hp.x + hp.w / 2, hp.y + hp.h / 2);
+      }
+      c.textAlign = "left";
     }
     if (this.noteT > 0) {
       c.font = `700 15px ${FONT_DISPLAY}`;

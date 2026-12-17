@@ -28,7 +28,7 @@ type Step = "rate" | "tools" | "game" | "move" | "reasons" | "talk" | "after" | 
 const WAVE_SECONDS = 300;
 
 function strengthColor(n: number) {
-  const stops = ["#34d399", "#a3e635", "#facc15", "#fb923c", "#f87171"];
+  const stops = ["#7FB58A", "#a3e635", "#facc15", "#fb923c", "#E27468"];
   return stops[Math.min(4, Math.floor((n - 1) / 2))];
 }
 
@@ -113,7 +113,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <LinearGradient colors={["#0b1027", "#1e1b4b", "#0f3b47"]} style={styles.root}>
+    <LinearGradient colors={["#0B1613", "#12241E", "#1B3D33"]} style={styles.root}>
       <View style={styles.top}>
         <Pressable onPress={close} style={styles.close} accessibilityRole="button" accessibilityLabel="ปิด">
           <Feather name="x" size={22} color="#fff" />
@@ -148,7 +148,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                     accessibilityRole="button"
                     accessibilityState={{ selected: trigger === t.id }}
                   >
-                    <Feather name={t.icon as any} size={13} color={trigger === t.id ? "#1e1b4b" : "#cbd5e1"} />
+                    <Feather name={t.icon as any} size={13} color={trigger === t.id ? "#12241E" : "#D8D2C4"} />
                     <Text style={[styles.chipText, trigger === t.id && styles.chipTextOn]}>{t.label}</Text>
                   </Pressable>
                 ))}
@@ -179,7 +179,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               <Text style={styles.h2}>เลือกสิ่งที่จะทำตอนนี้</Text>
               <ToolCard
                 icon="grid"
-                color="#8b5cf6"
+                color="#8A6A4F"
                 title="เล่นเกม 3 นาที"
                 desc="กดเพื่อเล่นเกมต่อบล็อก (มีงานวิจัยว่าช่วย) หรือเลือกเกมอื่นด้านล่าง"
                 onPress={() => {
@@ -208,7 +208,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="wind"
-                color="#f59e0b"
+                color="#E9A23B"
                 title="หายใจช้าๆ 2 นาที"
                 desc="หายใจเข้า 4 ออก 6 ร่างกายจะสงบลง"
                 onPress={() => {
@@ -219,7 +219,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="activity"
-                color="#14b8a6"
+                color="#2E7A5C"
                 title="ขยับร่างกาย 4 นาที"
                 desc="6 ท่าง่ายๆ ทำในห้องได้ ออกกำลังสั้นๆ ช่วยลดความอยาก"
                 onPress={() => {
@@ -229,7 +229,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="heart"
-                color="#f43f5e"
+                color="#C93B52"
                 title="เหตุผลที่ฉันอยากเลิก"
                 desc="อ่านทวนสิ่งที่สำคัญกับคุณ"
                 onPress={() => {
@@ -239,7 +239,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               />
               <ToolCard
                 icon="phone"
-                color="#0ea5e9"
+                color="#C23E22"
                 title="คุยกับใครสักคน"
                 desc="สายเลิกบุหรี่ 1600 · คนสนิท · ครอบครัว"
                 onPress={() => {
@@ -420,7 +420,7 @@ function UrgeWave({ seconds }: { seconds: number }) {
           <SvgGradient id="wv" x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0" stopColor="#fb923c" />
             <Stop offset="0.3" stopColor="#f472b6" />
-            <Stop offset="1" stopColor="#5eead4" />
+            <Stop offset="1" stopColor="#A8CBA6" />
           </SvgGradient>
         </Defs>
         <Path d={`${d} L ${W} ${H} L 0 ${H} Z`} fill="rgba(94,234,212,0.08)" />
@@ -456,7 +456,7 @@ function ToolCard({ icon, color, title, desc, onPress, extra }: { icon: string; 
 function QuickTip({ icon, text, onPress, active }: { icon: string; text: string; onPress: () => void; active: boolean }) {
   return (
     <Pressable onPress={onPress} style={[styles.quick, active && styles.quickOn]} accessibilityRole="button" accessibilityState={{ selected: active }}>
-      <Feather name={(active ? "check" : icon) as any} size={16} color={active ? "#5eead4" : "#e2e8f0"} />
+      <Feather name={(active ? "check" : icon) as any} size={16} color={active ? "#A8CBA6" : "#E6DFD0"} />
       <Text style={styles.quickText}>{text}</Text>
     </Pressable>
   );
@@ -503,7 +503,7 @@ function Reasons({ plan, onChange, onBack }: { plan: QuitPlan | null; onChange: 
       <View style={[styles.chips, { marginTop: 12 }]}>
         {REASON_IDEAS.filter((r) => !reasons.includes(r)).map((r) => (
           <Pressable key={r} style={styles.chip} onPress={() => add(r)} accessibilityRole="button">
-            <Feather name="plus" size={12} color="#cbd5e1" />
+            <Feather name="plus" size={12} color="#D8D2C4" />
             <Text style={styles.chipText}>{r}</Text>
           </Pressable>
         ))}
@@ -521,7 +521,7 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
   const mins = Math.max(1, Math.round(seconds / 60));
   return (
     <View style={{ alignItems: "center" }}>
-      <View style={[styles.resultBadge, { backgroundColor: dropped ? "#14b8a6" : "#6366f1" }]}>
+      <View style={[styles.resultBadge, { backgroundColor: dropped ? "#2E7A5C" : "#6366f1" }]}>
         <Feather name={dropped ? "trending-down" : "anchor"} size={40} color="#fff" />
       </View>
       <Text style={styles.h1c}>{dropped ? "คุณผ่านมันมาได้!" : "คุณยังไม่ได้สูบ และนั่นสำคัญที่สุด"}</Text>
@@ -574,14 +574,14 @@ const styles = StyleSheet.create({
   scale: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   scaleItem: { width: "18%", aspectRatio: 1, maxWidth: 58, borderRadius: 999, borderWidth: 2, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.04)" },
   scaleText: { color: "#fff", fontSize: 18, fontWeight: "800" },
-  scaleTextOn: { color: "#0b1027" },
+  scaleTextOn: { color: "#0B1613" },
   scaleLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
   scaleLabel: { color: "rgba(255,255,255,0.55)", fontSize: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   chipOn: { backgroundColor: "#c7d2fe", borderColor: "#c7d2fe" },
-  chipText: { color: "#e2e8f0", fontSize: 13, fontWeight: "600" },
-  chipTextOn: { color: "#1e1b4b" },
+  chipText: { color: "#E6DFD0", fontSize: 13, fontWeight: "600" },
+  chipTextOn: { color: "#12241E" },
   primary: { flexDirection: "row", gap: 8, backgroundColor: "#6366f1", paddingVertical: 16, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: 26 },
   primaryText: { color: "#fff", fontSize: 17, fontWeight: "800" },
   disabled: { opacity: 0.35 },
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
   waveTitle: { color: "#fff", fontSize: 17, fontWeight: "800", marginBottom: 6 },
   waveSub: { color: "rgba(255,255,255,0.7)", fontSize: 13, marginTop: 6, lineHeight: 19 },
   planCard: { backgroundColor: "rgba(94,234,212,0.1)", borderRadius: 16, padding: 14, borderWidth: 1, borderColor: "rgba(94,234,212,0.35)", marginTop: 14 },
-  planLabel: { color: "#5eead4", fontSize: 12, fontWeight: "800", marginBottom: 3 },
+  planLabel: { color: "#A8CBA6", fontSize: 12, fontWeight: "800", marginBottom: 3 },
   planText: { color: "#fff", fontSize: 16, lineHeight: 24 },
   tool: { backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 14 },
@@ -605,8 +605,8 @@ const styles = StyleSheet.create({
   miniText: { color: "#ddd6fe", fontSize: 12, fontWeight: "700" },
   quickRow: { flexDirection: "row", gap: 8, marginTop: 4 },
   quick: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 12, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
-  quickOn: { borderColor: "#5eead4", backgroundColor: "rgba(94,234,212,0.08)" },
-  quickText: { color: "#e2e8f0", fontSize: 12, fontWeight: "600", textAlign: "center" },
+  quickOn: { borderColor: "#A8CBA6", backgroundColor: "rgba(94,234,212,0.08)" },
+  quickText: { color: "#E6DFD0", fontSize: 12, fontWeight: "600", textAlign: "center" },
   talkCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.07)", marginTop: 12 },
   talkTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
   talkSub: { color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 2 },
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   reasonText: { flex: 1, color: "#fff", fontSize: 16, fontWeight: "600", lineHeight: 23 },
   addRow: { flexDirection: "row", gap: 8, alignItems: "center" },
   input: { flex: 1, backgroundColor: "rgba(255,255,255,0.08)", color: "#fff", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 },
-  addBtn: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#f43f5e", alignItems: "center", justifyContent: "center" },
+  addBtn: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#C93B52", alignItems: "center", justifyContent: "center" },
   resultBadge: { width: 90, height: 90, borderRadius: 45, alignItems: "center", justifyContent: "center", marginTop: 12 },
   compare: { flexDirection: "row", alignItems: "center", gap: 26, marginTop: 20, backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 28, paddingVertical: 16, borderRadius: 20 },
   compareItem: { alignItems: "center" },

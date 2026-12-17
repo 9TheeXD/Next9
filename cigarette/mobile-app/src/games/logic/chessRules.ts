@@ -383,15 +383,26 @@ export class Chess {
   }
 
   /**
-   * Pick a move. level 0..3. Lower levels search shallower and add noise so they blunder like
-   * a beginner; the top level searches as deep as the time budget allows.
+   * Pick a move for the bot. level 0..3, about five times weaker than before: shallow search, a lot
+   * of evaluation noise (so it hangs pieces and misses tactics) and, on top, a chance of simply
+   * playing a random legal move. `soft` is the extra-gentle setting for the teach mode.
    */
-  bestMove(level: number): Move | null {
+  bestMove(level: number, soft = false): Move | null {
     const root = this.moves();
     if (!root.length) return null;
-    const maxDepth = [1, 2, 3, 5][level] ?? 2;
-    const budget = [150, 400, 900, 1600][level] ?? 500;
-    const noise = [140, 50, 12, 0][level] ?? 0;
+    const L = Math.max(0, Math.min(3, level));
+    const blunder = soft ? 0.5 : [0.4, 0.28, 0.18, 0.1][L];
+    if (Math.random() < blunder) return root[Math.floor(Math.random() * root.length)];
+    return this.search_(root, [1, 1, 2, 2][L], [60, 100, 220, 320][L], soft ? 500 : [380, 250, 170, 110][L]);
+  }
+
+  /** A good move for the hint button: the old level-2 strength, no noise. */
+  suggest(): Move | null {
+    const root = this.moves();
+    return root.length ? this.search_(root, 3, 600, 0) : null;
+  }
+
+  private search_(root: Move[], maxDepth: number, budget: number, noise: number): Move {
     this.deadline = performance.now() + budget;
     this.stop = false;
     this.nodes = 0;

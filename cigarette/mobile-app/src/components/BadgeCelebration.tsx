@@ -61,11 +61,11 @@ export default function BadgeCelebration({ badge, onClose }: BadgeCelebrationPro
         <Animated.View style={[styles.card, { transform: [{ scale: scaleAnim }] }]}>
           <View style={styles.titleContainer}>
             <Text style={styles.title}>ปลดล็อคความสำเร็จแล้ว! </Text>
-            <Feather name="award" size={18} color="#34d399" />
+            <Feather name="award" size={18} color="#7FB58A" />
           </View>
           
           <View style={styles.iconContainer}>
-            <Feather name={getBadgeFeatherIcon(badge.iconName)} size={64} color="#38bdf8" />
+            <Feather name={getBadgeFeatherIcon(badge.iconName)} size={64} color="#D9482B" />
           </View>
           
           <Text style={styles.badgeName}>{badge.name}</Text>
@@ -93,12 +93,12 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    backgroundColor: '#f0fdfa',
+    backgroundColor: '#F6F0E4',
     borderRadius: 24,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#E6DFD0',
   },
   titleContainer: {
     flexDirection: 'row',
@@ -108,18 +108,18 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#34d399',
+    color: '#7FB58A',
   },
   iconContainer: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(56,189,248,0.15)',
+    backgroundColor: 'rgba(217,72,43,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
     borderWidth: 2,
-    borderColor: '#38bdf8',
+    borderColor: '#D9482B',
   },
   icon: {
     fontSize: 64,
@@ -127,13 +127,13 @@ const styles = StyleSheet.create({
   badgeName: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#1e293b',
+    color: '#1C2B26',
     marginBottom: 8,
     textAlign: 'center',
   },
   badgeDesc: {
     fontSize: 15,
-    color: '#475569',
+    color: '#4E5B55',
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 32,
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   button: {
     width: '100%',
     paddingVertical: 16,
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#D9482B',
     borderRadius: 16,
     alignItems: 'center',
   },

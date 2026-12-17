@@ -59,6 +59,7 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   }
   const sfx = new Sfx();
   sfx.setMuted(!!opts.muted);
+  sfx.startMusic(def.category); // quiet background loop; it begins after the first tap
   const reducedMotion =
     typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -335,9 +336,11 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   const handle: GameHandle = {
     pause() {
       paused = true;
+      sfx.pauseMusic(true);
     },
     resume() {
       paused = false;
+      sfx.pauseMusic(false);
       last = performance.now();
       winStart = 0;
       winFrames = winSum = 0;

@@ -829,7 +829,11 @@ class SnakeGame implements GameInstance {
     if (s.segs.length > want) s.segs.length = want;
   }
 
-  update(dt: number) {
+  private sdt = 1 / 60;
+  update(rawDt: number) {
+    // Frame times on phones jitter by several ms; moving by the raw value makes a steady snake look
+    // like it stutters. Easing the step toward the real one keeps speed even (drift is under a frame).
+    const dt = (this.sdt += (rawDt - this.sdt) * 0.35);
     this.time += dt;
     this.stateT += dt;
     this.particles.update(dt);

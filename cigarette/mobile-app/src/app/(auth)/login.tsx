@@ -44,7 +44,7 @@ const PATHS: { id: Path; icon: keyof typeof Feather.glyphMap; title: string; tex
     icon: "play-circle",
     title: "ลองใช้งานเลย",
     text: "ไม่ต้องตอบคำถามใดๆ เล่นเกม ผ่อนคลาย และดูว่าแอปเป็นยังไง เหมาะกับทุกคน ไม่ต้องสูบก็ใช้ได้",
-    tint: "#0f766e",
+    tint: "#1F4D3F",
     bg: "#ccfbf1",
   },
   {
@@ -52,8 +52,8 @@ const PATHS: { id: Path; icon: keyof typeof Feather.glyphMap; title: string; tex
     icon: "wind",
     title: "ฉันอยากเลิกสูบ",
     text: "ตั้งแผนของตัวเอง ดูจำนวนวันและเงินที่ประหยัดได้ มีปุ่มช่วยตอนอยากสูบ ตอบสั้นๆ ข้ามได้ทุกข้อ",
-    tint: "#0369a1",
-    bg: "#e0f2fe",
+    tint: "#8F2B17",
+    bg: "#FBE3DA",
   },
   {
     id: "help",
@@ -142,7 +142,7 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <LinearGradient colors={["#e0f2fe", "#f0fdfa", "#ecfdf5"]} style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: "#F6F0E4" }}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.container}>
           <Image source={require("../../../assets/images/icon.png")} style={styles.icon} />
@@ -155,15 +155,15 @@ export default function WelcomeScreen() {
           {remembered ? (
             <Pressable style={styles.resume} onPress={() => resume(remembered)} disabled={busy !== null}>
               {busy === "back" ? (
-                <ActivityIndicator color="#0369a1" />
+                <ActivityIndicator color="#8F2B17" />
               ) : (
                 <>
-                  <Feather name="log-in" size={20} color="#0369a1" />
+                  <Feather name="log-in" size={20} color="#8F2B17" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.resumeTitle}>กลับเข้าบัญชีเดิม</Text>
                     <Text style={styles.resumeText}>รหัสของคุณ {remembered.displayId}</Text>
                   </View>
-                  <Feather name="chevron-right" size={20} color="#0369a1" />
+                  <Feather name="chevron-right" size={20} color="#8F2B17" />
                 </>
               )}
             </Pressable>
@@ -186,7 +186,7 @@ export default function WelcomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={p.title}
             >
-              <View style={[styles.cardIcon, { backgroundColor: p.bg }]}>
+              <View style={[styles.cardIcon, { borderColor: p.tint }]}>
                 {busy === p.id ? (
                   <ActivityIndicator color={p.tint} />
                 ) : (
@@ -197,19 +197,19 @@ export default function WelcomeScreen() {
                 <Text style={[styles.cardTitle, { color: p.tint }]}>{p.title}</Text>
                 <Text style={styles.cardText}>{p.text}</Text>
               </View>
-              <Feather name="chevron-right" size={22} color="#94a3b8" />
+              <Feather name="chevron-right" size={22} color="#A3ACA5" />
             </Pressable>
           ))}
 
           <View style={styles.privacy}>
-            <Feather name="shield" size={18} color="#0f766e" style={{ marginTop: 2 }} />
+            <Feather name="shield" size={18} color="#1F4D3F" style={{ marginTop: 2 }} />
             <Text style={styles.privacyText}>
               ไม่ต้องใช้ชื่อจริง เบอร์โทร หรืออีเมล แอปสุ่มรหัส 4 หลักให้คุณ ตอบคำถามเท่าที่สบายใจ ข้อไหนไม่อยากตอบก็ข้ามได้
             </Text>
           </View>
         </View>
       </ScrollView>
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -218,38 +218,37 @@ const font = (web: string, native: string) => Platform.select({ web, default: na
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, alignItems: "center", paddingHorizontal: 20, paddingTop: 48, paddingBottom: 40 },
   container: { width: "100%", maxWidth: 460 },
-  icon: { width: 76, height: 76, borderRadius: 18, alignSelf: "center", marginBottom: 12 },
+  icon: { width: 56, height: 56, borderRadius: 14, alignSelf: "flex-start", marginBottom: 28 },
   brand: {
     fontFamily: font("'Kanit', sans-serif", "Kanit"),
     fontSize: 18,
     fontWeight: "700",
-    color: "#0369a1",
-    textAlign: "center",
-    letterSpacing: 0.5,
+    color: "#8F2B17",
+    textAlign: "left",
   },
   headline: {
     fontFamily: font("'Kanit', 'Prompt', sans-serif", "Kanit"),
-    fontSize: 30,
+    fontSize: 42,
     fontWeight: "800",
-    color: "#0f172a",
-    textAlign: "center",
-    marginTop: 4,
-    lineHeight: 40,
+    color: "#10201B",
+    textAlign: "left",
+    marginTop: 6,
+    lineHeight: 50,
   },
   lead: {
     fontFamily: font("'Prompt', 'Sarabun', sans-serif", "Prompt"),
     fontSize: 15,
     lineHeight: 23,
-    color: "#475569",
-    textAlign: "center",
-    marginTop: 8,
-    marginBottom: 20,
+    color: "#4E5B55",
+    textAlign: "left",
+    marginTop: 14,
+    marginBottom: 32,
   },
   sectionLabel: {
     fontFamily: font("'Prompt', sans-serif", "Prompt"),
     fontSize: 14,
     fontWeight: "600",
-    color: "#64748b",
+    color: "#6B776F",
     marginBottom: 10,
     marginTop: 4,
   },
@@ -261,46 +260,39 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 2,
-    borderColor: "#7dd3fc",
+    borderColor: "#F0866B",
     marginBottom: 18,
     minHeight: 64,
   },
-  resumeTitle: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 16, fontWeight: "700", color: "#0f172a" },
-  resumeText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#64748b", marginTop: 2 },
+  resumeTitle: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 16, fontWeight: "700", color: "#10201B" },
+  resumeText: { fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, color: "#6B776F", marginTop: 2 },
   card: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    backgroundColor: "#ffffff",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    shadowColor: "#0f172a",
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    paddingVertical: 20,
+    paddingHorizontal: 2,
+    borderTopWidth: 1.5,
+    borderTopColor: "#10201B",
   },
-  cardIcon: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  cardIcon: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
   cardTitle: { fontFamily: font("'Kanit', 'Prompt', sans-serif", "Kanit"), fontSize: 18, fontWeight: "700" },
   cardText: {
     fontFamily: font("'Prompt', 'Sarabun', sans-serif", "Prompt"),
     fontSize: 13,
     lineHeight: 19,
-    color: "#64748b",
+    color: "#6B776F",
     marginTop: 2,
   },
   privacy: {
     flexDirection: "row",
     gap: 10,
-    backgroundColor: "rgba(15,118,110,0.08)",
-    borderRadius: 14,
-    padding: 14,
-    marginTop: 8,
+    borderTopWidth: 1.5,
+    borderTopColor: "#10201B",
+    paddingTop: 18,
+    marginTop: 0,
   },
-  privacyText: { flex: 1, fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, lineHeight: 20, color: "#115e59" },
+  privacyText: { flex: 1, fontFamily: font("'Prompt', sans-serif", "Prompt"), fontSize: 13, lineHeight: 20, color: "#1F4D3F" },
   errorBox: { backgroundColor: "#fef2f2", borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: "#fecaca" },
   errorText: { color: "#b91c1c", fontSize: 14, textAlign: "center" },
 });

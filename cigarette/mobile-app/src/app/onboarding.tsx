@@ -184,11 +184,11 @@ function DynamicField({
   return (
     <View 
       nativeID={`field-${field.key}`}
-      style={[styles.formSection, hasError && { borderColor: '#ef4444', borderWidth: 2 }]}
+      style={[styles.formSection, hasError && { borderColor: '#C93B2E', borderWidth: 2 }]}
     >
       <Text style={styles.question}>
         {field.label}{' '}
-        {field.required && <Text style={{ color: '#ef4444' }}>(จำเป็น)</Text>}
+        {field.required && <Text style={{ color: '#C93B2E' }}>(จำเป็น)</Text>}
       </Text>
       
       {field.type === 'text' ? (
@@ -216,7 +216,7 @@ function DynamicField({
       )}
 
       {hasError && (
-        <Text style={{ color: '#ef4444', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+        <Text style={{ color: '#C93B2E', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
           กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
         </Text>
       )}
@@ -228,9 +228,9 @@ function DynamicField({
               onChange('');
               if (onOtherChange) onOtherChange('');
             }}
-            style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#f1f5f9', borderRadius: 6 }}
+            style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EFE8DA', borderRadius: 6 }}
           >
-            <Text style={{ color: '#64748b', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+            <Text style={{ color: '#6B776F', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
           </Pressable>
         </View>
       )}
@@ -670,7 +670,7 @@ export default function OnboardingWizard() {
       <View style={styles.page}>
         <Text style={styles.pageTitle}>{config.basicInfo.title}</Text>
         <View style={styles.privacyCard}>
-          <Feather name="shield" size={18} color="#0f766e" style={{ marginTop: 2 }} />
+          <Feather name="shield" size={18} color="#1F4D3F" style={{ marginTop: 2 }} />
           <Text style={styles.privacyCardText}>
             ตอบเท่าที่สบายใจ ข้อไหนไม่อยากตอบก็ข้ามได้ ไม่ต้องบอกชื่อจริง เบอร์โทร หรือที่อยู่ คำตอบใช้ปรับแอปให้เหมาะกับคุณ และดูเป็นภาพรวมโดยไม่ระบุตัวตน
           </Text>
@@ -727,11 +727,11 @@ export default function OnboardingWizard() {
           <View 
             key={q.key} 
             nativeID={`field-${q.key}`}
-            style={[styles.formSection, errors[q.key] && { borderColor: '#ef4444', borderWidth: 2 }]}
+            style={[styles.formSection, errors[q.key] && { borderColor: '#C93B2E', borderWidth: 2 }]}
           >
             <Text style={styles.question}>
               {i + 1}. {q.label}{' '}
-              {q.required && <Text style={{ color: '#ef4444' }}>(จำเป็น)</Text>}
+              {q.required && <Text style={{ color: '#C93B2E' }}>(จำเป็น)</Text>}
             </Text>
             <RadioGroup
               options={q.options.map(o => o.text)}
@@ -740,7 +740,7 @@ export default function OnboardingWizard() {
             />
             
             {errors[q.key] && (
-              <Text style={{ color: '#ef4444', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+              <Text style={{ color: '#C93B2E', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
                 กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
               </Text>
             )}
@@ -749,9 +749,9 @@ export default function OnboardingWizard() {
               <View style={{ alignItems: 'flex-end', marginTop: 12 }}>
                 <Pressable 
                   onPress={() => updateForm(q.key, '')}
-                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#f1f5f9', borderRadius: 6 }}
+                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EFE8DA', borderRadius: 6 }}
                 >
-                  <Text style={{ color: '#64748b', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+                  <Text style={{ color: '#6B776F', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
                 </Pressable>
               </View>
             )}
@@ -762,11 +762,11 @@ export default function OnboardingWizard() {
           <View 
             key={field.key} 
             nativeID={`field-${field.key}`}
-            style={[styles.formSection, errors[field.key] && { borderColor: '#ef4444', borderWidth: 2 }]}
+            style={[styles.formSection, errors[field.key] && { borderColor: '#C93B2E', borderWidth: 2 }]}
           >
             <Text style={styles.question}>
               {ftnd.questions.length + i + 1}. {field.label}{' '}
-              {field.required && <Text style={{ color: '#ef4444' }}>(จำเป็น)</Text>}
+              {field.required && <Text style={{ color: '#C93B2E' }}>(จำเป็น)</Text>}
             </Text>
             <RadioGroup
               options={field.options || []}
@@ -775,7 +775,7 @@ export default function OnboardingWizard() {
             />
 
             {errors[field.key] && (
-              <Text style={{ color: '#ef4444', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+              <Text style={{ color: '#C93B2E', fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
                 กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
               </Text>
             )}
@@ -784,9 +784,9 @@ export default function OnboardingWizard() {
               <View style={{ alignItems: 'flex-end', marginTop: 12 }}>
                 <Pressable 
                   onPress={() => updateForm(field.key, '')}
-                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#f1f5f9', borderRadius: 6 }}
+                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EFE8DA', borderRadius: 6 }}
                 >
-                  <Text style={{ color: '#64748b', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+                  <Text style={{ color: '#6B776F', fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
                 </Pressable>
               </View>
             )}
@@ -972,7 +972,7 @@ export default function OnboardingWizard() {
     <View style={styles.page}>
       <Text style={styles.pageTitle}>สรุปข้อมูล</Text>
       <View style={styles.infoCard}>
-        <Feather name="heart" size={48} color="#f43f5e" style={{ alignSelf: 'center', marginBottom: 16 }} />
+        <Feather name="heart" size={48} color="#C93B52" style={{ alignSelf: 'center', marginBottom: 16 }} />
         <Text style={styles.subtitle}>ขอบคุณที่ห่วงใยคนที่คุณรัก</Text>
 
         <Text style={styles.summaryText}>ความสัมพันธ์: {form.relationship}</Text>
@@ -982,11 +982,11 @@ export default function OnboardingWizard() {
           <Text style={styles.question}>รหัสเชื่อมต่อของผู้สูบ (4 หลัก)</Text>
           <Text style={styles.tipText}>หากยังไม่มีรหัส สามารถกดเริ่มติดตามแล้วกลับมาใส่ภายหลังได้</Text>
           <TextInput
-            style={[styles.textInput, { fontSize: 24, textAlign: 'center', letterSpacing: 8, color: '#334155' }]}
+            style={[styles.textInput, { fontSize: 24, textAlign: 'center', letterSpacing: 8, color: '#34433C' }]}
             value={form.smokerCode || ''}
             onChangeText={(t: string) => updateForm('smokerCode', t.replace(/[^0-9]/g, ''))}
             placeholder="0000"
-            placeholderTextColor="#cbd5e1"
+            placeholderTextColor="#D8D2C4"
             maxLength={4}
             keyboardType="number-pad"
           />
@@ -1029,7 +1029,7 @@ export default function OnboardingWizard() {
   if (!config) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
-        <Feather name="wifi-off" size={48} color="#94a3b8" />
+        <Feather name="wifi-off" size={48} color="#A3ACA5" />
         <Text style={[styles.pageTitle, { textAlign: 'center', marginTop: 16 }]}>ไม่สามารถโหลดแบบฟอร์มได้</Text>
         <Text style={[styles.subtitle, { textAlign: 'center' }]}>กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่</Text>
         <Pressable style={[styles.primaryButton, { marginTop: 24 }]} onPress={() => router.replace('/login')}>
@@ -1043,7 +1043,7 @@ export default function OnboardingWizard() {
     <View style={styles.container}>
       <View style={styles.headerArea}>
         <Pressable style={styles.backButton} onPress={handleBack} accessibilityLabel="ย้อนกลับ">
-          <Feather name="arrow-left" size={24} color="#0f172a" />
+          <Feather name="arrow-left" size={24} color="#10201B" />
         </Pressable>
         <Text style={styles.headerTitle}>
           ขั้นตอนที่ {Math.max(1, stepList.indexOf(step) + 1)}/{stepList.length}
@@ -1097,8 +1097,8 @@ export default function OnboardingWizard() {
                   style={styles.secondaryButton}
                   onPress={() => Linking.openURL(`tel:${config.riskAssessment.hotlineNumber}`)}
                 >
-                  <Feather name="phone-call" size={18} color="#ef4444" style={{ marginRight: 8 }} />
-                  <Text style={[styles.secondaryButtonText, { color: '#ef4444' }]}>
+                  <Feather name="phone-call" size={18} color="#C93B2E" style={{ marginRight: 8 }} />
+                  <Text style={[styles.secondaryButtonText, { color: '#C93B2E' }]}>
                     โทรสายด่วนเลิกบุหรี่ {config.riskAssessment.hotlineNumber} (โทรฟรี 24 ชม.)
                   </Text>
                 </Pressable>
@@ -1116,44 +1116,44 @@ export default function OnboardingWizard() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f0fdfa' },
+  container: { flex: 1, backgroundColor: '#F6F0E4' },
   headerArea: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: Platform.OS === 'ios' ? 60 : 40, paddingBottom: 16 },
   backButton: { position: 'absolute', left: 20, top: Platform.OS === 'ios' ? 60 : 40, zIndex: 10 },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 'bold', color: '#64748b' },
-  progressContainer: { height: 4, backgroundColor: '#e2e8f0', width: '100%' },
-  progressBar: { height: '100%', backgroundColor: '#38bdf8' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 'bold', color: '#6B776F' },
+  progressContainer: { height: 4, backgroundColor: '#E6DFD0', width: '100%' },
+  progressBar: { height: '100%', backgroundColor: '#D9482B' },
   scrollContainer: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 60, maxWidth: 600, alignSelf: 'center', width: '100%' },
   page: { flex: 1 },
-  pageTitle: { fontSize: 24, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 },
-  subtitle: { fontSize: 14, color: '#64748b', marginBottom: 24 },
-  formSection: { backgroundColor: '#fff', padding: 20, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: '#e2e8f0' },
-  question: { fontSize: 16, fontWeight: '600', color: '#0f172a', marginBottom: 12 },
+  pageTitle: { fontSize: 24, fontWeight: 'bold', color: '#10201B', marginBottom: 8 },
+  subtitle: { fontSize: 14, color: '#6B776F', marginBottom: 24 },
+  formSection: { backgroundColor: '#fff', padding: 20, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: '#E6DFD0' },
+  question: { fontSize: 16, fontWeight: '600', color: '#10201B', marginBottom: 12 },
   radioGroup: { flexDirection: 'column', gap: 12 },
   radioItem: { flexDirection: 'row', alignItems: 'center' },
-  radioCircle: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#cbd5e1', marginRight: 12 },
-  radioCircleSelected: { borderColor: '#38bdf8', borderWidth: 6 },
-  checkboxSquare: { width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: '#cbd5e1', marginRight: 12 },
-  checkboxSquareSelected: { borderColor: '#38bdf8', backgroundColor: '#38bdf8' },
-  radioText: { fontSize: 16, color: '#334155' },
+  radioCircle: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#D8D2C4', marginRight: 12 },
+  radioCircleSelected: { borderColor: '#D9482B', borderWidth: 6 },
+  checkboxSquare: { width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: '#D8D2C4', marginRight: 12 },
+  checkboxSquareSelected: { borderColor: '#D9482B', backgroundColor: '#D9482B' },
+  radioText: { fontSize: 16, color: '#34433C' },
   otherContainer: { flexDirection: 'column', marginTop: 4 },
-  textInput: { borderBottomWidth: 1, borderBottomColor: '#cbd5e1', paddingVertical: 8, fontSize: 16, color: '#334155', marginTop: 8 },
-  nextButton: { backgroundColor: '#38bdf8', paddingVertical: 16, borderRadius: 12, alignItems: 'center', marginTop: 24 },
+  textInput: { borderBottomWidth: 1, borderBottomColor: '#D8D2C4', paddingVertical: 8, fontSize: 16, color: '#34433C', marginTop: 8 },
+  nextButton: { backgroundColor: '#D9482B', paddingVertical: 16, borderRadius: 12, alignItems: 'center', marginTop: 24 },
   nextButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
   primaryButton: { 
-    backgroundColor: '#38bdf8', 
+    backgroundColor: '#D9482B', 
     paddingVertical: 16, 
     borderRadius: 14, 
     alignItems: 'center', 
     width: '100%',
-    shadowColor: '#0284c7',
+    shadowColor: '#B33A20',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 4,
   },
   skipButton: { paddingVertical: 10, alignItems: 'center' },
-  skipButtonText: { color: '#0369a1', fontSize: 14, fontWeight: '600' },
+  skipButtonText: { color: '#8F2B17', fontSize: 14, fontWeight: '600' },
   privacyCard: { flexDirection: 'row', gap: 10, backgroundColor: 'rgba(15,118,110,0.08)', borderRadius: 12, padding: 14, marginBottom: 16 },
   privacyCardText: { flex: 1, color: '#115e59', fontSize: 13, lineHeight: 20 },
   primaryButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
@@ -1172,7 +1172,7 @@ const styles = StyleSheet.create({
   stickyFooter: {
     backgroundColor: '#ffffff',
     borderTopWidth: 1,
-    borderTopColor: '#e2e8f0',
+    borderTopColor: '#E6DFD0',
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 32 : 16,
@@ -1191,40 +1191,40 @@ const styles = StyleSheet.create({
   },
   scoreContainer: { alignItems: 'center', marginVertical: 24 },
   scoreCircle: { width: 120, height: 120, borderRadius: 60, borderWidth: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  scoreText: { fontSize: 32, fontWeight: 'bold', color: '#0f172a' },
+  scoreText: { fontSize: 32, fontWeight: 'bold', color: '#10201B' },
   levelText: { fontSize: 20, fontWeight: 'bold' },
-  infoCard: { backgroundColor: '#fff', padding: 20, borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 16 },
-  detailText: { fontSize: 14, color: '#475569', lineHeight: 22 },
-  tipsTitle: { fontSize: 16, fontWeight: '600', color: '#0f172a', marginTop: 16, marginBottom: 8 },
+  infoCard: { backgroundColor: '#fff', padding: 20, borderRadius: 12, borderWidth: 1, borderColor: '#E6DFD0', marginBottom: 16 },
+  detailText: { fontSize: 14, color: '#4E5B55', lineHeight: 22 },
+  tipsTitle: { fontSize: 16, fontWeight: '600', color: '#10201B', marginTop: 16, marginBottom: 8 },
   tipRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-  tipText: { fontSize: 14, color: '#475569', flex: 1 },
-  refText: { fontSize: 12, color: '#94a3b8', marginTop: 16, fontStyle: 'italic' },
-  summaryText: { fontSize: 16, color: '#334155', marginBottom: 8, fontWeight: '500' },
-  sectionHeader: { fontSize: 18, fontWeight: '700', color: '#0f172a', marginTop: 24, marginBottom: 4 },
-  sectionSubheader: { fontSize: 13, color: '#64748b', marginBottom: 14 },
-  exposureCard: { backgroundColor: '#f8fafc', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#cbd5e1', marginBottom: 16 },
+  tipText: { fontSize: 14, color: '#4E5B55', flex: 1 },
+  refText: { fontSize: 12, color: '#A3ACA5', marginTop: 16, fontStyle: 'italic' },
+  summaryText: { fontSize: 16, color: '#34433C', marginBottom: 8, fontWeight: '500' },
+  sectionHeader: { fontSize: 18, fontWeight: '700', color: '#10201B', marginTop: 24, marginBottom: 4 },
+  sectionSubheader: { fontSize: 13, color: '#6B776F', marginBottom: 14 },
+  exposureCard: { backgroundColor: '#FAF6EE', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#D8D2C4', marginBottom: 16 },
   exposureGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
   exposureItem: { flex: 1, alignItems: 'center' },
-  exposureValue: { fontSize: 17, fontWeight: '700', color: '#0f172a' },
-  exposureLabel: { fontSize: 12, color: '#64748b', marginTop: 4 },
+  exposureValue: { fontSize: 17, fontWeight: '700', color: '#10201B' },
+  exposureLabel: { fontSize: 12, color: '#6B776F', marginTop: 4 },
   heavyAlert: { backgroundColor: '#fef2f2', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#fecaca', marginTop: 12 },
   heavyAlertText: { fontSize: 12, color: '#991b1b', lineHeight: 18, fontWeight: '500' },
-  diseaseCard: { backgroundColor: '#fff', padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 14, shadowColor: 'rgba(0,0,0,0.03)', shadowOffset: { width: 0, height: 2 }, shadowRadius: 6, elevation: 1 },
+  diseaseCard: { backgroundColor: '#fff', padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#E6DFD0', marginBottom: 14, shadowColor: 'rgba(0,0,0,0.03)', shadowOffset: { width: 0, height: 2 }, shadowRadius: 6, elevation: 1 },
   diseaseHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   diseaseIconBox: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  diseaseTitle: { fontSize: 16, fontWeight: '700', color: '#0f172a' },
-  diseaseSubtitle: { fontSize: 12, color: '#64748b' },
+  diseaseTitle: { fontSize: 16, fontWeight: '700', color: '#10201B' },
+  diseaseSubtitle: { fontSize: 12, color: '#6B776F' },
   riskBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, marginBottom: 10 },
   riskBadgeText: { fontSize: 12, fontWeight: '700' },
-  diseaseDetails: { fontSize: 13, color: '#475569', lineHeight: 20 },
-  sourceText: { fontSize: 11, color: '#94a3b8', marginTop: 8, fontStyle: 'italic' },
-  timelineContainer: { backgroundColor: '#fff', padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 16 },
+  diseaseDetails: { fontSize: 13, color: '#4E5B55', lineHeight: 20 },
+  sourceText: { fontSize: 11, color: '#A3ACA5', marginTop: 8, fontStyle: 'italic' },
+  timelineContainer: { backgroundColor: '#fff', padding: 18, borderRadius: 14, borderWidth: 1, borderColor: '#E6DFD0', marginBottom: 16 },
   timelineRow: { flexDirection: 'row', marginBottom: 14, alignItems: 'flex-start' },
-  timelineBullet: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#38bdf8', marginTop: 6, marginRight: 12 },
-  timelineTime: { fontSize: 14, fontWeight: '700', color: '#0284c7', width: 95 },
-  timelineBenefit: { fontSize: 13, color: '#334155', flex: 1, lineHeight: 19 },
-  skeletonTitle: { width: '50%', height: 24, borderRadius: 8, backgroundColor: '#e2e8f0', marginBottom: 16 },
-  skeletonCard: { backgroundColor: '#fff', padding: 20, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: '#e2e8f0' },
-  skeletonLine: { width: '80%', height: 14, borderRadius: 6, backgroundColor: '#e2e8f0', marginBottom: 12 },
-  skeletonRadio: { width: '70%', height: 22, borderRadius: 11, backgroundColor: '#f1f5f9', marginBottom: 10, marginLeft: 34 },
+  timelineBullet: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#D9482B', marginTop: 6, marginRight: 12 },
+  timelineTime: { fontSize: 14, fontWeight: '700', color: '#B33A20', width: 95 },
+  timelineBenefit: { fontSize: 13, color: '#34433C', flex: 1, lineHeight: 19 },
+  skeletonTitle: { width: '50%', height: 24, borderRadius: 8, backgroundColor: '#E6DFD0', marginBottom: 16 },
+  skeletonCard: { backgroundColor: '#fff', padding: 20, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: '#E6DFD0' },
+  skeletonLine: { width: '80%', height: 14, borderRadius: 6, backgroundColor: '#E6DFD0', marginBottom: 12 },
+  skeletonRadio: { width: '70%', height: 22, borderRadius: 11, backgroundColor: '#EFE8DA', marginBottom: 10, marginLeft: 34 },
 });

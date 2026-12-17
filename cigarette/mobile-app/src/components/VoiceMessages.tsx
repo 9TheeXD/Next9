@@ -129,7 +129,7 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
 
       {loading ? (
         <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color="#10b981" />
+          <ActivityIndicator size="large" color="#3F8F66" />
           <Text style={styles.loadingText}>กำลังโหลดข้อความเสียง...</Text>
         </View>
       ) : error ? (
@@ -163,7 +163,7 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
                   <Feather 
                     name={isActive ? "square" : "play"} 
                     size={20} 
-                    color={isActive ? "#fff" : "#10b981"} 
+                    color={isActive ? "#fff" : "#3F8F66"} 
                   />
                 )}
               </View>
@@ -174,7 +174,7 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
                 </Text>
               </View>
               {isActive && (
-                <Feather name="volume-2" size={20} color="#10b981" />
+                <Feather name="volume-2" size={20} color="#3F8F66" />
               )}
             </Pressable>
           );
@@ -192,12 +192,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#1e293b',
+    color: '#1C2B26',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#475569',
+    color: '#4E5B55',
     marginBottom: 24,
   },
   centerBox: {
@@ -209,22 +209,22 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    color: '#64748b',
+    color: '#6B776F',
     fontSize: 14,
   },
   errorText: {
-    color: '#ef4444',
+    color: '#C93B2E',
     fontSize: 14,
     marginBottom: 16,
   },
   emptyText: {
-    color: '#64748b',
+    color: '#6B776F',
     fontSize: 14,
   },
   retryBtn: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#10b981',
+    backgroundColor: '#3F8F66',
     borderRadius: 8,
   },
   retryText: {
@@ -256,19 +256,19 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   playingIcon: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#3F8F66',
   },
   textContent: {
     flex: 1,
   },
   messageTitle: {
-    color: '#1e293b',
+    color: '#1C2B26',
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 4,
   },
   messagePreview: {
-    color: '#64748b',
+    color: '#6B776F',
     fontSize: 13,
   },
 });

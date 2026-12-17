@@ -66,7 +66,7 @@ export function SkeletonCard({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const styles = StyleSheet.create({
   skeleton: {
-    backgroundColor: "#cbd5e1",
+    backgroundColor: "#D8D2C4",
   },
   card: {
     backgroundColor: "#ffffff",

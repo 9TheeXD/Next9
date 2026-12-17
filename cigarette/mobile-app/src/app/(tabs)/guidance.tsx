@@ -11,7 +11,7 @@ export default function GuidanceScreen() {
       title: "ให้กำลังใจ ไม่จับผิด",
       desc: "การเลิกบุหรี่เป็นเรื่องยาก ผู้สูบมักจะมีความเครียดสูง ควรให้กำลังใจในวันที่เขาทำได้ดี และไม่ตำหนิในวันที่เขาพลาดสูบไปบ้าง ให้มองว่าเป็นการเริ่มต้นใหม่",
       icon: "heart",
-      color: "#f43f5e"
+      color: "#C93B52"
     },
     {
       title: "ชวนทำกิจกรรมเบี่ยงเบนความสนใจ",
@@ -23,19 +23,19 @@ export default function GuidanceScreen() {
       title: "จัดสภาพแวดล้อมให้เหมาะสม",
       desc: "ช่วยเก็บอุปกรณ์การสูบบุหรี่ เช่น ที่เขี่ยบุหรี่ ไฟแช็ก ออกจากสายตา และพยายามหลีกเลี่ยงการพาไปในสถานที่ที่มีคนสูบบุหรี่เยอะๆ",
       icon: "home",
-      color: "#10b981"
+      color: "#3F8F66"
     },
     {
       title: "รับฟังด้วยความเข้าใจ",
       desc: "บางครั้งผู้สูบอาจมีอารมณ์หงุดหงิดง่ายจากการขาดนิโคติน ให้พยายามรับฟังด้วยความใจเย็น ไม่โต้เถียง และเข้าใจว่าเป็นอาการชั่วคราว",
       icon: "headphones",
-      color: "#8b5cf6"
+      color: "#8A6A4F"
     },
     {
       title: "ชื่นชมกับความสำเร็จเล็กๆ",
       desc: "เมื่อเขาสามารถลดจำนวนบุหรี่ลงได้ หรือไม่สูบเลยในแต่ละวัน ให้ชื่นชมและให้รางวัลเล็กๆ น้อยๆ เพื่อสร้างแรงจูงใจในการเลิกต่อไป",
       icon: "star",
-      color: "#f59e0b"
+      color: "#E9A23B"
     }
   ];
 
@@ -74,7 +74,7 @@ export default function GuidanceScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
   },
   scroll: {
     flex: 1,
@@ -89,12 +89,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: "#64748b",
+    color: "#6B776F",
     lineHeight: 24,
   },
   contentContainer: {
@@ -125,18 +125,18 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#1C2B26",
     marginBottom: 8,
   },
   cardDesc: {
     fontSize: 15,
-    color: "#475569",
+    color: "#4E5B55",
     lineHeight: 22,
   },
   bottomSection: {
     marginTop: 32,
     padding: 20,
-    backgroundColor: "#e0f2fe",
+    backgroundColor: "#FBE3DA",
     borderRadius: 16,
     borderWidth: 1,
     borderColor: "#bae6fd",
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   bottomText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#0284c7",
+    color: "#B33A20",
     textAlign: "center",
     lineHeight: 24,
   }

@@ -8,7 +8,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#38bdf8" />
+        <meta name="theme-color" content="#D9482B" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         
@@ -78,7 +78,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             padding: 0;
           }
           html, body {
-            background-color: #72a9d8;
+            background-color: #F6F0E4;
             height: 100%;
             min-height: 100%;
             overflow-x: hidden;
@@ -102,7 +102,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(180deg, #72a9d8 0%, #a8d1ee 50%, #79b0dc 100%);
+            background: #F6F0E4;
             padding: 48px 28px;
             overflow-y: auto;
             text-align: center;
@@ -133,7 +133,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
           .shell-welcome-text {
             font-size: 22px;
             font-weight: 700;
-            color: #0f172a;
+            color: #10201B;
             margin-bottom: 10px;
             letter-spacing: -0.2px;
           }
@@ -149,7 +149,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             font-family: 'DawnoraTH', 'Chonburi', 'Fahkwang', 'Kanit', sans-serif;
             font-size: 44px;
             font-weight: 900;
-            color: #0284c7;
+            color: #B33A20;
             line-height: 1.25;
             margin-bottom: 18px;
             text-shadow: 0 1px 3px rgba(255, 255, 255, 0.7);
@@ -165,7 +165,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
           }
           .shell-start-button {
             background-color: #ffffff;
-            color: #0284c7;
+            color: #B33A20;
             border: none;
             padding: 18px 64px;
             border-radius: 50px;
@@ -189,7 +189,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             position: fixed;
             inset: 0;
             z-index: 100000;
-            background: #f0fdfa;
+            background: #F6F0E4;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -228,8 +228,8 @@ export default function Root({ children }: { children: React.ReactNode }) {
         {/* Global crash fallback screen to protect against white screen if bundle fails */}
         <div id="app-crash-fallback">
           <div style={{ maxWidth: '340px', background: '#fff', borderRadius: '24px', padding: '28px', boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
-            <h3 style={{ margin: '0 0 8px 0', color: '#0f172a', fontSize: '20px' }}>กำลังเริ่มระบบใหม่</h3>
-            <p style={{ margin: '0 0 20px 0', color: '#64748b', fontSize: '14px', lineHeight: '1.6', fontFamily: 'Sarabun, sans-serif' }}>
+            <h3 style={{ margin: '0 0 8px 0', color: '#10201B', fontSize: '20px' }}>กำลังเริ่มระบบใหม่</h3>
+            <p style={{ margin: '0 0 20px 0', color: '#6B776F', fontSize: '14px', lineHeight: '1.6', fontFamily: 'Sarabun, sans-serif' }}>
               ระบบกำลังเชื่อมต่อหรือโหลดข้อมูลใหม่ กรุณากดปุ่มด้านล่างเพื่อเข้าใช้งาน
             </p>
             <button
@@ -241,7 +241,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
               }}
               style={{
                 width: '100%',
-                backgroundColor: '#38bdf8',
+                backgroundColor: '#D9482B',
                 color: '#fff',
                 border: 'none',
                 padding: '14px',
