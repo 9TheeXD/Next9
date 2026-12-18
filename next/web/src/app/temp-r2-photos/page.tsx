@@ -1,6 +1,7 @@
 // TEMPORARY FILE — Standalone read-only R2 photo browser page while waiting to merge Turso DB.
 // Does NOT modify any existing route or database.
 // To remove completely later:
+// Trigger: production deploy on main after branch switch.
 //   rm -rf next/web/src/pages/api/temp-r2-photos next/web/src/app/temp-r2-photos
 
 import type { Metadata } from "next";
