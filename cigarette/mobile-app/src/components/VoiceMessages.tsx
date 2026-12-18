@@ -125,7 +125,7 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>กล่องข้อความให้กำลังใจ</Text>
+      <Text style={styles.title} accessibilityRole="header">กล่องข้อความให้กำลังใจ</Text>
       <Text style={styles.subtitle}>เลือกฟังข้อความเพื่อเสริมความเข้มแข็ง</Text>
 
       {loading ? (
@@ -135,25 +135,32 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
         </View>
       ) : error ? (
         <View style={styles.centerBox}>
+          <Feather name="wifi-off" size={28} color={NB.textMute} style={{ marginBottom: 10 }} />
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable style={styles.retryBtn} onPress={fetchMessages}>
+          <Pressable style={({ pressed }) => [styles.retryBtn, pressed && { transform: [{ scale: 0.96 }] }]} onPress={fetchMessages} accessibilityRole="button">
             <Text style={styles.retryText}>ลองใหม่</Text>
           </Pressable>
         </View>
       ) : messages.length === 0 ? (
         <View style={styles.centerBox}>
+          <Feather name="inbox" size={28} color={NB.textMute} style={{ marginBottom: 10 }} />
           <Text style={styles.emptyText}>ยังไม่มีข้อความให้กำลังใจในระบบ</Text>
         </View>
       ) : (
-        messages.map((msg) => {
+        <View style={styles.group}>
+        {messages.map((msg, i) => {
           const isActive = isPlaying && currentSoundId === msg.id;
           const isThisLoading = isLoadingAudio && currentSoundId === msg.id;
           return (
-            <Pressable 
-              key={msg.id} 
-              style={[
-                styles.messageCard, 
-                (isActive || isThisLoading) ? styles.playingCard : {}
+            <Pressable
+              key={msg.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${isActive ? 'หยุด' : 'ฟัง'} ${msg.name}`}
+              style={({ pressed }) => [
+                styles.messageCard,
+                i > 0 && styles.divider,
+                (isActive || isThisLoading) ? styles.playingCard : {},
+                pressed && { backgroundColor: NB.surfaceHi },
               ]}
               onPress={() => (isActive || isThisLoading) ? stopMessage() : playMessage(msg)}
             >
@@ -179,100 +186,30 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
               )}
             </Pressable>
           );
-        })
+        })}
+        </View>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 24,
-    paddingBottom: 40,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: NB.text,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: NB.textDim,
-    marginBottom: 24,
-  },
-  centerBox: {
-    padding: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: NB.surface,
-    borderRadius: NB.r.lg,
-  },
-  loadingText: {
-    marginTop: 12,
-    color: NB.textMute,
-    fontSize: 14,
-  },
-  errorText: {
-    color: NB.danger,
-    fontSize: 14,
-    marginBottom: 16,
-  },
-  emptyText: {
-    color: NB.textMute,
-    fontSize: 14,
-  },
-  retryBtn: {
-    paddingHorizontal: 20,
-    minHeight: 48,
-    justifyContent: 'center',
-    backgroundColor: NB.primary,
-    borderRadius: NB.r.pill,
-  },
-  retryText: {
-    color: NB.onPrimary,
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  messageCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: NB.surface,
-    padding: 18,
-    minHeight: 80,
-    borderRadius: NB.r.lg,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  playingCard: {
-    borderColor: NB.primaryLine,
-    backgroundColor: NB.primaryDim,
-  },
-  iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: NB.primaryDim,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  playingIcon: {
-    backgroundColor: NB.primary,
-  },
-  textContent: {
-    flex: 1,
-  },
-  messageTitle: {
-    color: NB.text,
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  messagePreview: {
-    color: NB.textDim,
-    fontSize: 14,
-    lineHeight: 20,
-  },
+  container: { padding: 24, paddingBottom: 40 },
+  title: { fontFamily: NB.font, fontSize: 22, lineHeight: 30, fontWeight: '700', color: NB.text },
+  subtitle: { fontFamily: NB.body, fontSize: 15, lineHeight: 22, color: NB.textMute, marginTop: 2, marginBottom: 18 },
+  centerBox: { padding: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: NB.surface, borderRadius: NB.r.lg, ...NB.shadow.md },
+  loadingText: { fontFamily: NB.body, marginTop: 12, color: NB.textMute, fontSize: 15 },
+  errorText: { fontFamily: NB.body, color: NB.danger, fontSize: 15, lineHeight: 22, textAlign: 'center', marginBottom: 16 },
+  emptyText: { fontFamily: NB.body, color: NB.textMute, fontSize: 15, textAlign: 'center' },
+  retryBtn: { paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', backgroundColor: NB.primary, borderRadius: NB.r.pill },
+  retryText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: '700', fontSize: 16 },
+  group: { backgroundColor: NB.surface, borderRadius: NB.r.lg, overflow: 'hidden', ...NB.shadow.md },
+  messageCard: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 16, minHeight: 80 },
+  divider: { borderTopWidth: 1, borderTopColor: NB.line },
+  playingCard: { backgroundColor: NB.primaryDim },
+  iconContainer: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.primaryDim, justifyContent: 'center', alignItems: 'center' },
+  playingIcon: { backgroundColor: NB.primary },
+  textContent: { flex: 1 },
+  messageTitle: { fontFamily: NB.font, color: NB.text, fontSize: 17, lineHeight: 25, fontWeight: '700' },
+  messagePreview: { fontFamily: NB.body, color: NB.textDim, fontSize: 15, lineHeight: 22, marginTop: 2 },
 });

@@ -2,16 +2,24 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Text, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { NB } from '@/constants/theme';
+import { useReducedMotion } from '@/components/BreathRing';
 import { useGamification } from '@/contexts/GamificationContext';
 
 export default function XPToast() {
   const { activeToast, clearToast } = useGamification();
   const translateY = useRef(new Animated.Value(-100)).current;
   const opacity = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (activeToast) {
-      // Show toast
+      // Reduced motion: appear in place, no slide or bounce
+      if (reduced) {
+        translateY.setValue(50);
+        opacity.setValue(1);
+        const t = setTimeout(clearToast, 3000);
+        return () => clearTimeout(t);
+      }
       Animated.parallel([
         Animated.spring(translateY, {
           toValue: 50,
@@ -46,14 +54,14 @@ export default function XPToast() {
 
       return () => clearTimeout(timer);
     }
-  }, [activeToast, clearToast, opacity, translateY]);
+  }, [activeToast, clearToast, opacity, translateY, reduced]);
 
   if (!activeToast) return null;
 
   return (
-    <Animated.View style={[styles.container, { opacity, transform: [{ translateY }] }]}>
+    <Animated.View style={[styles.container, { opacity, transform: [{ translateY }] }]} accessibilityLiveRegion="polite">
       <View style={styles.iconContainer}>
-        <Feather name="star" size={22} color={NB.amber} />
+        <Feather name="star" size={22} color={NB.text} />
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.amountText}>+{activeToast.amount} พลังใจ</Text>
@@ -69,17 +77,22 @@ const styles = StyleSheet.create({
     top: 0,
     left: 24,
     right: 24,
-    backgroundColor: NB.surfaceHi,
-    borderRadius: NB.r.lg,
-    padding: 14,
+    maxWidth: 512,
+    alignSelf: 'center',
+    backgroundColor: NB.surface, // solid: it slides, and blur under a moving layer costs frames
+    borderRadius: NB.r.pill,
+    paddingVertical: 10,
+    paddingLeft: 10,
+    paddingRight: 22,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: NB.lineStrong,
+    borderColor: NB.line,
     zIndex: 9999,
+    ...NB.shadow.lg,
   },
-  iconContainer: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.amberDim, justifyContent: 'center', alignItems: 'center', marginRight: 14 },
+  iconContainer: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.sun, justifyContent: 'center', alignItems: 'center', marginRight: 14 },
   textContainer: { flex: 1 },
-  amountText: { fontFamily: NB.font, fontSize: 20, fontWeight: '800', color: NB.amber, marginBottom: 2 },
-  messageText: { fontFamily: NB.font, fontSize: 14, color: NB.textDim, lineHeight: 20 },
+  amountText: { fontFamily: NB.font, fontSize: 18, lineHeight: 26, fontWeight: '800', color: NB.amber },
+  messageText: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, lineHeight: 22 },
 });

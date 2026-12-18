@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, StyleSheet, Animated, Easing, Platform, AccessibilityInfo, ScrollView } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated, Easing, Platform, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { NB } from "@/constants/theme";
+import { useReducedMotion } from "@/components/BreathRing";
 
 /**
  * "Read first, then start" screen for every timed helper (movement break, breathing, quiz…).
@@ -22,16 +24,15 @@ export interface ReadyGateProps {
   startLabel?: string;
   /** Seconds to count down after the tap. 0 starts right away. */
   countdown?: number;
-  /** "dark" for the full-screen gradient helpers, "light" for the mint app screens. */
+  /** @deprecated kept for callers; the gate is always light (Clear Sky). */
   tone?: "dark" | "light";
   onStart: () => void;
   onCancel?: () => void;
   cancelLabel?: string;
 }
 
-const font = (web: string, native: string) => Platform.select({ web, default: native });
-const HEADING = font("'Kanit', 'Prompt', sans-serif", "Kanit");
-const BODY = font("'Prompt', 'Sarabun', sans-serif", "Prompt");
+const HEADING = NB.font;
+const BODY = NB.body;
 const NATIVE_DRIVER = Platform.OS !== "web";
 const GO_MS = 650;
 const TICK_MS = 1000;
@@ -42,33 +43,19 @@ export default function ReadyGate({
   kicker,
   subtitle,
   icon = "play-circle",
-  accent = "#2E7A5C",
+  accent = NB.primary,
   startLabel = "พร้อมแล้ว แตะเพื่อเริ่ม",
   countdown = 3,
-  tone = "dark",
   onStart,
   onCancel,
   cancelLabel = "ยังไม่ทำตอนนี้",
 }: ReadyGateProps) {
   // null = reading the instructions; a number = counting down; 0 = "เริ่ม!"
   const [count, setCount] = useState<number | null>(null);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReducedMotion();
   const anim = useRef(new Animated.Value(1)).current;
   const onStartRef = useRef(onStart);
   onStartRef.current = onStart;
-  const light = tone === "light";
-
-  useEffect(() => {
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled?.()
-      .then((v: boolean) => {
-        if (alive) setReduceMotion(!!v);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (count === null) return;
@@ -90,7 +77,7 @@ export default function ReadyGate({
     else onStartRef.current();
   };
 
-  const c = light ? lightColors : darkColors;
+  const c = colors;
 
   if (count !== null) {
     const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] });
@@ -118,14 +105,18 @@ export default function ReadyGate({
 
   return (
     <ScrollView contentContainerStyle={styles.wrap} showsVerticalScrollIndicator={false}>
-      <View style={[styles.iconWrap, { backgroundColor: accent + (light ? "1f" : "33") }]}>
-        <Feather name={icon as any} size={34} color={light ? accent : "#fff"} />
+      <View style={[styles.iconWrap, { backgroundColor: accent }]}>
+        <Feather name={icon as any} size={34} color={NB.onPrimary} />
       </View>
-      {kicker ? <Text style={[styles.kicker, { color: accent }]}>{kicker}</Text> : null}
-      <Text style={[styles.title, { color: c.text }]}>{title}</Text>
+      <Text style={[styles.title, { color: c.text }]} accessibilityRole="header">{title}</Text>
+      {kicker ? (
+        <View style={styles.kickerPill}>
+          <Text style={[styles.kicker, { color: c.text }]}>{kicker}</Text>
+        </View>
+      ) : null}
       {subtitle ? <Text style={[styles.subtitle, { color: c.muted }]}>{subtitle}</Text> : null}
 
-      <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
+      <View style={[styles.card, { backgroundColor: c.card }]}>
         <Text style={[styles.cardLabel, { color: c.muted }]}>ทำแบบนี้</Text>
         {steps.map((s, i) => (
           <View key={i} style={styles.stepRow}>
@@ -143,7 +134,7 @@ export default function ReadyGate({
         accessibilityRole="button"
         accessibilityHint={countdown > 0 ? `นับถอยหลัง ${countdown} วินาทีแล้วเริ่ม` : undefined}
       >
-        <Feather name="play" size={18} color="#fff" />
+        <Feather name="play" size={18} color={NB.onPrimary} />
         <Text style={styles.startText}>{startLabel}</Text>
       </Pressable>
       {countdown > 0 ? <Text style={[styles.note, { color: c.muted }]}>แตะแล้วจะนับ {Array.from({ length: countdown }, (_, i) => countdown - i).join(" ")} ก่อนเริ่ม</Text> : null}
@@ -156,42 +147,34 @@ export default function ReadyGate({
   );
 }
 
-const darkColors = {
-  text: "#fff",
-  muted: "rgba(255,255,255,0.7)",
-  card: "rgba(255,255,255,0.07)",
-  border: "rgba(255,255,255,0.12)",
-  circle: "rgba(255,255,255,0.06)",
-};
-
-const lightColors = {
-  text: "#1C2B26",
-  muted: "#6B776F",
-  card: "#ffffff",
-  border: "rgba(0,0,0,0.08)",
-  circle: "#ffffff",
+const colors = {
+  text: NB.text,
+  muted: NB.textDim,
+  card: NB.surface,
+  circle: NB.surface,
 };
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, justifyContent: "center", alignItems: "stretch", paddingHorizontal: 24, paddingVertical: 28, width: "100%", maxWidth: 520, alignSelf: "center" },
-  iconWrap: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 14 },
-  kicker: { fontFamily: BODY, fontSize: 13, fontWeight: "700", textAlign: "center", marginBottom: 4 },
+  iconWrap: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 16, ...NB.shadow.md },
+  kickerPill: { alignSelf: "center", backgroundColor: NB.primaryDim, borderRadius: NB.r.pill, paddingHorizontal: 14, paddingVertical: 6, marginTop: 10 },
+  kicker: { fontFamily: BODY, fontSize: 14, lineHeight: 21, fontWeight: "700", textAlign: "center" },
   title: { fontFamily: HEADING, fontSize: 26, fontWeight: "700", textAlign: "center", lineHeight: 34 },
-  subtitle: { fontFamily: BODY, fontSize: 14, textAlign: "center", marginTop: 4, lineHeight: 20 },
-  card: { borderRadius: 20, borderWidth: 1, padding: 16, marginTop: 20, gap: 12 },
-  cardLabel: { fontFamily: BODY, fontSize: 12, fontWeight: "700" },
+  subtitle: { fontFamily: BODY, fontSize: 15, textAlign: "center", marginTop: 8, lineHeight: 22 },
+  card: { borderRadius: NB.r.lg, padding: 20, marginTop: 22, gap: 14, ...NB.shadow.md },
+  cardLabel: { fontFamily: HEADING, fontSize: 18, lineHeight: 26, fontWeight: "700" },
   stepRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   stepNum: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", marginTop: 1 },
-  stepNumText: { fontFamily: HEADING, color: "#fff", fontSize: 14, fontWeight: "700" },
+  stepNumText: { fontFamily: HEADING, color: NB.onPrimary, fontSize: 14, fontWeight: "700" },
   stepText: { flex: 1, fontFamily: BODY, fontSize: 16, lineHeight: 24 },
-  start: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", paddingVertical: 17, borderRadius: 999, marginTop: 24 },
-  startText: { fontFamily: HEADING, color: "#fff", fontSize: 18, fontWeight: "700" },
-  note: { fontFamily: BODY, fontSize: 12, textAlign: "center", marginTop: 10 },
-  linkBtn: { alignSelf: "center", padding: 12, marginTop: 4 },
-  link: { fontFamily: BODY, fontSize: 14, textDecorationLine: "underline" },
+  start: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", minHeight: 56, paddingVertical: 15, borderRadius: NB.r.pill, marginTop: 24, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  startText: { fontFamily: HEADING, color: NB.onPrimary, fontSize: 18, fontWeight: "700" },
+  note: { fontFamily: BODY, fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 10 },
+  linkBtn: { alignSelf: "center", minHeight: 48, justifyContent: "center", paddingHorizontal: 16, marginTop: 4 },
+  link: { fontFamily: BODY, fontSize: 15, fontWeight: "600", textDecorationLine: "underline" },
   countWrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 28 },
   countTitle: { fontFamily: BODY, fontSize: 16, fontWeight: "600", textAlign: "center" },
-  countCircle: { width: 190, height: 190, borderRadius: 95, borderWidth: 6, alignItems: "center", justifyContent: "center", marginVertical: 26 },
+  countCircle: { width: 190, height: 190, borderRadius: 95, borderWidth: 6, alignItems: "center", justifyContent: "center", marginVertical: 26, ...NB.shadow.lg },
   countText: { fontFamily: HEADING, fontSize: 96, fontWeight: "700", lineHeight: 112 },
   goText: { fontFamily: HEADING, fontSize: 52, fontWeight: "700", lineHeight: 64 },
   countHint: { fontFamily: BODY, fontSize: 15, textAlign: "center" },

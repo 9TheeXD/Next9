@@ -126,33 +126,19 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
 const { width } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: NB.scrim,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-    ...(Platform.OS === 'web' ? { backdropFilter: "blur(6px)" } : {})
-  },
-  alertBox: {
-    backgroundColor: NB.surface,
-    borderRadius: NB.r.lg,
-    borderWidth: 1,
-    borderColor: NB.line,
-    width: "100%",
-    maxWidth: 360,
-    padding: 24,
-  },
-  header: { flexDirection: "row", alignItems: "center", marginBottom: 14, gap: 12 },
-  iconContainer: { padding: 8, borderRadius: 50, backgroundColor: NB.surfaceHi },
-  title: { fontSize: 19, fontFamily: NB.font, fontWeight: "800", color: NB.text, flex: 1 },
-  message: { fontSize: 16, fontFamily: NB.font, color: NB.textDim, lineHeight: 24, marginBottom: 24 },
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
-  button: { minHeight: 48, paddingHorizontal: 22, borderRadius: NB.r.pill, justifyContent: "center", alignItems: "center" },
-  cancelButton: { backgroundColor: "transparent", borderWidth: 1, borderColor: NB.lineStrong },
-  confirmButton: { backgroundColor: NB.primary },
-  dangerButton: { backgroundColor: NB.danger },
-  successButton: { backgroundColor: NB.primary },
+  // No backdrop blur on the full-screen scrim: it repaints every frame behind the dialog on slow phones.
+  overlay: { flex: 1, backgroundColor: NB.scrim, justifyContent: "center", alignItems: "center", padding: 20 },
+  alertBox: { backgroundColor: NB.surface, borderRadius: NB.r.xl, width: "100%", maxWidth: 380, padding: 24, ...NB.shadow.lg },
+  header: { flexDirection: "row", alignItems: "center", marginBottom: 12, gap: 14 },
+  iconContainer: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: NB.bg2 },
+  title: { fontSize: 20, lineHeight: 28, fontFamily: NB.font, fontWeight: "800", color: NB.text, flex: 1 },
+  message: { fontSize: 16, fontFamily: NB.body, color: NB.textDim, lineHeight: 25, marginBottom: 24 },
+  actions: { flexDirection: "row", justifyContent: "flex-end", flexWrap: "wrap", gap: 10 },
+  button: { minHeight: 48, paddingHorizontal: 24, borderRadius: NB.r.pill, justifyContent: "center", alignItems: "center" },
+  cancelButton: { backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong },
+  confirmButton: { backgroundColor: NB.primary, ...NB.shadow.sm },
+  dangerButton: { backgroundColor: NB.danger, ...NB.shadow.sm },
+  successButton: { backgroundColor: NB.primary, ...NB.shadow.sm },
   buttonText: { color: NB.onPrimary, fontFamily: NB.font, fontWeight: "800", fontSize: 16 },
   cancelText: { color: NB.textDim, fontFamily: NB.font, fontWeight: "700", fontSize: 16 },
 });

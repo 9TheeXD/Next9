@@ -22,6 +22,7 @@ import { api } from "@/lib/api";
 import type { APIResponse } from "@/types";
 import * as Clipboard from "expo-clipboard";
 import { NB } from "@/constants/theme";
+import { SkyBackground, GlassSurface } from "@/components/Sky";
 
 interface ChatUser {
   id: string;
@@ -307,9 +308,10 @@ export default function ChatScreen() {
           )}
           <View style={isMe ? styles.messageContainerMe : styles.messageContainerOther}>
             {!isMe && (
-              <Text style={styles.senderName}>
-                {displayName} {item.user.smokingType === "POD" ? "💨" : "🚬"}
-              </Text>
+              <View style={styles.senderRow}>
+                <Text style={styles.senderName}>{displayName}</Text>
+                <Text style={styles.senderTag}>{item.user.smokingType === "POD" ? "บุหรี่ไฟฟ้า" : "บุหรี่"}</Text>
+              </View>
             )}
             
             <Pressable 
@@ -345,20 +347,24 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SkyBackground variant="calm" />
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => { playNav(); router.replace('/(tabs)'); }} style={styles.backButton}>
-            <Feather name="chevron-left" size={28} color={NB.text} />
+        <GlassSurface style={styles.header}>
+          <Pressable onPress={() => { playNav(); router.replace('/(tabs)'); }} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับหน้าหลัก">
+            <Feather name="chevron-left" size={26} color={NB.text} />
           </Pressable>
+          <View style={styles.headerIcon}>
+            <Feather name="message-circle" size={20} color={NB.onPrimary} />
+          </View>
           <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>OpenChat</Text>
+            <Text style={styles.headerTitle} accessibilityRole="header">OpenChat</Text>
             <Text style={styles.headerSubtitle}>แลกเปลี่ยนมุมมองและให้กำลังใจ</Text>
           </View>
-        </View>
+        </GlassSurface>
 
         {/* Alias Modal */}
         <Modal visible={showAliasModal} transparent animationType="fade">
@@ -375,10 +381,10 @@ export default function ChatScreen() {
                 maxLength={30}
               />
               <View style={styles.aliasButtons}>
-                <Pressable style={styles.aliasResetBtn} onPress={handleResetAlias}>
+                <Pressable accessibilityRole="button" style={({ pressed }) => [styles.aliasResetBtn, pressed && styles.pressed]} onPress={handleResetAlias}>
                   <Text style={styles.aliasResetText}>รีเซ็ต</Text>
                 </Pressable>
-                <Pressable style={styles.aliasConfirmBtn} onPress={handleConfirmAlias}>
+                <Pressable accessibilityRole="button" style={({ pressed }) => [styles.aliasConfirmBtn, pressed && styles.pressed]} onPress={handleConfirmAlias}>
                   <Text style={styles.aliasConfirmText}>ยืนยัน</Text>
                 </Pressable>
               </View>
@@ -392,28 +398,28 @@ export default function ChatScreen() {
             <View style={styles.actionModal}>
               {!selectedMessage?.isDeleted && (
                 <>
-                  <Pressable style={styles.actionBtn} onPress={handleCopyMessage}>
+                  <Pressable accessibilityRole="button" style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]} onPress={handleCopyMessage}>
                     <Text style={styles.actionText}>คัดลอกข้อความ</Text>
                   </Pressable>
                   <View style={styles.actionDivider} />
                 </>
               )}
               
-              <Pressable style={styles.actionBtn} onPress={handleHideMessage}>
+              <Pressable accessibilityRole="button" style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]} onPress={handleHideMessage}>
                 <Text style={styles.actionText}>ลบข้อความ</Text>
               </Pressable>
               
               {selectedMessage?.userId === user?.id && !selectedMessage?.isDeleted && (
                 <>
                   <View style={styles.actionDivider} />
-                  <Pressable style={styles.actionBtn} onPress={() => {
+                  <Pressable accessibilityRole="button" style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]} onPress={() => {
                     setEditInput(selectedMessage?.content || "");
                     setEditModalVisible(true);
                   }}>
                     <Text style={styles.actionText}>แก้ไขข้อความ</Text>
                   </Pressable>
                   <View style={styles.actionDivider} />
-                  <Pressable style={styles.actionBtn} onPress={handleUnsend}>
+                  <Pressable accessibilityRole="button" style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]} onPress={handleUnsend}>
                     <Text style={[styles.actionText, { color: NB.danger }]}>ยกเลิกข้อความ</Text>
                   </Pressable>
                 </>
@@ -434,10 +440,10 @@ export default function ChatScreen() {
                 multiline
               />
               <View style={styles.aliasButtons}>
-                <Pressable style={styles.aliasResetBtn} onPress={() => { setEditModalVisible(false); setSelectedMessage(null); }}>
+                <Pressable accessibilityRole="button" style={({ pressed }) => [styles.aliasResetBtn, pressed && styles.pressed]} onPress={() => { setEditModalVisible(false); setSelectedMessage(null); }}>
                   <Text style={styles.aliasResetText}>ยกเลิก</Text>
                 </Pressable>
-                <Pressable style={styles.aliasConfirmBtn} onPress={handleEditSubmit}>
+                <Pressable accessibilityRole="button" style={({ pressed }) => [styles.aliasConfirmBtn, pressed && styles.pressed]} onPress={handleEditSubmit}>
                   <Text style={styles.aliasConfirmText}>บันทึก</Text>
                 </Pressable>
               </View>
@@ -467,7 +473,9 @@ export default function ChatScreen() {
               ListFooterComponent={fetchingMore ? <ActivityIndicator size="small" color={NB.primary} style={{ margin: 16 }} /> : null}
               ListEmptyComponent={
                 <View style={styles.emptyContainer}>
-                  <Feather name="message-circle" size={48} color={NB.textDim} />
+                  <View style={styles.emptyIcon}>
+                    <Feather name="message-circle" size={30} color={NB.onPrimary} />
+                  </View>
                   <Text style={styles.emptyText}>ยังไม่มีข้อความ เริ่มทักทายได้เลย!</Text>
                 </View>
               }
@@ -476,7 +484,7 @@ export default function ChatScreen() {
         </View>
 
         {/* Input Area */}
-        <View style={styles.inputArea}>
+        <GlassSurface style={styles.inputArea}>
           <TextInput
             style={styles.textInput}
             placeholder="พิมพ์ข้อความ..."
@@ -491,6 +499,8 @@ export default function ChatScreen() {
             style={[styles.sendButton, (!inputText.trim() || sending || showAliasModal) && styles.sendButtonDisabled]}
             onPress={() => { playClick(); handleSend(); }}
             disabled={!inputText.trim() || sending || showAliasModal}
+            accessibilityRole="button"
+            accessibilityLabel="ส่งข้อความ"
           >
             {sending ? (
               <ActivityIndicator size="small" color={NB.onPrimary} />
@@ -498,90 +508,83 @@ export default function ChatScreen() {
               <Feather name="send" size={20} color={NB.onPrimary} />
             )}
           </Pressable>
-        </View>
+        </GlassSurface>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
+const F = NB.font;
+const B = NB.body;
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: NB.bg },
-  container: { flex: 1 },
-  header: {
-    flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: NB.line, backgroundColor: NB.bg,
-  },
-  backButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", marginRight: 4 },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
+  container: { flex: 1, width: "100%", maxWidth: 720, alignSelf: "center" },
+  // Static glass chrome (no looping motion under the blur).
+  header: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 12, marginTop: 10, paddingLeft: 4, paddingRight: 16, paddingVertical: 8, borderRadius: NB.r.pill, zIndex: 2 },
+  backButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: NB.primary, alignItems: "center", justifyContent: "center" },
   headerTitleContainer: { flex: 1 },
-  headerTitle: { fontSize: 20, fontWeight: "800", color: NB.text },
-  headerSubtitle: { fontSize: 14, color: NB.textDim, marginTop: 2 },
-  
-  modalOverlay: {
-    flex: 1, backgroundColor: NB.scrim, justifyContent: "center", alignItems: "center", padding: 20
-  },
-  aliasModal: {
-    width: "100%", backgroundColor: NB.surface, borderRadius: NB.r.xl, padding: 24, borderWidth: 1, borderColor: NB.line
-  },
-  aliasModalTitle: { fontSize: 18, fontWeight: "700", color: NB.text, marginBottom: 8, textAlign: "center" },
-  aliasModalSubtitle: { fontSize: 14, color: NB.textMute, marginBottom: 20, textAlign: "center" },
-  aliasInput: {
-    backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, borderRadius: 12, padding: 16, fontSize: 16, color: NB.text, marginBottom: 24
-  },
+  headerTitle: { fontFamily: F, fontSize: 18, lineHeight: 26, fontWeight: "800", color: NB.text },
+  headerSubtitle: { fontFamily: B, fontSize: 14, lineHeight: 20, color: NB.textDim },
+
+  modalOverlay: { flex: 1, backgroundColor: NB.scrim, justifyContent: "center", alignItems: "center", padding: 20 },
+  aliasModal: { width: "100%", maxWidth: 420, backgroundColor: NB.surface, borderRadius: NB.r.xl, padding: 24, ...NB.shadow.lg },
+  aliasModalTitle: { fontFamily: F, fontSize: 22, lineHeight: 30, fontWeight: "700", color: NB.text, marginBottom: 4, textAlign: "center" },
+  aliasModalSubtitle: { fontFamily: B, fontSize: 15, lineHeight: 22, color: NB.textMute, marginBottom: 20, textAlign: "center" },
+  aliasInput: { fontFamily: B, backgroundColor: NB.bg2, borderWidth: 1, borderColor: NB.line, borderRadius: NB.r.sm, padding: 16, minHeight: 52, fontSize: 17, color: NB.text, marginBottom: 20 },
   aliasButtons: { flexDirection: "row", gap: 12 },
-  aliasResetBtn: { flex: 1, backgroundColor: NB.surfaceHi, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center" },
-  aliasResetText: { color: NB.textDim, fontWeight: "600", fontSize: 16 },
-  aliasConfirmBtn: { flex: 1, backgroundColor: NB.primary, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center" },
-  aliasConfirmText: { color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
+  pressed: { transform: [{ scale: 0.96 }] },
+  aliasResetBtn: { flex: 1, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center" },
+  aliasResetText: { fontFamily: F, color: NB.textDim, fontWeight: "700", fontSize: 16 },
+  aliasConfirmBtn: { flex: 1, backgroundColor: NB.primary, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center", ...NB.shadow.sm },
+  aliasConfirmText: { fontFamily: F, color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
 
-  actionModal: {
-    backgroundColor: NB.surface, borderRadius: NB.r.lg, width: 260, overflow: "hidden", borderWidth: 1, borderColor: NB.line,
-  },
-  actionBtn: { padding: 16, alignItems: "center" },
-  actionText: { fontSize: 16, color: NB.text, fontWeight: "500" },
-  actionDivider: { height: 1, backgroundColor: NB.surfaceHi },
+  actionModal: { backgroundColor: NB.surface, borderRadius: NB.r.lg, width: 280, overflow: "hidden", ...NB.shadow.lg },
+  actionBtn: { minHeight: 52, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  actionText: { fontFamily: F, fontSize: 16, color: NB.text, fontWeight: "600" },
+  actionDivider: { height: 1, backgroundColor: NB.line },
 
-  chatArea: { flex: 1, backgroundColor: NB.bg },
-  listContent: { padding: 16, gap: 16 },
+  chatArea: { flex: 1 },
+  listContent: { padding: 16, gap: 14 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   emptyContainer: { flex: 1, justifyContent: "center", alignItems: "center", marginTop: 100 },
-  emptyText: { color: NB.textDim, marginTop: 12, fontSize: 14 },
-  
-  separatorContainer: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
-  separatorLine: { flex: 1, height: 1, backgroundColor: NB.danger, opacity: 0.5 },
-  separatorText: { marginHorizontal: 12, color: NB.danger, fontSize: 13, fontWeight: "600" },
+  emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: NB.primary, alignItems: "center", justifyContent: "center", ...NB.shadow.md },
+  emptyText: { fontFamily: B, color: NB.textDim, marginTop: 14, fontSize: 16 },
 
-  dateSeparatorContainer: { flexDirection: "row", alignItems: "center", marginVertical: 24 },
-  dateSeparatorLine: { flex: 1, height: 1, backgroundColor: NB.surfaceHi },
-  dateSeparatorText: { marginHorizontal: 12, color: NB.textMute, fontSize: 13, fontWeight: "500" },
+  separatorContainer: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
+  separatorLine: { flex: 1, height: 1, backgroundColor: NB.primaryLine },
+  separatorText: { fontFamily: F, marginHorizontal: 12, color: NB.primary, fontSize: 14, fontWeight: "700" },
+
+  dateSeparatorContainer: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginVertical: 20 },
+  dateSeparatorLine: { width: 0 },
+  dateSeparatorText: { fontFamily: B, color: NB.textDim, fontSize: 13, fontWeight: "600", backgroundColor: NB.surface, borderRadius: NB.r.pill, paddingHorizontal: 12, paddingVertical: 4, overflow: "hidden" },
 
   messageRow: { flexDirection: "row", alignItems: "flex-end", marginBottom: 4 },
   messageRowMe: { justifyContent: "flex-end" },
   messageRowOther: { justifyContent: "flex-start" },
-  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: NB.surfaceHi, justifyContent: "center", alignItems: "center", marginRight: 8 },
-  avatarText: { color: NB.text, fontSize: 14, fontWeight: "700" },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: NB.sky, justifyContent: "center", alignItems: "center", marginRight: 8, marginBottom: 22 },
+  avatarText: { fontFamily: F, color: NB.onPrimary, fontSize: 15, fontWeight: "700" },
   messageContainerMe: { alignItems: "flex-end", maxWidth: "80%" },
   messageContainerOther: { alignItems: "flex-start", maxWidth: "80%" },
-  senderName: { fontSize: 13, color: NB.textDim, marginBottom: 4, marginLeft: 4 },
-  bubble: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: NB.r.lg },
-  bubbleMe: { backgroundColor: NB.primary, borderBottomRightRadius: 4 },
-  bubbleOther: { backgroundColor: NB.surface, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: NB.line },
-  bubbleDeleted: { backgroundColor: NB.surfaceHi, borderWidth: 1, borderColor: NB.line, borderStyle: "dashed" },
-  messageText: { fontSize: 16, lineHeight: 24 },
+  senderRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4, marginLeft: 4 },
+  senderName: { fontFamily: F, fontSize: 14, fontWeight: "600", color: NB.textDim },
+  senderTag: { fontFamily: B, fontSize: 12, lineHeight: 18, color: NB.textDim, backgroundColor: NB.surfaceHi, borderRadius: NB.r.pill, paddingHorizontal: 8, overflow: "hidden" },
+  bubble: { paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22 },
+  bubbleMe: { backgroundColor: NB.primary, borderBottomRightRadius: 6, ...NB.shadow.sm, shadowColor: NB.primary, shadowOpacity: 0.2 },
+  bubbleOther: { backgroundColor: NB.surface, borderBottomLeftRadius: 6, ...NB.shadow.sm },
+  bubbleDeleted: { backgroundColor: NB.surfaceHi, borderWidth: 1, borderColor: NB.lineStrong, borderStyle: "dashed", shadowOpacity: 0 },
+  messageText: { fontFamily: B, fontSize: 16, lineHeight: 24 },
   messageTextMe: { color: NB.onPrimary },
   messageTextOther: { color: NB.text },
-  messageDeletedText: { fontSize: 15, fontStyle: "italic", color: NB.textMute },
-  editedText: { fontSize: 12, color: NB.textMute, marginTop: 4, marginHorizontal: 4 },
-  timestamp: { fontSize: 12, color: NB.textMute, marginTop: 4, marginHorizontal: 4 },
+  messageDeletedText: { fontFamily: B, fontSize: 15, fontStyle: "italic", color: NB.textMute },
+  editedText: { fontFamily: B, fontSize: 12, color: NB.textMute, marginTop: 2, marginHorizontal: 4 },
+  timestamp: { fontFamily: B, fontSize: 12, color: NB.textMute, marginTop: 2, marginHorizontal: 4 },
 
   inputArea: {
-    flexDirection: "row", padding: 12, paddingBottom: Platform.OS === "ios" ? 24 : 12,
-    backgroundColor: NB.surface, borderTopWidth: 1, borderTopColor: NB.line, alignItems: "flex-end"
+    flexDirection: "row", alignItems: "flex-end", gap: 10, marginHorizontal: 12, marginBottom: Platform.OS === "ios" ? 24 : 12,
+    padding: 8, borderRadius: 30,
   },
-  textInput: {
-    flex: 1, backgroundColor: NB.bg, color: NB.text, borderRadius: NB.r.lg, paddingHorizontal: 18,
-    paddingTop: 12, paddingBottom: 12, minHeight: 48, maxHeight: 120, fontSize: 16, marginRight: 12,
-    borderWidth: 1, borderColor: NB.line
-  },
-  sendButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.primary, justifyContent: "center", alignItems: "center" },
-  sendButtonDisabled: { backgroundColor: NB.textMute, opacity: 0.5 },
+  textInput: { flex: 1, fontFamily: B, backgroundColor: NB.surface, color: NB.text, borderRadius: 22, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, minHeight: 48, maxHeight: 120, fontSize: 16 },
+  sendButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.primary, justifyContent: "center", alignItems: "center", ...NB.shadow.sm },
+  sendButtonDisabled: { backgroundColor: NB.primaryLine },
 });

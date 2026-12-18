@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Animated, Pressable, ActivityIndicator } from "
 import { Feather } from "@expo/vector-icons";
 import { Audio } from "expo-av";
 import { NB } from "@/constants/theme";
+import { useReducedMotion } from "@/components/BreathRing";
 
 export interface CheerData {
   id: string;
@@ -19,10 +20,12 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
   const translateY = useRef(new Animated.Value(-100)).current;
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const timerRef = useRef<any>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (cheer) {
-      Animated.spring(translateY, {
+      if (reduced) translateY.setValue(20);
+      else Animated.spring(translateY, {
         toValue: 20,
         friction: 5,
         tension: 40,
@@ -39,7 +42,8 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
     } else {
       translateY.setValue(-100);
     }
-  }, [cheer, translateY]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cheer, translateY, reduced]);
 
   const handlePlayAudio = async () => {
     if (!cheer || isLoadingAudio) return;
@@ -71,6 +75,7 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
   };
 
   const handleDismiss = () => {
+    if (reduced) return onDismiss();
     Animated.timing(translateY, {
       toValue: -100,
       duration: 300,
@@ -83,8 +88,8 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
   if (!cheer) return null;
 
   return (
-    <Animated.View style={[styles.container, { transform: [{ translateY }] }]}>
-      <Pressable style={styles.card} onPress={handlePlayAudio}>
+    <Animated.View style={[styles.container, { transform: [{ translateY }] }]} accessibilityLiveRegion="polite">
+      <Pressable style={({ pressed }) => [styles.card, pressed && { backgroundColor: NB.surfaceHi }]} onPress={handlePlayAudio} accessibilityRole="button" accessibilityLabel={`ฟังข้อความจาก ${cheer.senderName}`}>
         <View style={styles.iconContainer}>
           {isLoadingAudio ? (
             <ActivityIndicator size="small" color={NB.onAmber} />
@@ -99,7 +104,7 @@ export default function CheerNotification({ cheer, onDismiss }: CheerNotificatio
           </Text>
         </View>
         <Pressable onPress={handleDismiss} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="ปิด">
-          <Feather name="x" size={18} color={NB.textMute} />
+          <Feather name="x" size={20} color={NB.textDim} />
         </Pressable>
       </Pressable>
     </Animated.View>
@@ -111,16 +116,20 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: NB.surfaceHi,
-    borderWidth: 1,
-    borderColor: NB.amber,
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 520,
+    backgroundColor: NB.surface, // solid: the card slides in, no blur under motion
     borderRadius: NB.r.lg,
-    padding: 14,
-    minHeight: 72,
+    paddingVertical: 12,
+    paddingLeft: 12,
+    paddingRight: 4,
+    minHeight: 76,
+    ...NB.shadow.lg,
   },
-  iconContainer: { width: 44, height: 44, borderRadius: 22, backgroundColor: NB.amber, alignItems: "center", justifyContent: "center", marginRight: 14 },
+  iconContainer: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.amber, alignItems: "center", justifyContent: "center", marginRight: 14 },
   content: { flex: 1 },
-  title: { fontFamily: NB.font, fontSize: 13, fontWeight: "700", color: NB.amber, marginBottom: 2 },
-  message: { fontFamily: NB.font, fontSize: 16, color: NB.text, fontWeight: "600", lineHeight: 23 },
-  closeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  title: { fontFamily: NB.body, fontSize: 14, lineHeight: 21, fontWeight: "700", color: NB.amber },
+  message: { fontFamily: NB.font, fontSize: 16, color: NB.text, fontWeight: "600", lineHeight: 24 },
+  closeButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
 });

@@ -8,6 +8,8 @@ import { useGamification } from "@/contexts/GamificationContext";
 import { useAppSounds } from "@/hooks/useAppSounds";
 import ReadyGate from "@/components/ReadyGate";
 import { NB } from "@/constants/theme";
+import { SkyBackground, GlassSurface, Rise } from "@/components/Sky";
+import BreathRing from "@/components/BreathRing";
 
 export default function QuizScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,10 +40,11 @@ export default function QuizScreen() {
   if (!quiz) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <SkyBackground variant="calm" />
         <View style={styles.center}>
-          <Text style={styles.errorText}>Quiz not found.</Text>
-          <Pressable style={styles.backButton} onPress={handleClose}>
-            <Feather name="x" size={20} color={NB.text} />
+          <Text style={styles.errorText}>ไม่พบแบบทดสอบนี้</Text>
+          <Pressable style={styles.button} onPress={handleClose} accessibilityRole="button">
+            <Text style={styles.buttonText}>กลับไปที่ความรู้</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -53,22 +56,22 @@ export default function QuizScreen() {
     const alreadyPerfect = perfectQuizzes.includes(quiz.id);
     return (
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
+        <SkyBackground variant="calm" />
+        <GlassSurface style={styles.header}>
           <Pressable onPress={handleClose} style={styles.backButton} accessibilityRole="button" accessibilityLabel="ปิด">
-            <Feather name="x" size={20} color={NB.textMute} />
+            <Feather name="x" size={22} color={NB.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>แบบทดสอบ</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>แบบทดสอบ</Text>
           <View style={styles.progressContainer}>
             <Text style={styles.progressText}>{total} ข้อ</Text>
           </View>
-        </View>
+        </GlassSurface>
         <ReadyGate
-          tone="light"
           kicker={`แบบทดสอบ · ${total} ข้อ`}
           title={quiz.title}
           subtitle={quiz.description}
           icon={quiz.icon}
-          accent={quiz.color}
+          accent={NB.primary}
           steps={[
             `มีทั้งหมด ${total} ข้อ อ่านคำถามแล้วแตะคำตอบที่คิดว่าถูก`,
             "ตอบแล้วจะเห็นเฉลยพร้อมคำอธิบายทันที จากนั้นกดปุ่มด้านล่างเพื่อไปข้อถัดไป",
@@ -145,9 +148,13 @@ export default function QuizScreen() {
   if (isFinished) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <SkyBackground />
         <View style={styles.center}>
-          <View style={styles.ring}><View style={styles.ringInner}><Feather name={quiz.icon as any} size={44} color={NB.primary} /></View></View>
-          <Text style={styles.title}>ทำแบบทดสอบเสร็จสิ้น!</Text>
+          <View style={styles.ring}>
+            <BreathRing size={200} rings={3} style={{ position: "absolute" }} />
+            <View style={styles.ringInner}><Feather name={score === shuffledQuestions.length ? "award" : (quiz.icon as any)} size={44} color={NB.onPrimary} /></View>
+          </View>
+          <Text style={styles.title} accessibilityRole="header">ทำแบบทดสอบเสร็จแล้ว</Text>
           <Text style={styles.scoreText}>
             คุณได้คะแนน {score} จาก {shuffledQuestions.length}
           </Text>
@@ -155,10 +162,10 @@ export default function QuizScreen() {
             {earnedBonusThisTime
               ? `ยอดเยี่ยม! คุณตอบถูกหมดเลย ได้รับโบนัส ${shuffledQuestions.length * 100} XP`
               : score === shuffledQuestions.length
-              ? "ยอดเยี่ยม! คุณยังจำเนื้อหาได้ดีเยี่ยม ได้รับ 2 XP สำหรับการทบทวน"
-              : "เก่งมาก! ความรู้จะช่วยให้คุณเลิกบุหรี่ได้สำเร็จ ได้รับ 2 XP เป็นกำลังใจ"}
+              ? "ยอดเยี่ยม! คุณยังจำเนื้อหาได้ดี ได้รับ 5 XP สำหรับการทบทวน"
+              : `เก่งมาก! ความรู้จะช่วยให้คุณเลิกบุหรี่ได้สำเร็จ ได้รับ ${score * 10} XP เป็นกำลังใจ`}
           </Text>
-          <Pressable style={styles.button} onPress={() => router.replace("/(tabs)/knowledge?tab=QUIZ" as any)}>
+          <Pressable style={({ pressed }) => [styles.button, pressed && styles.pressed]} onPress={() => router.replace("/(tabs)/knowledge?tab=QUIZ" as any)} accessibilityRole="button">
             <Text style={styles.buttonText}>กลับไปที่ความรู้</Text>
           </Pressable>
         </View>
@@ -168,51 +175,57 @@ export default function QuizScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <Pressable onPress={handleClose} style={styles.backButton}>
-          <Feather name="x" size={20} color={NB.textMute} />
+      <SkyBackground variant="calm" />
+      <GlassSurface style={styles.header}>
+        <Pressable onPress={handleClose} style={styles.backButton} accessibilityRole="button" accessibilityLabel="ปิดแบบทดสอบ">
+          <Feather name="x" size={22} color={NB.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>{quiz.title}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>{quiz.title}</Text>
         <View style={styles.progressContainer}>
           <Text style={styles.progressText}>
             {currentQuestionIndex + 1} / {shuffledQuestions.length}
           </Text>
         </View>
+      </GlassSurface>
+      <View style={styles.qTrack}>
+        <View style={[styles.qFill, { width: `${((currentQuestionIndex + (isAnswered ? 1 : 0)) / shuffledQuestions.length) * 100}%` }]} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.questionCard}>
-          <Text style={styles.questionText}>{question.question}</Text>
+          <Text style={styles.questionText} accessibilityRole="header">{question.question}</Text>
         </View>
 
         <View style={styles.optionsContainer}>
           {question.options.map((opt, idx) => {
-            let bgColor: string = NB.surface;
-            let borderColor = "rgba(0,0,0,0.1)";
-
-            if (isAnswered) {
-              if (idx === question.correctAnswerIndex) {
-                bgColor = "rgba(94,224,193,0.15)";
-                borderColor = NB.primary;
-              } else if (idx === selectedOption) {
-                bgColor = "rgba(255,122,107,0.15)";
-                borderColor = NB.danger;
-              }
-            } else if (idx === selectedOption) {
-              bgColor = "rgba(94,224,193,0.2)";
-              borderColor = NB.primary;
-            }
+            const right = isAnswered && idx === question.correctAnswerIndex;
+            const wrong = isAnswered && idx === selectedOption && !right;
+            const bgColor: string = right ? NB.primaryDim : wrong ? NB.dangerDim : NB.surface;
+            const borderColor: string = right ? NB.primary : wrong ? NB.danger : NB.surface;
 
             return (
               <Pressable
                 key={idx}
-                style={[
+                style={({ pressed }) => [
                   styles.optionButton,
                   { backgroundColor: bgColor, borderColor },
+                  isAnswered && !right && !wrong && styles.optionDim,
+                  pressed && !isAnswered && styles.pressed,
                 ]}
                 onPress={() => handleSelectOption(idx)}
                 disabled={isAnswered}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: isAnswered, selected: idx === selectedOption }}
               >
+                <View style={[styles.optionMark, right && { backgroundColor: NB.primary }, wrong && { backgroundColor: NB.danger }]}>
+                  {right ? (
+                    <Feather name="check" size={18} color={NB.onPrimary} />
+                  ) : wrong ? (
+                    <Feather name="x" size={18} color={NB.onDanger} />
+                  ) : (
+                    <Text style={styles.optionLetter}>{"กขคงจฉ"[idx] ?? idx + 1}</Text>
+                  )}
+                </View>
                 <Text style={styles.optionText}>{opt}</Text>
               </Pressable>
             );
@@ -220,106 +233,82 @@ export default function QuizScreen() {
         </View>
 
         {isAnswered && (
-          <View style={styles.explanationCard}>
-            <Text
-              style={[
-                styles.resultTitle,
-                { color: isCorrect ? NB.primary : NB.danger },
-              ]}
-            >
-              {isCorrect ? "Correct!" : "Not quite!"}
-            </Text>
+          <View style={styles.explanationCard} accessibilityLiveRegion="polite">
+            <View style={styles.resultRow}>
+              <Feather name={isCorrect ? "check-circle" : "info"} size={20} color={isCorrect ? NB.primary : NB.danger} />
+              <Text style={[styles.resultTitle, { color: isCorrect ? NB.primary : NB.danger }]}>
+                {isCorrect ? "ถูกต้อง!" : "ยังไม่ใช่"}
+              </Text>
+            </View>
             <Text style={styles.explanationText}>{question.explanation}</Text>
           </View>
         )}
       </ScrollView>
 
       {isAnswered && (
-        <View style={styles.footer}>
+        <GlassSurface style={styles.footer}>
           <Pressable
-            style={[styles.nextButton, submitting && styles.disabledButton]}
+            style={({ pressed }) => [styles.nextButton, submitting && styles.disabledButton, pressed && styles.pressed]}
             onPress={handleNext}
             disabled={submitting}
+            accessibilityRole="button"
           >
             <Text style={styles.nextButtonText}>
               {currentQuestionIndex === shuffledQuestions.length - 1
-                ? "Finish Quiz"
-                : "Next Question"}
+                ? "ดูผลคะแนน"
+                : "ข้อถัดไป"}
             </Text>
+            <Feather name="arrow-right" size={20} color={NB.onPrimary} />
           </Pressable>
-        </View>
+        </GlassSurface>
       )}
     </SafeAreaView>
   );
 }
 
+const F = NB.font;
+const B = NB.body;
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: NB.bg },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  errorText: { fontSize: 18, color: NB.text, marginBottom: 16 },
-  button: { minHeight: 52, justifyContent: "center", paddingHorizontal: 32, backgroundColor: NB.primary, borderRadius: NB.r.pill },
-  buttonText: { fontSize: 17, fontWeight: "800", color: NB.onPrimary },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, width: "100%", maxWidth: 560, alignSelf: "center" },
+  errorText: { fontFamily: F, fontSize: 20, fontWeight: "700", color: NB.text, marginBottom: 16 },
+  pressed: { transform: [{ scale: 0.97 }] },
+  button: { minHeight: 56, justifyContent: "center", paddingHorizontal: 32, backgroundColor: NB.primary, borderRadius: NB.r.pill, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  buttonText: { fontFamily: F, fontSize: 17, fontWeight: "800", color: NB.onPrimary },
 
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: NB.line,
-  },
-  backButton: { padding: 8 },
-  headerTitle: { fontSize: 16, fontWeight: "700", color: NB.text },
-  progressContainer: { padding: 8 },
-  progressText: { fontSize: 14, fontWeight: "600", color: NB.primary },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginHorizontal: 12, marginTop: 10, paddingHorizontal: 4, paddingVertical: 4, borderRadius: NB.r.pill, zIndex: 2 },
+  backButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  headerTitle: { flex: 1, textAlign: "center", fontFamily: F, fontSize: 16, lineHeight: 24, fontWeight: "700", color: NB.text },
+  progressContainer: { minWidth: 56, minHeight: 36, paddingHorizontal: 12, borderRadius: NB.r.pill, backgroundColor: NB.primaryDim, alignItems: "center", justifyContent: "center", marginRight: 6 },
+  progressText: { fontFamily: F, fontSize: 14, fontWeight: "700", color: NB.primary },
+  qTrack: { height: 6, borderRadius: NB.r.pill, backgroundColor: NB.surfaceHi, marginHorizontal: 28, marginTop: 12, overflow: "hidden" },
+  qFill: { height: "100%", borderRadius: NB.r.pill, backgroundColor: NB.primary },
 
   scroll: { flex: 1 },
-  scrollContent: { padding: 24, paddingBottom: 40 },
-  questionCard: {
-    marginBottom: 32,
-  },
-  questionText: { fontSize: 26, fontWeight: "800", color: NB.text, lineHeight: 36 },
-  
+  scrollContent: { padding: 24, paddingBottom: 40, width: "100%", maxWidth: 600, alignSelf: "center" },
+  questionCard: { marginBottom: 24 },
+  questionText: { fontFamily: F, fontSize: 24, fontWeight: "800", color: NB.text, lineHeight: 36 },
+
   optionsContainer: { gap: 12 },
-  optionButton: {
-    padding: 18,
-    minHeight: 60,
-    justifyContent: "center",
-    borderRadius: NB.r.lg,
-    borderWidth: 1,
-  },
-  optionText: { fontSize: 17, color: NB.text, fontWeight: "500" },
+  optionButton: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 64, borderRadius: NB.r.lg, borderWidth: 2, ...NB.shadow.sm },
+  optionDim: { opacity: 0.72 },
+  optionMark: { width: 36, height: 36, borderRadius: 18, backgroundColor: NB.surfaceHi, alignItems: "center", justifyContent: "center" },
+  optionLetter: { fontFamily: F, fontSize: 16, fontWeight: "700", color: NB.primary },
+  optionText: { flex: 1, fontFamily: B, fontSize: 17, lineHeight: 25, color: NB.text, fontWeight: "500" },
 
-  explanationCard: {
-    marginTop: 32,
-    padding: 20,
-    backgroundColor: NB.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  resultTitle: { fontSize: 18, fontWeight: "800", marginBottom: 8 },
-  explanationText: { fontSize: 16, color: NB.textDim, lineHeight: 24 },
+  explanationCard: { marginTop: 24, padding: 20, backgroundColor: NB.surface, borderRadius: NB.r.lg, ...NB.shadow.md },
+  resultRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
+  resultTitle: { fontFamily: F, fontSize: 18, lineHeight: 26, fontWeight: "800" },
+  explanationText: { fontFamily: B, fontSize: 16, color: NB.textDim, lineHeight: 25 },
 
-  footer: {
-    padding: 24,
-    borderTopWidth: 1,
-    borderTopColor: NB.line,
-  },
-  nextButton: {
-    backgroundColor: NB.primary,
-    minHeight: 56,
-    justifyContent: "center",
-    borderRadius: NB.r.pill,
-    alignItems: "center",
-  },
+  footer: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 20, borderWidth: 0, borderTopWidth: 1, borderTopColor: NB.glassLine, borderTopLeftRadius: NB.r.xl, borderTopRightRadius: NB.r.xl },
+  nextButton: { flexDirection: "row", gap: 10, backgroundColor: NB.primary, minHeight: 56, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center", width: "100%", maxWidth: 552, alignSelf: "center", ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
   disabledButton: { opacity: 0.5 },
-  nextButtonText: { fontSize: 17, fontWeight: "800", color: NB.onPrimary },
+  nextButtonText: { fontFamily: F, fontSize: 17, fontWeight: "800", color: NB.onPrimary },
 
-  ring: { width: 160, height: 160, borderRadius: 80, borderWidth: 1, borderColor: NB.primaryLine, backgroundColor: NB.primaryDim, alignItems: "center", justifyContent: "center", marginBottom: 28 },
-  ringInner: { width: 112, height: 112, borderRadius: 56, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.primaryLine, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 28, fontWeight: "800", color: NB.text, marginBottom: 12 },
-  scoreText: { fontSize: 20, fontWeight: "700", color: NB.primary, marginBottom: 8 },
-  subtitle: { fontSize: 15, color: NB.textDim, textAlign: "center", marginBottom: 32 },
+  ring: { width: 200, height: 200, alignItems: "center", justifyContent: "center", marginBottom: 20 },
+  ringInner: { width: 104, height: 104, borderRadius: 52, backgroundColor: NB.primary, alignItems: "center", justifyContent: "center", ...NB.shadow.lg, shadowColor: NB.primary, shadowOpacity: 0.35 },
+  title: { fontFamily: F, fontSize: 28, lineHeight: 38, fontWeight: "800", color: NB.text, marginBottom: 8, textAlign: "center" },
+  scoreText: { fontFamily: F, fontSize: 20, lineHeight: 28, fontWeight: "700", color: NB.primary, marginBottom: 8 },
+  subtitle: { fontFamily: B, fontSize: 16, lineHeight: 25, color: NB.textDim, textAlign: "center", marginBottom: 28 },
 });

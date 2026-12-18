@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, Animated, ActivityIndicator, Platfor
 import { Feather } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
 import { NB } from "@/constants/theme";
+import { GlassSurface } from "@/components/Sky";
 
 export default function PWAUpdatePrompt() {
   const [showPrompt, setShowPrompt] = useState(false);
@@ -171,26 +172,27 @@ export default function PWAUpdatePrompt() {
     <>
       {isUpdating && (
         <View style={styles.overlay}>
-          <View style={styles.updatingCard}>
+          <View style={styles.updatingCard} accessibilityLiveRegion="polite">
             <ActivityIndicator size="large" color={NB.primary} />
-            <Text style={styles.updatingText}>กำลังอัปเดตแอปพลิเคชัน...</Text>
+            <Text style={styles.updatingText}>กำลังอัปเดตแอป...</Text>
           </View>
         </View>
       )}
 
       {showConfirm && (
         <View style={styles.overlay}>
-          <View style={styles.confirmCard}>
-            <Feather name="alert-triangle" size={48} color={NB.amber} style={{ marginBottom: 16 }} />
-            <Text style={styles.confirmTitle}>แน่ใจหรือไม่ที่จะอัปเดตตอนนี้?</Text>
-            <Text style={styles.confirmDesc}>คุณกำลังอยู่ในหน้าแบบสอบถาม หากอัปเดตตอนนี้ ข้อมูลที่คุณกรอกไว้ทั้งหมดจะถูกรีเซ็ต</Text>
-            
+          <View style={styles.confirmCard} accessibilityViewIsModal>
+            <View style={styles.confirmIcon}>
+              <Feather name="alert-triangle" size={28} color={NB.amber} />
+            </View>
+            <Text style={styles.confirmTitle} accessibilityRole="header">อัปเดตตอนนี้เลยไหม?</Text>
+            <Text style={styles.confirmDesc}>คุณกำลังตอบแบบสอบถามอยู่ ถ้าอัปเดตตอนนี้ คำตอบที่กรอกไว้จะหายทั้งหมด</Text>
             <View style={styles.confirmButtons}>
-              <Pressable style={[styles.btn, styles.btnCancel]} onPress={() => setShowConfirm(false)}>
+              <Pressable style={({ pressed }) => [styles.btn, styles.btnCancel, pressed && styles.pressed]} onPress={() => setShowConfirm(false)} accessibilityRole="button">
                 <Text style={styles.btnCancelText}>ยกเลิก</Text>
               </Pressable>
-              <Pressable style={[styles.btn, styles.btnConfirm]} onPress={handleUpdate}>
-                <Text style={styles.btnConfirmText}>ยืนยันอัปเดต</Text>
+              <Pressable style={({ pressed }) => [styles.btn, styles.btnConfirm, pressed && styles.pressed]} onPress={handleUpdate} accessibilityRole="button">
+                <Text style={styles.btnConfirmText}>อัปเดตเลย</Text>
               </Pressable>
             </View>
           </View>
@@ -198,30 +200,33 @@ export default function PWAUpdatePrompt() {
       )}
 
       {showPrompt && !isUpdating && !showConfirm && (
-        <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
-          <View style={styles.card}>
-            <View style={styles.iconContainer}>
-              <Feather name="refresh-cw" size={24} color={NB.primary} />
+        <Animated.View style={[styles.container, { opacity: fadeAnim }]} accessibilityLiveRegion="polite">
+          <GlassSurface style={styles.card}>
+            <View style={styles.row}>
+              <View style={styles.iconContainer}>
+                <Feather name="refresh-cw" size={20} color={NB.onPrimary} />
+              </View>
+              <View style={styles.textContainer}>
+                <Text style={styles.title}>มีเวอร์ชันใหม่</Text>
+                <Text style={styles.description}>อัปเดตเพื่อใช้ฟีเจอร์และการแก้ไขล่าสุด</Text>
+              </View>
             </View>
-            <View style={styles.textContainer}>
-              <Text style={styles.title}>มีอัปเดตใหม่</Text>
-              <Text style={styles.description}>มีเวอร์ชันใหม่พร้อมใช้งาน กรุณากดปุ่มเพื่ออัปเดต</Text>
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable style={styles.button} onPress={handleUpdate}>
-                <Text style={styles.buttonText}>อัปเดตตอนนี้</Text>
-              </Pressable>
-              <Pressable 
-                style={[styles.button, { backgroundColor: NB.bg2 }]} 
+            <View style={styles.row}>
+              <Pressable
+                style={({ pressed }) => [styles.button, styles.buttonGhost, pressed && styles.pressed]}
+                accessibilityRole="button"
                 onPress={() => {
                   setShowPrompt(false);
                   localStorage.setItem('ciga_update_ignored_until', (Date.now() + 5 * 60 * 1000).toString());
                 }}
               >
-                <Text style={[styles.buttonText, { color: NB.textMute }]}>ปิด</Text>
+                <Text style={[styles.buttonText, { color: NB.textDim }]}>ภายหลัง</Text>
+              </Pressable>
+              <Pressable style={({ pressed }) => [styles.button, pressed && styles.pressed]} onPress={handleUpdate} accessibilityRole="button">
+                <Text style={styles.buttonText}>อัปเดตตอนนี้</Text>
               </Pressable>
             </View>
-          </View>
+          </GlassSurface>
         </Animated.View>
       )}
     </>
@@ -235,85 +240,28 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: NB.scrim,
     zIndex: 1000000,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  updatingCard: {
-    backgroundColor: NB.surface,
-    padding: 32,
-    borderRadius: 20,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 10,
-  },
-  updatingText: {
-    marginTop: 16,
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: NB.text,
-  },
-  confirmCard: {
-    backgroundColor: NB.surface,
     padding: 24,
-    borderRadius: 20,
-    width: '85%',
-    maxWidth: 400,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 10,
   },
-  confirmTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: NB.text,
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  confirmDesc: {
-    fontSize: 14,
-    color: NB.textDim,
-    textAlign: 'center',
-    marginBottom: 24,
-    lineHeight: 22,
-  },
-  confirmButtons: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-  },
-  btn: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  btnCancel: {
-    backgroundColor: NB.bg2,
-  },
-  btnCancelText: {
-    color: NB.textDim,
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  btnConfirm: {
-    backgroundColor: NB.primary,
-  },
-  btnConfirmText: {
-    color: NB.onPrimary,
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
+  updatingCard: { backgroundColor: NB.surface, padding: 32, borderRadius: NB.r.xl, alignItems: 'center', ...NB.shadow.lg },
+  updatingText: { marginTop: 16, fontFamily: NB.font, fontSize: 17, fontWeight: '700', color: NB.text },
+  confirmCard: { backgroundColor: NB.surface, padding: 24, borderRadius: NB.r.xl, width: '100%', maxWidth: 400, alignItems: 'center', ...NB.shadow.lg },
+  confirmIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: NB.amberDim, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  confirmTitle: { fontFamily: NB.font, fontSize: 22, lineHeight: 30, fontWeight: '800', color: NB.text, marginBottom: 8, textAlign: 'center' },
+  confirmDesc: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, textAlign: 'center', marginBottom: 24, lineHeight: 25 },
+  confirmButtons: { flexDirection: 'row', gap: 12, width: '100%' },
+  btn: { flex: 1, minHeight: 52, justifyContent: 'center', borderRadius: NB.r.pill, alignItems: 'center' },
+  pressed: { transform: [{ scale: 0.96 }] },
+  btnCancel: { backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong },
+  btnCancelText: { fontFamily: NB.font, color: NB.textDim, fontWeight: '700', fontSize: 16 },
+  btnConfirm: { backgroundColor: NB.primary, ...NB.shadow.sm },
+  btnConfirmText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: '700', fontSize: 16 },
   container: {
     position: Platform.OS === 'web' ? ('fixed' as any) : 'absolute',
-    bottom: 85,
+    bottom: 104, // clears the floating tab bar
     left: 16,
     right: 16,
     maxWidth: 500,
@@ -321,54 +269,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 'auto',
     zIndex: 999999,
   },
-  card: {
-    backgroundColor: NB.surfaceHi,
-    borderRadius: NB.r.lg,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    elevation: 10,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: NB.primaryDim,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  textContainer: {
-    flex: 1,
-    marginRight: 12,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: NB.text,
-    marginBottom: 4,
-  },
-  description: {
-    fontSize: 14,
-    color: NB.textDim,
-    lineHeight: 20,
-  },
-  button: {
-    backgroundColor: NB.primary,
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 18,
-    borderRadius: NB.r.pill,
-  },
-  buttonText: {
-    color: NB.onPrimary,
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
+  card: { borderRadius: NB.r.lg, padding: 16, gap: 14, ...NB.shadow.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iconContainer: { width: 44, height: 44, borderRadius: 22, backgroundColor: NB.primary, alignItems: 'center', justifyContent: 'center' },
+  textContainer: { flex: 1 },
+  title: { fontFamily: NB.font, fontSize: 17, lineHeight: 25, fontWeight: '700', color: NB.text },
+  description: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, lineHeight: 22 },
+  button: { flex: 1, backgroundColor: NB.primary, minHeight: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 18, borderRadius: NB.r.pill },
+  buttonGhost: { backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line },
+  buttonText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: '700', fontSize: 16 },
 });

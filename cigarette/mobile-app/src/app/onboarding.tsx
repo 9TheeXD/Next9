@@ -6,6 +6,7 @@ import { useAlert } from "@/contexts/AlertContext";
 import { useAuth } from "@/contexts/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NB } from "@/constants/theme";
+import { SkyBackground, GlassSurface } from "@/components/Sky";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/api";
 
@@ -114,14 +115,14 @@ function RadioGroup({ options, value, onChange, hasOther, otherValue, onOtherCha
   return (
     <View style={styles.radioGroup}>
       {options.map((opt: string) => (
-        <Pressable key={opt} style={styles.radioItem} onPress={() => onChange(opt)}>
+        <Pressable key={opt} style={[styles.radioItem, value === opt && styles.radioItemOn]} onPress={() => onChange(opt)} accessibilityRole="radio" accessibilityState={{ checked: value === opt }}>
           <View style={[styles.radioCircle, value === opt && styles.radioCircleSelected]} />
           <Text style={styles.radioText}>{opt}</Text>
         </Pressable>
       ))}
       {hasOther && (
         <View style={styles.otherContainer}>
-          <Pressable style={styles.radioItem} onPress={() => onChange('อื่นๆ')}>
+          <Pressable style={[styles.radioItem, value === 'อื่นๆ' && styles.radioItemOn]} onPress={() => onChange('อื่นๆ')} accessibilityRole="radio" accessibilityState={{ checked: value === 'อื่นๆ' }}>
             <View style={[styles.radioCircle, value === 'อื่นๆ' && styles.radioCircleSelected]} />
             <Text style={styles.radioText}>อื่นๆ</Text>
           </Pressable>
@@ -155,8 +156,10 @@ function CheckboxGroup({ options, value, onChange }: Omit<RadioGroupProps, 'hasO
   return (
     <View style={styles.radioGroup}>
       {options.map((opt: string) => (
-        <Pressable key={opt} style={styles.radioItem} onPress={() => toggleOption(opt)}>
-          <View style={[styles.checkboxSquare, selectedValues.includes(opt) && styles.checkboxSquareSelected]} />
+        <Pressable key={opt} style={[styles.radioItem, selectedValues.includes(opt) && styles.radioItemOn]} onPress={() => toggleOption(opt)} accessibilityRole="checkbox" accessibilityState={{ checked: selectedValues.includes(opt) }}>
+          <View style={[styles.checkboxSquare, selectedValues.includes(opt) && styles.checkboxSquareSelected]}>
+            {selectedValues.includes(opt) ? <Feather name="check" size={16} color={NB.onPrimary} /> : null}
+          </View>
           <Text style={styles.radioText}>{opt}</Text>
         </Pressable>
       ))}
@@ -217,7 +220,7 @@ function DynamicField({
       )}
 
       {hasError && (
-        <Text style={{ color: NB.danger, fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+        <Text style={styles.fieldError}>
           กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
         </Text>
       )}
@@ -229,9 +232,10 @@ function DynamicField({
               onChange('');
               if (onOtherChange) onOtherChange('');
             }}
-            style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: NB.surfaceHi, borderRadius: 6 }}
+            style={styles.clearChip}
+                  accessibilityRole="button"
           >
-            <Text style={{ color: NB.textDim, fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+            <Text style={styles.clearChipText}>ล้างคำตอบ</Text>
           </Pressable>
         </View>
       )}
@@ -741,7 +745,7 @@ export default function OnboardingWizard() {
             />
             
             {errors[q.key] && (
-              <Text style={{ color: NB.danger, fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+              <Text style={styles.fieldError}>
                 กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
               </Text>
             )}
@@ -750,9 +754,10 @@ export default function OnboardingWizard() {
               <View style={{ alignItems: 'flex-end', marginTop: 12 }}>
                 <Pressable 
                   onPress={() => updateForm(q.key, '')}
-                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: NB.surfaceHi, borderRadius: 6 }}
+                  style={styles.clearChip}
+                  accessibilityRole="button"
                 >
-                  <Text style={{ color: NB.textDim, fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+                  <Text style={styles.clearChipText}>ล้างคำตอบ</Text>
                 </Pressable>
               </View>
             )}
@@ -776,7 +781,7 @@ export default function OnboardingWizard() {
             />
 
             {errors[field.key] && (
-              <Text style={{ color: NB.danger, fontSize: 14, marginTop: 12, fontWeight: 'bold' }}>
+              <Text style={styles.fieldError}>
                 กรุณากรอกข้อมูลในส่วนนี้ให้ครบถ้วน
               </Text>
             )}
@@ -785,9 +790,10 @@ export default function OnboardingWizard() {
               <View style={{ alignItems: 'flex-end', marginTop: 12 }}>
                 <Pressable 
                   onPress={() => updateForm(field.key, '')}
-                  style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: NB.surfaceHi, borderRadius: 6 }}
+                  style={styles.clearChip}
+                  accessibilityRole="button"
                 >
-                  <Text style={{ color: NB.textDim, fontSize: 12, fontWeight: 'bold' }}>ล้าง</Text>
+                  <Text style={styles.clearChipText}>ล้างคำตอบ</Text>
                 </Pressable>
               </View>
             )}
@@ -872,10 +878,10 @@ export default function OnboardingWizard() {
 
         {/* 1. Nicotine Dependence Assessment */}
         <View style={styles.scoreContainer}>
-          <View style={[styles.scoreCircle, { borderColor: result.color }]}>
+          <View style={styles.scoreCircle}>
             <Text style={styles.scoreText}>{score}/10</Text>
           </View>
-          <Text style={[styles.levelText, { color: result.color }]}>{result.name}</Text>
+          <Text style={styles.levelText}>{result.name}</Text>
         </View>
 
         <View style={styles.infoCard}>
@@ -884,7 +890,7 @@ export default function OnboardingWizard() {
           <Text style={styles.tipsTitle}>คำแนะนำเบื้องต้น:</Text>
           {result.tips.map((tip: string, i: number) => (
             <View key={i} style={styles.tipRow}>
-              <Feather name="check" size={16} color={result.color} style={{ marginRight: 8 }} />
+              <Feather name="check" size={18} color={NB.primary} style={{ marginRight: 10, marginTop: 2 }} />
               <Text style={styles.tipText}>{tip}</Text>
             </View>
           ))}
@@ -916,7 +922,7 @@ export default function OnboardingWizard() {
             <View style={styles.heavyAlert}>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
                 <Feather name="alert-circle" size={16} color={NB.danger} style={{ marginRight: 6 }} />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: NB.danger }}>
+                <Text style={{ flex: 1, fontFamily: NB.font, fontSize: 15, lineHeight: 22, fontWeight: '700', color: NB.danger }}>
                   ข้อสังเกตทางการแพทย์: กลุ่มสูบปริมาณสูง (Heavy Smoker)
                 </Text>
               </View>
@@ -934,8 +940,8 @@ export default function OnboardingWizard() {
         {diseaseRisks.map((d) => (
           <View key={d.id} style={styles.diseaseCard}>
             <View style={styles.diseaseHeader}>
-              <View style={[styles.diseaseIconBox, { backgroundColor: `${d.color}15` }]}>
-                <Feather name={(d.icon || "activity") as any} size={18} color={d.color} />
+              <View style={styles.diseaseIconBox}>
+                <Feather name={(d.icon || "activity") as any} size={20} color={NB.onPrimary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.diseaseTitle}>{d.title}</Text>
@@ -943,8 +949,8 @@ export default function OnboardingWizard() {
               </View>
             </View>
 
-            <View style={[styles.riskBadge, { backgroundColor: `${d.color}15` }]}>
-              <Text style={[styles.riskBadgeText, { color: d.color }]}>{d.riskFactorText}</Text>
+            <View style={styles.riskBadge}>
+              <Text style={styles.riskBadgeText}>{d.riskFactorText}</Text>
             </View>
 
             <Text style={styles.diseaseDetails}>{d.details}</Text>
@@ -973,7 +979,9 @@ export default function OnboardingWizard() {
     <View style={styles.page}>
       <Text style={styles.pageTitle}>สรุปข้อมูล</Text>
       <View style={styles.infoCard}>
-        <Feather name="heart" size={48} color={NB.danger} style={{ alignSelf: 'center', marginBottom: 16 }} />
+        <View style={styles.followerHeart}>
+          <Feather name="heart" size={30} color={NB.onPrimary} />
+        </View>
         <Text style={styles.subtitle}>ขอบคุณที่ห่วงใยคนที่คุณรัก</Text>
 
         <Text style={styles.summaryText}>ความสัมพันธ์: {form.relationship}</Text>
@@ -983,7 +991,7 @@ export default function OnboardingWizard() {
           <Text style={styles.question}>รหัสเชื่อมต่อของผู้สูบ (4 หลัก)</Text>
           <Text style={styles.tipText}>หากยังไม่มีรหัส สามารถกดเริ่มติดตามแล้วกลับมาใส่ภายหลังได้</Text>
           <TextInput
-            style={[styles.textInput, { fontSize: 24, textAlign: 'center', letterSpacing: 8, color: NB.text }]}
+            style={[styles.textInput, styles.codeInput]}
             value={form.smokerCode || ''}
             onChangeText={(t: string) => updateForm('smokerCode', t.replace(/[^0-9]/g, ''))}
             placeholder="0000"
@@ -1000,6 +1008,7 @@ export default function OnboardingWizard() {
   if (configLoading) {
     return (
       <View style={styles.container}>
+        <SkyBackground variant="calm" />
         <View style={styles.headerArea}>
           <Text style={styles.headerTitle}>กำลังโหลด...</Text>
         </View>
@@ -1030,6 +1039,7 @@ export default function OnboardingWizard() {
   if (!config) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
+        <SkyBackground variant="calm" />
         <Feather name="wifi-off" size={48} color={NB.textMute} />
         <Text style={[styles.pageTitle, { textAlign: 'center', marginTop: 16 }]}>ไม่สามารถโหลดแบบฟอร์มได้</Text>
         <Text style={[styles.subtitle, { textAlign: 'center' }]}>กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่</Text>
@@ -1042,10 +1052,13 @@ export default function OnboardingWizard() {
 
   return (
     <View style={styles.container}>
+      <SkyBackground variant="calm" />
       <View style={styles.headerArea}>
-        <Pressable style={styles.backButton} onPress={handleBack} accessibilityLabel="ย้อนกลับ">
-          <Feather name="arrow-left" size={24} color={NB.text} />
-        </Pressable>
+        <GlassSurface style={styles.backButton}>
+          <Pressable style={styles.backHit} onPress={handleBack} accessibilityRole="button" accessibilityLabel="ย้อนกลับ">
+            <Feather name="arrow-left" size={22} color={NB.text} />
+          </Pressable>
+        </GlassSurface>
         <Text style={styles.headerTitle}>
           ขั้นตอนที่ {Math.max(1, stepList.indexOf(step) + 1)}/{stepList.length}
         </Text>
@@ -1074,14 +1087,15 @@ export default function OnboardingWizard() {
       </ScrollView>
 
       {/* Sticky Bottom Action Bar with Box Shadow */}
-      <View style={styles.stickyFooter}>
+      <GlassSurface style={styles.stickyFooter}>
         <View style={styles.stickyFooterInner}>
           {step < 5 ? (
             <View style={{ width: '100%', gap: 6 }}>
-              <Pressable style={styles.primaryButton} onPress={handleNext}>
+              <Pressable style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} onPress={handleNext} accessibilityRole="button">
                 <Text style={styles.primaryButtonText}>ถัดไป</Text>
+                <Feather name="arrow-right" size={20} color={NB.onPrimary} />
               </Pressable>
-              <Pressable style={styles.skipButton} onPress={skipRest} disabled={loading}>
+              <Pressable style={styles.skipButton} onPress={skipRest} disabled={loading} accessibilityRole="button">
                 <Text style={styles.skipButtonText}>
                   {intent || form.isSmokerStr ? 'ข้ามคำถามที่เหลือ แล้วเริ่มใช้เลย' : 'ข้ามทั้งหมด ขอลองใช้งานก่อน'}
                 </Text>
@@ -1111,84 +1125,94 @@ export default function OnboardingWizard() {
             </Pressable>
           )}
         </View>
-      </View>
+      </GlassSurface>
     </View>
   );
 }
 
 const font = NB.font;
+const body = NB.body;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: NB.bg },
-  headerArea: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: Platform.OS === 'ios' ? 60 : 40, paddingBottom: 16 },
-  backButton: { position: 'absolute', left: 12, top: Platform.OS === 'ios' ? 54 : 28, zIndex: 10, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontFamily: font, fontSize: 15, fontWeight: '600', color: NB.textDim },
-  progressContainer: { height: 4, backgroundColor: NB.line, width: '100%' },
-  progressBar: { height: '100%', backgroundColor: NB.primary },
+  container: { flex: 1, backgroundColor: NB.bg, overflow: 'hidden' },
+  headerArea: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingTop: Platform.OS === 'ios' ? 56 : 20, paddingBottom: 12, minHeight: 72 },
+  backButton: { position: 'absolute', left: 16, top: Platform.OS === 'ios' ? 50 : 14, zIndex: 10, width: 48, height: 48, borderRadius: 24 },
+  backHit: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { textAlign: 'center', fontFamily: font, fontSize: 15, lineHeight: 22, fontWeight: '700', color: NB.textDim },
+  progressContainer: { height: 8, backgroundColor: NB.surfaceHi, borderRadius: NB.r.pill, marginHorizontal: 24, overflow: 'hidden', maxWidth: 552, alignSelf: 'center', width: '88%' },
+  progressBar: { height: '100%', backgroundColor: NB.primary, borderRadius: NB.r.pill },
   scrollContainer: { flex: 1 },
   scrollContent: { padding: 24, paddingBottom: 60, maxWidth: 600, alignSelf: 'center', width: '100%' },
   page: { flex: 1 },
   pageTitle: { fontFamily: font, fontSize: 32, lineHeight: 42, fontWeight: '800', color: NB.text, marginBottom: 8 },
-  subtitle: { fontFamily: font, fontSize: 16, lineHeight: 24, color: NB.textDim, marginBottom: 24 },
-  formSection: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, marginBottom: 16, borderWidth: 1, borderColor: NB.line },
-  question: { fontFamily: font, fontSize: 17, lineHeight: 25, fontWeight: '600', color: NB.text, marginBottom: 14 },
-  radioGroup: { flexDirection: 'column', gap: 4 },
-  radioItem: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
-  radioCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: NB.lineStrong, marginRight: 14 },
+  subtitle: { fontFamily: body, fontSize: 16, lineHeight: 25, color: NB.textDim, marginBottom: 24 },
+  formSection: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, marginBottom: 16, ...NB.shadow.md },
+  question: { fontFamily: font, fontSize: 18, lineHeight: 26, fontWeight: '700', color: NB.text, marginBottom: 12 },
+  radioGroup: { flexDirection: 'column', gap: 6 },
+  radioItem: { flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: 14, paddingVertical: 8, borderRadius: NB.r.md, backgroundColor: NB.surfaceHi, borderWidth: 1.5, borderColor: NB.surfaceHi },
+  radioItemOn: { backgroundColor: NB.surface, borderColor: NB.primary },
+  radioCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: NB.textMute, backgroundColor: NB.surface, marginRight: 14 },
   radioCircleSelected: { borderColor: NB.primary, borderWidth: 7 },
-  checkboxSquare: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: NB.lineStrong, marginRight: 14 },
+  checkboxSquare: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: NB.textMute, backgroundColor: NB.surface, marginRight: 14, alignItems: 'center', justifyContent: 'center' },
   checkboxSquareSelected: { borderColor: NB.primary, backgroundColor: NB.primary },
-  radioText: { flex: 1, fontFamily: font, fontSize: 16, lineHeight: 24, color: NB.text },
-  otherContainer: { flexDirection: 'column', marginTop: 4 },
-  textInput: { fontFamily: font, borderBottomWidth: 1, borderBottomColor: NB.lineStrong, paddingVertical: 10, fontSize: 17, color: NB.text, marginTop: 8 },
+  radioText: { flex: 1, fontFamily: body, fontSize: 16, lineHeight: 24, color: NB.text },
+  otherContainer: { flexDirection: 'column', marginTop: 0, gap: 6 },
+  textInput: { fontFamily: body, borderRadius: NB.r.sm, borderWidth: 1, borderColor: NB.line, backgroundColor: NB.bg2, paddingHorizontal: 14, minHeight: 52, fontSize: 17, color: NB.text, marginTop: 8 },
+  codeInput: { fontFamily: font, fontSize: 28, fontWeight: '700', textAlign: 'center', letterSpacing: 8, minHeight: 64 },
+  fieldError: { fontFamily: body, color: NB.danger, fontSize: 15, lineHeight: 22, marginTop: 12, fontWeight: '700' },
+  clearChip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: NB.surfaceHi, borderRadius: NB.r.pill },
+  clearChipText: { fontFamily: font, color: NB.textDim, fontSize: 14, fontWeight: '700' },
   nextButton: { backgroundColor: NB.primary, minHeight: 56, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
   nextButtonText: { fontFamily: font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
-  primaryButton: { backgroundColor: NB.primary, minHeight: 56, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center', width: '100%' },
+  pressed: { transform: [{ scale: 0.96 }] },
+  primaryButton: { flexDirection: 'row', gap: 10, backgroundColor: NB.primary, minHeight: 56, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center', width: '100%', ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
   skipButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   skipButtonText: { fontFamily: font, color: NB.primary, fontSize: 15, fontWeight: '600' },
   privacyCard: { flexDirection: 'row', gap: 12, backgroundColor: NB.primaryDim, borderRadius: NB.r.md, padding: 16, marginBottom: 16 },
-  privacyCardText: { flex: 1, fontFamily: font, color: NB.textDim, fontSize: 14, lineHeight: 22 },
+  privacyCardText: { flex: 1, fontFamily: body, color: NB.textDim, fontSize: 15, lineHeight: 23 },
   primaryButtonText: { fontFamily: font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
-  secondaryButton: { flexDirection: 'row', justifyContent: 'center', backgroundColor: 'transparent', minHeight: 52, borderRadius: NB.r.pill, alignItems: 'center', borderWidth: 1, borderColor: NB.danger, width: '100%' },
-  secondaryButtonText: { fontFamily: font, fontSize: 15, fontWeight: '700' },
-  stickyFooter: { backgroundColor: NB.bg2, borderTopWidth: 1, borderTopColor: NB.line, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Platform.OS === 'ios' ? 32 : 16, width: '100%', zIndex: 50 },
+  secondaryButton: { flexDirection: 'row', justifyContent: 'center', backgroundColor: NB.surface, minHeight: 52, paddingHorizontal: 16, borderRadius: NB.r.pill, alignItems: 'center', borderWidth: 1, borderColor: NB.danger, width: '100%' },
+  secondaryButtonText: { fontFamily: font, fontSize: 15, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
+  // Sticky glass chrome over the scrolling form.
+  stickyFooter: { borderWidth: 0, borderTopWidth: 1, borderTopColor: NB.glassLine, borderTopLeftRadius: NB.r.xl, borderTopRightRadius: NB.r.xl, paddingHorizontal: 20, paddingTop: 14, paddingBottom: Platform.OS === 'ios' ? 32 : 14, width: '100%', zIndex: 50 },
   stickyFooterInner: { maxWidth: 600, width: '100%', alignSelf: 'center' },
   scoreContainer: { alignItems: 'center', marginVertical: 24 },
-  scoreCircle: { width: 128, height: 128, borderRadius: 64, borderWidth: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  scoreText: { fontFamily: font, fontSize: 36, fontWeight: '800', color: NB.text },
-  levelText: { fontFamily: font, fontSize: 22, fontWeight: '800' },
-  infoCard: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
-  detailText: { fontFamily: font, fontSize: 15, color: NB.textDim, lineHeight: 24 },
-  tipsTitle: { fontFamily: font, fontSize: 17, fontWeight: '700', color: NB.text, marginTop: 16, marginBottom: 8 },
-  tipRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  tipText: { fontFamily: font, fontSize: 15, color: NB.textDim, flex: 1, lineHeight: 22 },
-  refText: { fontFamily: font, fontSize: 13, color: NB.textMute, marginTop: 16 },
-  summaryText: { fontFamily: font, fontSize: 16, color: NB.text, marginBottom: 8, fontWeight: '500' },
-  sectionHeader: { fontFamily: font, fontSize: 20, fontWeight: '800', color: NB.text, marginTop: 28, marginBottom: 4 },
-  sectionSubheader: { fontFamily: font, fontSize: 14, color: NB.textDim, marginBottom: 14 },
-  exposureCard: { backgroundColor: NB.bg2, padding: 16, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
+  scoreCircle: { width: 140, height: 140, borderRadius: 70, borderWidth: 10, borderColor: NB.primary, backgroundColor: NB.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 16, ...NB.shadow.lg },
+  scoreText: { fontFamily: font, fontSize: 40, lineHeight: 52, fontWeight: '800', color: NB.text },
+  levelText: { fontFamily: font, fontSize: 22, lineHeight: 30, fontWeight: '800', color: NB.primary, textAlign: 'center' },
+  infoCard: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, marginBottom: 16, ...NB.shadow.md },
+  followerHeart: { width: 64, height: 64, borderRadius: 32, backgroundColor: NB.amber, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14, ...NB.shadow.md },
+  detailText: { fontFamily: body, fontSize: 16, color: NB.textDim, lineHeight: 25 },
+  tipsTitle: { fontFamily: font, fontSize: 18, lineHeight: 26, fontWeight: '700', color: NB.text, marginTop: 16, marginBottom: 8 },
+  tipRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 },
+  tipText: { fontFamily: body, fontSize: 15, color: NB.textDim, flex: 1, lineHeight: 23 },
+  refText: { fontFamily: body, fontSize: 14, lineHeight: 21, color: NB.textMute, marginTop: 16 },
+  summaryText: { fontFamily: body, fontSize: 16, lineHeight: 25, color: NB.text, marginBottom: 6, fontWeight: '500' },
+  sectionHeader: { fontFamily: font, fontSize: 22, lineHeight: 30, fontWeight: '700', color: NB.text, marginTop: 28 },
+  sectionSubheader: { fontFamily: body, fontSize: 15, lineHeight: 22, color: NB.textMute, marginTop: 2, marginBottom: 14 },
+  exposureCard: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.lg, marginBottom: 16, ...NB.shadow.md },
   exposureGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  exposureItem: { flex: 1, alignItems: 'center' },
-  exposureValue: { fontFamily: font, fontSize: 20, fontWeight: '800', color: NB.text },
-  exposureLabel: { fontFamily: font, fontSize: 13, color: NB.textDim, marginTop: 4 },
-  heavyAlert: { backgroundColor: NB.dangerDim, padding: 12, borderRadius: NB.r.md, borderWidth: 1, borderColor: NB.danger, marginTop: 12 },
-  heavyAlertText: { fontFamily: font, fontSize: 13, color: NB.danger, lineHeight: 20, fontWeight: '500' },
-  diseaseCard: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 14 },
+  exposureItem: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },
+  exposureValue: { fontFamily: font, fontSize: 22, lineHeight: 30, fontWeight: '800', color: NB.primary, textAlign: 'center' },
+  exposureLabel: { fontFamily: body, fontSize: 14, lineHeight: 20, color: NB.textDim, marginTop: 2, textAlign: 'center' },
+  heavyAlert: { backgroundColor: NB.dangerDim, padding: 14, borderRadius: NB.r.md, marginTop: 14 },
+  heavyAlertText: { fontFamily: body, fontSize: 15, color: NB.text, lineHeight: 23 },
+  diseaseCard: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.lg, marginBottom: 14, ...NB.shadow.md },
   diseaseHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  diseaseIconBox: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  diseaseTitle: { fontFamily: font, fontSize: 17, fontWeight: '700', color: NB.text },
-  diseaseSubtitle: { fontFamily: font, fontSize: 13, color: NB.textDim },
-  riskBadge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: NB.r.pill, marginBottom: 10 },
-  riskBadgeText: { fontFamily: font, fontSize: 13, fontWeight: '700' },
-  diseaseDetails: { fontFamily: font, fontSize: 14, color: NB.textDim, lineHeight: 22 },
-  sourceText: { fontFamily: font, fontSize: 12, color: NB.textMute, marginTop: 8 },
-  timelineContainer: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.lg, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
+  diseaseIconBox: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginRight: 12, backgroundColor: NB.amber },
+  diseaseTitle: { fontFamily: font, fontSize: 18, lineHeight: 26, fontWeight: '700', color: NB.text },
+  diseaseSubtitle: { fontFamily: body, fontSize: 14, lineHeight: 21, color: NB.textDim },
+  riskBadge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: NB.r.pill, marginBottom: 10, backgroundColor: NB.amberDim },
+  riskBadgeText: { fontFamily: font, fontSize: 14, lineHeight: 21, fontWeight: '700', color: NB.amber },
+  diseaseDetails: { fontFamily: body, fontSize: 15, color: NB.textDim, lineHeight: 23 },
+  sourceText: { fontFamily: body, fontSize: 13, lineHeight: 19, color: NB.textMute, marginTop: 8 },
+  timelineContainer: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.lg, marginBottom: 16, ...NB.shadow.md },
   timelineRow: { flexDirection: 'row', marginBottom: 14, alignItems: 'flex-start' },
-  timelineBullet: { width: 10, height: 10, borderRadius: 5, backgroundColor: NB.primary, marginTop: 7, marginRight: 12 },
-  timelineTime: { fontFamily: font, fontSize: 15, fontWeight: '700', color: NB.primary, width: 95 },
-  timelineBenefit: { fontFamily: font, fontSize: 14, color: NB.textDim, flex: 1, lineHeight: 21 },
+  timelineBullet: { width: 12, height: 12, borderRadius: 6, backgroundColor: NB.primary, borderWidth: 3, borderColor: NB.primaryDim, marginTop: 6, marginRight: 12 },
+  timelineTime: { fontFamily: font, fontSize: 15, lineHeight: 23, fontWeight: '700', color: NB.primary, width: 95 },
+  timelineBenefit: { fontFamily: body, fontSize: 15, color: NB.textDim, flex: 1, lineHeight: 23 },
   skeletonTitle: { width: '50%', height: 24, borderRadius: 8, backgroundColor: NB.surfaceHi, marginBottom: 16 },
-  skeletonCard: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, marginBottom: 16, borderWidth: 1, borderColor: NB.line },
+  skeletonCard: { backgroundColor: NB.surface, padding: 20, borderRadius: NB.r.lg, marginBottom: 16, ...NB.shadow.md },
   skeletonLine: { width: '80%', height: 14, borderRadius: 6, backgroundColor: NB.surfaceHi, marginBottom: 12 },
   skeletonRadio: { width: '70%', height: 22, borderRadius: 11, backgroundColor: NB.surfaceHi, marginBottom: 10, marginLeft: 34 },
 });

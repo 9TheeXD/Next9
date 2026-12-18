@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Modal, Animated, Pressable, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { NB } from '@/constants/theme';
-import { BreathRings } from '@/components/DuskRings';
+import { BreathRings, useReducedMotion } from '@/components/BreathRing';
 
 interface Badge {
   id: string;
@@ -33,9 +33,13 @@ const getBadgeFeatherIcon = (iconName: string): keyof typeof Feather.glyphMap =>
 export default function BadgeCelebration({ badge, onClose }: BadgeCelebrationProps) {
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (badge) {
+    if (badge && reduced) {
+      scaleAnim.setValue(1);
+      opacityAnim.setValue(1);
+    } else if (badge) {
       Animated.parallel([
         Animated.timing(opacityAnim, {
           toValue: 1,
@@ -53,7 +57,7 @@ export default function BadgeCelebration({ badge, onClose }: BadgeCelebrationPro
       scaleAnim.setValue(0);
       opacityAnim.setValue(0);
     }
-  }, [badge, scaleAnim, opacityAnim]);
+  }, [badge, scaleAnim, opacityAnim, reduced]);
 
   if (!badge) return null;
 
@@ -61,22 +65,22 @@ export default function BadgeCelebration({ badge, onClose }: BadgeCelebrationPro
     <Modal visible={!!badge} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.overlay, { opacity: opacityAnim }]}>
         <Animated.View style={[styles.card, { transform: [{ scale: scaleAnim }] }]}>
-          <View style={styles.titleContainer}>
-            <Text style={styles.title}>ปลดล็อคความสำเร็จแล้ว! </Text>
-            <Feather name="award" size={18} color={NB.amber} />
-          </View>
-          
           <View style={styles.iconWrap}>
-            <BreathRings size={120} color={NB.amber} style={styles.iconRings} />
+            <BreathRings size={120} color={NB.sun} style={styles.iconRings} />
             <View style={styles.iconContainer}>
-              <Feather name={getBadgeFeatherIcon(badge.iconName)} size={60} color={NB.amber} />
+              <Feather name={getBadgeFeatherIcon(badge.iconName)} size={54} color={NB.text} />
             </View>
+          </View>
+
+          <View style={styles.titleContainer}>
+            <Feather name="award" size={18} color={NB.amber} />
+            <Text style={styles.title}>ปลดล็อกความสำเร็จแล้ว</Text>
           </View>
           
           <Text style={styles.badgeName}>{badge.name}</Text>
           <Text style={styles.badgeDesc}>{badge.description}</Text>
           
-          <Pressable style={styles.button} onPress={onClose} accessibilityRole="button">
+          <Pressable style={({ pressed }) => [styles.button, pressed && { transform: [{ scale: 0.96 }] }]} onPress={onClose} accessibilityRole="button">
             <Text style={styles.buttonText}>สุดยอด!</Text>
           </Pressable>
         </Animated.View>
@@ -103,25 +107,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 32,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: NB.lineStrong,
+    ...NB.shadow.lg,
   },
-  titleContainer: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 28 },
-  title: { fontFamily: NB.font, fontSize: 16, fontWeight: '700', color: NB.amber },
-  iconWrap: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
+  titleContainer: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6, backgroundColor: NB.amberDim, borderRadius: NB.r.pill, paddingHorizontal: 14, paddingVertical: 6 },
+  title: { fontFamily: NB.font, fontSize: 15, lineHeight: 22, fontWeight: '700', color: NB.amber },
+  iconWrap: { width: 228, height: 160, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   iconRings: { position: 'absolute' },
   iconContainer: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: NB.amberDim,
+    backgroundColor: NB.sun,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: NB.amber,
+    borderWidth: 4,
+    borderColor: NB.surface,
+    ...NB.shadow.lg,
+    shadowColor: NB.amber,
+    shadowOpacity: 0.3,
   },
-  badgeName: { fontFamily: NB.font, fontSize: 28, fontWeight: '800', color: NB.text, marginBottom: 8, textAlign: 'center', lineHeight: 38 },
-  badgeDesc: { fontFamily: NB.font, fontSize: 16, color: NB.textDim, textAlign: 'center', lineHeight: 24, marginBottom: 32 },
-  button: { width: '100%', minHeight: 54, backgroundColor: NB.primary, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center' },
+  badgeName: { fontFamily: NB.font, fontSize: 28, fontWeight: '800', color: NB.text, marginTop: 10, marginBottom: 8, textAlign: 'center', lineHeight: 38 },
+  badgeDesc: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, textAlign: 'center', lineHeight: 24, marginBottom: 32 },
+  button: { width: '100%', minHeight: 56, backgroundColor: NB.primary, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center', ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
   buttonText: { fontFamily: NB.font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
 });

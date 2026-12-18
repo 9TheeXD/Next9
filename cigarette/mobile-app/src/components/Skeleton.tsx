@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, StyleSheet, Animated, DimensionValue, StyleProp, ViewStyle } from "react-native";
 import { NB } from "@/constants/theme";
+import { useReducedMotion } from "@/components/BreathRing";
 
 interface SkeletonProps {
   width?: DimensionValue;
@@ -15,18 +16,20 @@ export function Skeleton({
   borderRadius = 8,
   style,
 }: SkeletonProps) {
-  const opacityAnim = useRef(new Animated.Value(0.4)).current;
+  const opacityAnim = useRef(new Animated.Value(0.6)).current;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
+    if (reduced) return;
     const pulse = Animated.loop(
       Animated.sequence([
         Animated.timing(opacityAnim, {
-          toValue: 0.85,
+          toValue: 1,
           duration: 700,
           useNativeDriver: true,
         }),
         Animated.timing(opacityAnim, {
-          toValue: 0.35,
+          toValue: 0.55,
           duration: 700,
           useNativeDriver: true,
         }),
@@ -34,7 +37,7 @@ export function Skeleton({
     );
     pulse.start();
     return () => pulse.stop();
-  }, [opacityAnim]);
+  }, [opacityAnim, reduced]);
 
   return (
     <Animated.View
@@ -67,14 +70,13 @@ export function SkeletonCard({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const styles = StyleSheet.create({
   skeleton: {
-    backgroundColor: NB.lineStrong,
+    backgroundColor: NB.surfaceHi,
   },
   card: {
     backgroundColor: NB.surface,
-    borderRadius: 20,
+    borderRadius: NB.r.lg,
     padding: 20,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: NB.line,
+    ...NB.shadow.md,
   },
 });
