@@ -42,7 +42,6 @@ export async function GET(request) {
       WITH stats AS (
         SELECT grade, e.room, e.criterion, 
                AVG(CASE WHEN e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN e.score ELSE NULL END) as council_avg,
-               AVG(CASE WHEN e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN e.score ELSE NULL END) as teacher_avg,
                COUNT(CASE WHEN e.score > 0 THEN 1 ELSE NULL END) as eval_count
         FROM evaluations e
         LEFT JOIN whitelist w ON e.evaluator_id = w.prefix
@@ -78,25 +77,9 @@ export async function GET(request) {
       GROUP BY grade, room, criterion
       )
       SELECT grade, room, criterion,
-             ROUND(teacher_avg, 3) as teacher_avg,
              ROUND(council_avg, 3) as council_avg,
              ROUND(
-               CASE 
-                 WHEN room = 0 THEN
-                   CASE 
-                     WHEN council_avg IS NOT NULL AND teacher_avg IS NOT NULL THEN (council_avg * 0.4) + (teacher_avg * 0.6)
-                     WHEN council_avg IS NOT NULL THEN council_avg
-                     WHEN teacher_avg IS NOT NULL THEN teacher_avg
-                     ELSE NULL
-                   END
-                 ELSE
-                   CASE 
-                     WHEN council_avg IS NOT NULL AND teacher_avg IS NOT NULL THEN (council_avg + teacher_avg) / 2.0
-                     WHEN council_avg IS NOT NULL THEN council_avg
-                     WHEN teacher_avg IS NOT NULL THEN teacher_avg
-                     ELSE NULL
-                   END
-               END, 3) as avg_score,
+               council_avg, 3) as avg_score,
              eval_count
       FROM stats
       ORDER BY grade, room, criterion
@@ -111,8 +94,7 @@ export async function GET(request) {
       let roomQuery = `
         WITH stats AS (
           SELECT grade, e.room,
-                 AVG(CASE WHEN e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN e.score ELSE NULL END) as council_avg,
-                 AVG(CASE WHEN e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN e.score ELSE NULL END) as teacher_avg
+                 AVG(CASE WHEN e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN e.score ELSE NULL END) as council_avg
           FROM evaluations e
           LEFT JOIN whitelist w ON e.evaluator_id = w.prefix
           WHERE 1=1
@@ -145,25 +127,9 @@ export async function GET(request) {
         GROUP BY grade, room
         )
         SELECT grade, room,
-               ROUND(teacher_avg, 3) as teacher_avg,
                ROUND(council_avg, 3) as council_avg,
                ROUND(
-                 CASE 
-                   WHEN room = 0 THEN
-                     CASE 
-                       WHEN council_avg IS NOT NULL AND teacher_avg IS NOT NULL THEN (council_avg * 0.4) + (teacher_avg * 0.6)
-                       WHEN council_avg IS NOT NULL THEN council_avg
-                       WHEN teacher_avg IS NOT NULL THEN teacher_avg
-                       ELSE NULL
-                     END
-                   ELSE
-                     CASE 
-                       WHEN council_avg IS NOT NULL AND teacher_avg IS NOT NULL THEN (council_avg + teacher_avg) / 2.0
-                       WHEN council_avg IS NOT NULL THEN council_avg
-                       WHEN teacher_avg IS NOT NULL THEN teacher_avg
-                       ELSE NULL
-                     END
-                 END, 3) as avg_score
+                 council_avg, 3) as avg_score
         FROM stats
         ORDER BY grade, room
       `;

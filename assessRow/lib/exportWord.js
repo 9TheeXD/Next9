@@ -77,8 +77,6 @@ export async function generateWordDocumentBlob(startDate, endDate, summaryData) 
         mockData[g.grade] = {
             name: g.name,
             totalAvg: 0,
-            teacherAvg: 0,
-            councilAvg: 0,
             rooms: []
         };
     });
@@ -88,14 +86,10 @@ export async function generateWordDocumentBlob(startDate, endDate, summaryData) 
         
         if (Number(row.room) === 0) {
             mockData[row.grade].totalAvg = row.avg_score;
-            mockData[row.grade].teacherAvg = row.teacher_avg;
-            mockData[row.grade].councilAvg = row.council_avg;
         } else {
             mockData[row.grade].rooms.push({
                 room: row.room,
-                totalAvg: row.avg_score,
-                teacherAvg: row.teacher_avg,
-                councilAvg: row.council_avg
+                totalAvg: row.avg_score
             });
         }
     });
@@ -103,7 +97,7 @@ export async function generateWordDocumentBlob(startDate, endDate, summaryData) 
     const tableConfig = {
         width: { size: 100, type: WidthType.PERCENTAGE },
         layout: TableLayoutType.FIXED,
-        columnWidths: [1690, 1690, 2400, 2400, 2026], // 10206 total width
+        columnWidths: [3402, 3402, 3402], // 10206 total width
     };
 
     const overviewTable = new Table({
@@ -113,9 +107,7 @@ export async function generateWordDocumentBlob(startDate, endDate, summaryData) 
                 tableHeader: true,
                 children: [
                     cell("ระดับชั้น", { header: true }),
-                    cell("ครู", { header: true }),
-                    cell("สภานักเรียน", { header: true }),
-                    cell("คะแนนเฉลี่ย", { header: true }),
+                    cell("คะแนนประเมิน", { header: true }),
                     cell("ระดับ", { header: true }),
                 ]
             }),
@@ -124,8 +116,6 @@ export async function generateWordDocumentBlob(startDate, endDate, summaryData) 
                 return new TableRow({
                     children: [
                         cell(d.name, { bold: true }),
-                        cell(fmt(d.teacherAvg)),
-                        cell(fmt(d.councilAvg)),
                         cell(fmt(d.totalAvg), { bold: true }),
                         cell(getLevel(d.totalAvg)),
                     ]
@@ -145,17 +135,13 @@ export async function generateWordDocumentBlob(startDate, endDate, summaryData) 
                     tableHeader: true,
                     children: [
                         cell("ห้อง", { header: true }),
-                        cell("ครู", { header: true }),
-                        cell("สภานักเรียน", { header: true }),
-                        cell("เฉลี่ย", { header: true }),
+                        cell("คะแนนประเมิน", { header: true }),
                         cell("ระดับ", { header: true }),
                     ]
                 }),
                 ...rooms.map(r => new TableRow({
                     children: [
                         cell(g.name + '/' + r.room),
-                        cell(fmt(r.teacherAvg)),
-                        cell(fmt(r.councilAvg)),
                         cell(fmt(r.totalAvg), { bold: true }),
                         cell(getLevel(r.totalAvg)),
                     ]

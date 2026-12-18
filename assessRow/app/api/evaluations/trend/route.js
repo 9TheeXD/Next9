@@ -111,7 +111,7 @@ export async function GET(request) {
     if (closed) {
       try {
         await ensureCacheTable(db);
-        cacheKey = JSON.stringify({ v: 1, start: startDateStr, end: endDateStr, grade: gradeParam || null });
+        cacheKey = JSON.stringify({ v: 2, start: startDateStr, end: endDateStr, grade: gradeParam || null });
         fingerprint = await rangeFingerprint(db, startDateStr, endDateStr);
         const mem = memoryCache.get(cacheKey);
         if (mem && mem.fingerprint === fingerprint) return jsonResponse(mem.payload);
@@ -133,17 +133,11 @@ export async function GET(request) {
       WITH stats AS (
         SELECT date, grade,
                AVG(CASE WHEN e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c,
-               AVG(CASE WHEN e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as t,
                AVG(CASE WHEN e.criterion = 1 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c1c,
-               AVG(CASE WHEN e.criterion = 1 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c1t,
                AVG(CASE WHEN e.criterion = 2 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c2c,
-               AVG(CASE WHEN e.criterion = 2 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c2t,
                AVG(CASE WHEN e.criterion = 3 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c3c,
-               AVG(CASE WHEN e.criterion = 3 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c3t,
                AVG(CASE WHEN e.criterion = 4 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c4c,
-               AVG(CASE WHEN e.criterion = 4 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c4t,
-               AVG(CASE WHEN e.criterion = 5 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c5c,
-               AVG(CASE WHEN e.criterion = 5 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c5t
+               AVG(CASE WHEN e.criterion = 5 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c5c
         FROM evaluations e
         LEFT JOIN whitelist w ON e.evaluator_id = w.prefix
         WHERE e.room = 0
@@ -176,12 +170,12 @@ export async function GET(request) {
       GROUP BY date, grade
       )
       SELECT date, grade,
-             COALESCE(c * 0.4 + t * 0.6, c, t) as avg_score,
-             COALESCE(c1c * 0.4 + c1t * 0.6, c1c, c1t) as c1,
-             COALESCE(c2c * 0.4 + c2t * 0.6, c2c, c2t) as c2,
-             COALESCE(c3c * 0.4 + c3t * 0.6, c3c, c3t) as c3,
-             COALESCE(c4c * 0.4 + c4t * 0.6, c4c, c4t) as c4,
-             COALESCE(c5c * 0.4 + c5t * 0.6, c5c, c5t) as c5
+             c as avg_score,
+             c1c as c1,
+             c2c as c2,
+             c3c as c3,
+             c4c as c4,
+             c5c as c5
       FROM stats
       ORDER BY date ASC, grade ASC
     `;
@@ -192,17 +186,11 @@ export async function GET(request) {
       WITH stats AS (
         SELECT date, grade, room,
                AVG(CASE WHEN e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c,
-               AVG(CASE WHEN e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as t,
                AVG(CASE WHEN e.criterion = 1 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c1c,
-               AVG(CASE WHEN e.criterion = 1 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c1t,
                AVG(CASE WHEN e.criterion = 2 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c2c,
-               AVG(CASE WHEN e.criterion = 2 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c2t,
                AVG(CASE WHEN e.criterion = 3 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c3c,
-               AVG(CASE WHEN e.criterion = 3 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c3t,
                AVG(CASE WHEN e.criterion = 4 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c4c,
-               AVG(CASE WHEN e.criterion = 4 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c4t,
-               AVG(CASE WHEN e.criterion = 5 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c5c,
-               AVG(CASE WHEN e.criterion = 5 AND e.score > 0 AND (w.role = 'teacher' OR (w.role IS NULL AND (e.evaluator_id != 'council' AND e.evaluator_id GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c5t
+               AVG(CASE WHEN e.criterion = 5 AND e.score > 0 AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*'))) THEN score ELSE NULL END) as c5c
         FROM evaluations e
         LEFT JOIN whitelist w ON e.evaluator_id = w.prefix
         WHERE e.room != 0
@@ -235,12 +223,12 @@ export async function GET(request) {
       GROUP BY date, grade, room
       )
       SELECT date, grade, room,
-             COALESCE((c + t) / 2.0, c, t) as avg_score,
-             COALESCE((c1c + c1t) / 2.0, c1c, c1t) as c1,
-             COALESCE((c2c + c2t) / 2.0, c2c, c2t) as c2,
-             COALESCE((c3c + c3t) / 2.0, c3c, c3t) as c3,
-             COALESCE((c4c + c4t) / 2.0, c4c, c4t) as c4,
-             COALESCE((c5c + c5t) / 2.0, c5c, c5t) as c5
+             c as avg_score,
+             c1c as c1,
+             c2c as c2,
+             c3c as c3,
+             c4c as c4,
+             c5c as c5
       FROM stats
       ORDER BY date ASC, grade ASC, room ASC
     `;
