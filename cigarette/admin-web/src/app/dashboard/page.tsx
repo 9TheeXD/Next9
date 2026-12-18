@@ -105,10 +105,10 @@ export default function DashboardPage() {
     return (
       <div className="space-y-8 overview-enter">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl font-bold text-cs-text">
             ภาพรวมระบบ
           </h1>
-          <p className="mt-1 text-sm text-white/50">กำลังโหลดข้อมูล...</p>
+          <p className="mt-1 text-sm text-cs-mute">กำลังโหลดข้อมูล...</p>
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {[...Array(4)].map((_, i) => (
@@ -135,10 +135,10 @@ export default function DashboardPage() {
   if (error && !data) {
     return (
       <div className="glass-card p-8 text-center">
-        <p className="text-red-400">ไม่สามารถโหลดข้อมูล: {error}</p>
+        <p className="text-cs-danger">ไม่สามารถโหลดข้อมูล: {error}</p>
         <button
           onClick={() => loadData(range)}
-          className="mt-4 rounded-xl bg-indigo-600 px-6 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+          className="mt-4 rounded-xl bg-cs-primary px-6 py-2 text-sm font-semibold text-white transition hover:bg-cs-primary-deep"
         >
           ลองอีกครั้ง
         </button>
@@ -153,13 +153,13 @@ export default function DashboardPage() {
       {/* Header with Time Range */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl font-bold text-cs-text">
             ภาพรวมระบบ
           </h1>
-          <p className="mt-1 text-sm text-white/50">
+          <p className="mt-1 text-sm text-cs-mute">
             สรุปข้อมูลผลกระทบของโปรแกรมเลิกสูบบุหรี่ Next Breath
             {data.firstUserDate && (
-              <span className="ml-2 text-white/30">
+              <span className="ml-2 text-cs-mute">
                 (ตั้งแต่ {new Date(data.firstUserDate).toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" })})
               </span>
             )}

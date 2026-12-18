@@ -104,10 +104,10 @@ export default function UserDetailPage({ params }: UserDetailProps) {
   if (error || !user) {
     return (
       <div className="glass-card p-8 text-center">
-        <p className="text-red-400">{error || "ไม่พบผู้ใช้"}</p>
+        <p className="text-cs-danger">{error || "ไม่พบผู้ใช้"}</p>
         <button
           onClick={() => router.push("/dashboard/users")}
-          className="mt-4 rounded-xl bg-white/10 px-6 py-2 text-sm font-semibold text-white hover:bg-white/20 transition"
+          className="mt-4 rounded-xl bg-cs-bg2 px-6 py-2 text-sm font-semibold text-cs-text hover:bg-cs-aurora-a transition"
         >
           กลับหน้าจัดการผู้ใช้
         </button>
@@ -119,7 +119,7 @@ export default function UserDetailPage({ params }: UserDetailProps) {
     <div className="space-y-6 overview-enter pb-10">
       <button
         onClick={() => router.push("/dashboard/users")}
-        className="flex items-center gap-2 text-sm text-white/50 hover:text-white transition"
+        className="flex items-center gap-2 text-sm text-cs-mute hover:text-cs-text transition"
       >
         <LuArrowLeft size={16} />
         กลับไปหน้ารายชื่อ
@@ -128,17 +128,17 @@ export default function UserDetailPage({ params }: UserDetailProps) {
       {/* Header Profile */}
       <div className="glass-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
-          <div className="h-16 w-16 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-2xl font-bold ">
+          <div className="h-16 w-16 rounded-2xl bg-cs-primary/20 text-cs-primary flex items-center justify-center text-2xl font-bold ">
             {user.displayName.charAt(0)}
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white flex items-center gap-3">
+            <h1 className="text-2xl font-bold text-cs-text flex items-center gap-3">
               {user.displayName}
               <span className={`status-badge ${user.role === "SMOKER" ? "reducing" : "smoke-free"}`}>
                 {user.role === "SMOKER" ? "ผู้สูบ" : "ผู้ติดตาม"}
               </span>
             </h1>
-            <p className="text-sm text-white/50 mt-1">
+            <p className="text-sm text-cs-mute mt-1">
               เบอร์โทร: {user.phoneNumber} • สมัครเมื่อ: {new Date(user.createdAt).toLocaleDateString("th-TH")}
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function UserDetailPage({ params }: UserDetailProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsEditModalOpen(true)}
-            className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 border border-white/10 transition"
+            className="flex items-center gap-2 rounded-xl bg-cs-bg2 px-4 py-2 text-sm font-semibold text-cs-text hover:bg-cs-bg2 border border-cs-line transition"
           >
             <TbEdit size={16} />
             แก้ไข
@@ -155,7 +155,7 @@ export default function UserDetailPage({ params }: UserDetailProps) {
           <button
             onClick={handleDelete}
             disabled={isDeleting}
-            className="flex items-center gap-2 rounded-xl bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/20 border border-red-500/20 transition disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-cs-danger/10 px-4 py-2 text-sm font-semibold text-cs-danger hover:bg-cs-danger/20 border border-cs-danger/20 transition disabled:opacity-50"
           >
             <LuTrash2 size={16} />
             {isDeleting ? "กำลังลบ..." : "ลบ"}
@@ -170,46 +170,46 @@ export default function UserDetailPage({ params }: UserDetailProps) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1 space-y-6">
           <div className="glass-card p-6">
-            <h3 className="text-lg font-semibold text-white mb-4">ข้อมูลเพิ่มเติม</h3>
+            <h3 className="text-lg font-semibold text-cs-text mb-4">ข้อมูลเพิ่มเติม</h3>
             
             <div className="space-y-4">
               {user.role === "SMOKER" && (
                 <>
                   <div>
-                    <p className="text-xs text-white/40 mb-1">ประเภทที่สูบ</p>
-                    <p className="text-sm text-white font-medium">{user.smokingType === "POD" ? "พอตไฟฟ้า (POD)" : "บุหรี่มวน (CIGARETTE)"}</p>
+                    <p className="text-xs text-cs-mute mb-1">ประเภทที่สูบ</p>
+                    <p className="text-sm text-cs-text font-medium">{user.smokingType === "POD" ? "พอตไฟฟ้า (POD)" : "บุหรี่มวน (CIGARETTE)"}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-white/40 mb-1">เป้าหมายเริ่มต้น (Baseline)</p>
-                    <p className="text-sm text-white font-medium">{user.cigarettesPerDay} {user.smokingType === "POD" ? "พัฟ" : "มวน"} ต่อวัน</p>
+                    <p className="text-xs text-cs-mute mb-1">เป้าหมายเริ่มต้น (Baseline)</p>
+                    <p className="text-sm text-cs-text font-medium">{user.cigarettesPerDay} {user.smokingType === "POD" ? "พัฟ" : "มวน"} ต่อวัน</p>
                   </div>
                   <div>
-                    <p className="text-xs text-white/40 mb-1">ราคาเฉลี่ยต่อซอง</p>
-                    <p className="text-sm text-white font-medium">฿{user.pricePerPack} ({user.cigarettesPerPack} มวน/ซอง)</p>
+                    <p className="text-xs text-cs-mute mb-1">ราคาเฉลี่ยต่อซอง</p>
+                    <p className="text-sm text-cs-text font-medium">฿{user.pricePerPack} ({user.cigarettesPerPack} มวน/ซอง)</p>
                   </div>
                 </>
               )}
               
               <div>
-                <p className="text-xs text-white/40 mb-1">XP ปัจจุบัน</p>
-                <p className="text-sm text-amber-400 font-bold">{user.xp} XP</p>
+                <p className="text-xs text-cs-mute mb-1">XP ปัจจุบัน</p>
+                <p className="text-sm text-cs-amber font-bold">{user.xp} XP</p>
               </div>
 
               {user.emergencyContact && (
                 <div>
-                  <p className="text-xs text-white/40 mb-1">เบอร์ติดต่อฉุกเฉิน</p>
-                  <p className="text-sm text-white font-medium">{user.emergencyContact}</p>
+                  <p className="text-xs text-cs-mute mb-1">เบอร์ติดต่อฉุกเฉิน</p>
+                  <p className="text-sm text-cs-text font-medium">{user.emergencyContact}</p>
                 </div>
               )}
 
               {user.role === "SMOKER" && user.followers && user.followers.length > 0 && (
-                <div className="pt-4 border-t border-white/10">
-                  <p className="text-xs text-white/40 mb-2">ผู้ติดตาม (Followers)</p>
+                <div className="pt-4 border-t border-cs-line">
+                  <p className="text-xs text-cs-mute mb-2">ผู้ติดตาม (Followers)</p>
                   <div className="space-y-2">
                     {user.followers.map((fam: any) => (
                       <div key={fam.id} className="flex items-center justify-between text-sm">
-                        <span className="text-white">{fam.displayName}</span>
-                        <span className="text-white/50">{fam.phoneNumber}</span>
+                        <span className="text-cs-text">{fam.displayName}</span>
+                        <span className="text-cs-mute">{fam.phoneNumber}</span>
                       </div>
                     ))}
                   </div>
@@ -217,13 +217,13 @@ export default function UserDetailPage({ params }: UserDetailProps) {
               )}
 
               {user.role === "FAMILY" && user.followedSmokers && user.followedSmokers.length > 0 && (
-                <div className="pt-4 border-t border-white/10">
-                  <p className="text-xs text-white/40 mb-2">ดูแลผู้สูบ</p>
+                <div className="pt-4 border-t border-cs-line">
+                  <p className="text-xs text-cs-mute mb-2">ดูแลผู้สูบ</p>
                   <div className="space-y-2">
                     {user.followedSmokers.map((smoker: any) => (
                       <div key={smoker.id} className="flex items-center justify-between text-sm">
-                        <span className="text-white font-medium">{smoker.displayName}</span>
-                        <span className="text-white/50">{smoker.phoneNumber}</span>
+                        <span className="text-cs-text font-medium">{smoker.displayName}</span>
+                        <span className="text-cs-mute">{smoker.phoneNumber}</span>
                       </div>
                     ))}
                   </div>
@@ -234,38 +234,38 @@ export default function UserDetailPage({ params }: UserDetailProps) {
 
           {user.survey && (
             <div className="glass-card p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">แบบสอบถามก่อนใช้งาน</h3>
+              <h3 className="text-lg font-semibold text-cs-text mb-4">แบบสอบถามก่อนใช้งาน</h3>
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-white/40">อายุ / เพศ</p>
-                  <p className="text-sm text-white">{user.survey.ageGroup} / {user.survey.gender}</p>
+                  <p className="text-xs text-cs-mute">อายุ / เพศ</p>
+                  <p className="text-sm text-cs-text">{user.survey.ageGroup} / {user.survey.gender}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/40">อาชีพ</p>
-                  <p className="text-sm text-white">{user.survey.occupation}</p>
+                  <p className="text-xs text-cs-mute">อาชีพ</p>
+                  <p className="text-sm text-cs-text">{user.survey.occupation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/40">ความถี่ / เวลาที่อยากสูบ</p>
-                  <p className="text-sm text-white">{user.survey.frequency} มวน/วัน, ช่วง {user.survey.cravingTime}</p>
+                  <p className="text-xs text-cs-mute">ความถี่ / เวลาที่อยากสูบ</p>
+                  <p className="text-sm text-cs-text">{user.survey.frequency} มวน/วัน, ช่วง {user.survey.cravingTime}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/40">สูบมานาน / ระดับการติด</p>
-                  <p className="text-sm text-white">{user.survey.duration} / {user.survey.addictionLevel}</p>
+                  <p className="text-xs text-cs-mute">สูบมานาน / ระดับการติด</p>
+                  <p className="text-sm text-cs-text">{user.survey.duration} / {user.survey.addictionLevel}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/40">เหตุผลที่อยากเลิก</p>
-                  <p className="text-sm text-white">{user.survey.reasonToQuit}</p>
+                  <p className="text-xs text-cs-mute">เหตุผลที่อยากเลิก</p>
+                  <p className="text-sm text-cs-text">{user.survey.reasonToQuit}</p>
                 </div>
                 {user.survey.previousMethods && (
                   <div>
-                    <p className="text-xs text-white/40">วิธีที่เคยใช้เลิก</p>
-                    <p className="text-sm text-white">{user.survey.previousMethods}</p>
+                    <p className="text-xs text-cs-mute">วิธีที่เคยใช้เลิก</p>
+                    <p className="text-sm text-cs-text">{user.survey.previousMethods}</p>
                   </div>
                 )}
                 {user.survey.desiredHelp && (
                   <div>
-                    <p className="text-xs text-white/40">สิ่งที่อยากให้แอปช่วย</p>
-                    <p className="text-sm text-white">{user.survey.desiredHelp}</p>
+                    <p className="text-xs text-cs-mute">สิ่งที่อยากให้แอปช่วย</p>
+                    <p className="text-sm text-cs-text">{user.survey.desiredHelp}</p>
                   </div>
                 )}
               </div>
@@ -274,28 +274,28 @@ export default function UserDetailPage({ params }: UserDetailProps) {
 
           {user.role === "FAMILY" && user.followerSurvey && (
             <div className="glass-card p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">แบบสอบถามผู้ติดตาม</h3>
+              <h3 className="text-lg font-semibold text-cs-text mb-4">แบบสอบถามผู้ติดตาม</h3>
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-white/40">ความสัมพันธ์</p>
-                  <p className="text-sm text-white">{user.followerSurvey.relation}</p>
+                  <p className="text-xs text-cs-mute">ความสัมพันธ์</p>
+                  <p className="text-sm text-cs-text">{user.followerSurvey.relation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/40">ความถี่ที่เห็นสูบ</p>
-                  <p className="text-sm text-white">{user.followerSurvey.smokingFrequency}</p>
+                  <p className="text-xs text-cs-mute">ความถี่ที่เห็นสูบ</p>
+                  <p className="text-sm text-cs-text">{user.followerSurvey.smokingFrequency}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/40">เรื่องที่กังวลที่สุด</p>
-                  <p className="text-sm text-white">{user.followerSurvey.concern}</p>
+                  <p className="text-xs text-cs-mute">เรื่องที่กังวลที่สุด</p>
+                  <p className="text-sm text-cs-text">{user.followerSurvey.concern}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/40">วิธีสนับสนุนที่เลือก</p>
-                  <p className="text-sm text-white">{user.followerSurvey.supportMethod}</p>
+                  <p className="text-xs text-cs-mute">วิธีสนับสนุนที่เลือก</p>
+                  <p className="text-sm text-cs-text">{user.followerSurvey.supportMethod}</p>
                 </div>
                 {user.followerSurvey.reward && (
                   <div>
-                    <p className="text-xs text-white/40">รางวัลถ้าเลิกได้</p>
-                    <p className="text-sm text-white">{user.followerSurvey.reward}</p>
+                    <p className="text-xs text-cs-mute">รางวัลถ้าเลิกได้</p>
+                    <p className="text-sm text-cs-text">{user.followerSurvey.reward}</p>
                   </div>
                 )}
               </div>

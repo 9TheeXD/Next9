@@ -18,7 +18,7 @@ export default function ActivityTimeline({ activities }: Props) {
   if (activities.length === 0) {
     return (
       <div className="glass-card p-8 text-center">
-        <p className="text-white/40">ยังไม่มีประวัติกิจกรรม</p>
+        <p className="text-cs-mute">ยังไม่มีประวัติกิจกรรม</p>
       </div>
     );
   }
@@ -26,58 +26,58 @@ export default function ActivityTimeline({ activities }: Props) {
   const getIcon = (type: string) => {
     switch (type) {
       case "log":
-        return <LuFileText size={16} className="text-emerald-400" />;
+        return <LuFileText size={16} className="text-cs-aqua" />;
       case "craving":
-        return <LuHeart size={16} className="text-rose-400" />;
+        return <LuHeart size={16} className="text-cs-danger" />;
       case "badge":
-        return <LuAward size={16} className="text-amber-400" />;
+        return <LuAward size={16} className="text-cs-amber" />;
       case "quiz":
-        return <LuInfo size={16} className="text-violet-400" />;
+        return <LuInfo size={16} className="text-cs-primary-deep" />;
       case "chat":
-        return <LuMessageCircle size={16} className="text-indigo-400" />;
+        return <LuMessageCircle size={16} className="text-cs-primary" />;
       default:
-        return <LuFileText size={16} className="text-white/50" />;
+        return <LuFileText size={16} className="text-cs-mute" />;
     }
   };
 
   const getBgColor = (type: string) => {
     switch (type) {
       case "log":
-        return "bg-emerald-500/10 border-emerald-500/20";
+        return "border-cs-aqua/30";
       case "craving":
-        return "bg-rose-500/10 border-rose-500/20";
+        return "border-cs-danger/30";
       case "badge":
-        return "bg-amber-500/10 border-amber-500/20";
+        return "border-cs-amber/30";
       case "quiz":
-        return "bg-violet-500/10 border-violet-500/20";
+        return "border-cs-aqua/30";
       case "chat":
-        return "bg-indigo-500/10 border-indigo-500/20";
+        return "border-cs-primary/30";
       default:
-        return "bg-white/5 border-white/10";
+        return "border-cs-line";
     }
   };
 
   return (
     <div className="glass-card p-6">
-      <h3 className="text-lg font-semibold text-white mb-6">ประวัติกิจกรรมล่าสุด</h3>
+      <h3 className="text-lg font-semibold text-cs-text mb-6">ประวัติกิจกรรมล่าสุด</h3>
       
-      <div className="relative border-l border-white/10 ml-4 space-y-6">
+      <div className="relative border-l border-cs-line ml-4 space-y-6">
         {activities.map((activity, idx) => (
           <div key={idx} className="relative pl-6">
             {/* Timeline dot */}
             <div 
-              className={`absolute -left-[17px] top-1 h-8 w-8 rounded-full border flex items-center justify-center ${getBgColor(activity.type)} bg-nb-surface`}
+              className={`absolute -left-[17px] top-1 h-8 w-8 rounded-full border-2 flex items-center justify-center ${getBgColor(activity.type)} bg-cs-surface`}
             >
               {getIcon(activity.type)}
             </div>
             
             {/* Content */}
-            <div className="glass-card !bg-white/[0.02] p-4 ml-2">
+            <div className="ml-2 rounded-2xl bg-cs-bg p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                <span className="text-sm font-semibold text-white/90">
+                <span className="text-sm font-semibold text-cs-text">
                   {activity.description}
                 </span>
-                <span className="text-xs text-white/40 whitespace-nowrap">
+                <span className="text-xs text-cs-mute whitespace-nowrap">
                   {new Date(activity.date).toLocaleString("th-TH", {
                     month: "short",
                     day: "numeric",
@@ -88,7 +88,7 @@ export default function ActivityTimeline({ activities }: Props) {
               </div>
               
               {activity.details && (
-                <p className="text-sm text-white/60 leading-relaxed">
+                <p className="text-sm text-cs-dim leading-relaxed">
                   {activity.details}
                 </p>
               )}

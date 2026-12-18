@@ -297,7 +297,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
         label: "ชื่อ", 
         sortable: true,
         render: (row) => (
-          <span className={row.isDeleted ? "text-red-400 line-through opacity-75" : ""}>
+          <span className={row.isDeleted ? "text-cs-danger line-through opacity-75" : ""}>
             {row.displayName} {row.isDeleted && <span className="text-xs ml-1">(ถูกลบ)</span>}
           </span>
         )
@@ -337,7 +337,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
             row.lastLogSmoked != null ? (
               <span>{row.lastLogSmoked} {row.smokingType === "POD" ? "พัฟ" : "มวน"}</span>
             ) : (
-              <span className="text-white/30">–</span>
+              <span className="text-cs-mute">–</span>
             ),
         },
         {
@@ -345,7 +345,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
           label: "ผู้ติดตาม",
           sortable: true,
           render: (row) => (
-            <span className={row.followerCount > 0 ? "text-indigo-400" : "text-white/30"}>
+            <span className={row.followerCount > 0 ? "text-cs-primary" : "text-cs-mute"}>
               {row.followerCount > 0 ? `${row.followerCount} คน` : "ไม่มี"}
             </span>
           ),
@@ -363,11 +363,11 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
             <span>
               {row.linkedSmokerPhone}
               {row.linkedSmokerName && (
-                <span className="text-white/40 ml-1">({row.linkedSmokerName})</span>
+                <span className="text-cs-mute ml-1">({row.linkedSmokerName})</span>
               )}
             </span>
           ) : (
-            <span className="text-white/30">ไม่ได้เชื่อม</span>
+            <span className="text-cs-mute">ไม่ได้เชื่อม</span>
           ),
       });
     }
@@ -402,16 +402,16 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
     <div className="space-y-4">
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center justify-between glass-card p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/10">
-          <span className="text-sm font-semibold text-white flex items-center gap-2">
-            <LuCheck size={18} className="text-indigo-400" />
+        <div className="flex items-center justify-between glass-card p-4 rounded-xl border border-cs-primary/30 bg-cs-primary/10">
+          <span className="text-sm font-semibold text-cs-text flex items-center gap-2">
+            <LuCheck size={18} className="text-cs-primary" />
             เลือกแล้ว {selectedIds.size} รายการ
           </span>
           <div className="flex gap-2">
             <button
               onClick={handleBulkRestore}
               disabled={isDeleting}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-cs-aqua/20 text-cs-aqua hover:bg-cs-aqua/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
             >
               <LuCheck size={16} />
               {isDeleting ? "กำลังประมวลผล..." : "กู้คืน"}
@@ -419,7 +419,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
             <button
               onClick={handleBulkDelete}
               disabled={isDeleting}
-              className="flex items-center gap-2 px-4 py-2 bg-red-500/20 text-red-400 hover:bg-red-500/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-cs-danger/20 text-cs-danger hover:bg-cs-danger/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
             >
               <LuTrash2 size={16} />
               {isDeleting ? "กำลังประมวลผล..." : "ลบที่เลือก"}
@@ -436,7 +436,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
                 <th className="w-12 text-center">
                   <input
                     type="checkbox"
-                    className="rounded border-white/20 bg-white/5 text-indigo-500 focus:ring-indigo-500/50 cursor-pointer w-4 h-4"
+                    className="rounded border-cs-line bg-cs-bg2 text-cs-primary focus:ring-cs-primary/50 cursor-pointer w-4 h-4"
                     checked={allSelected}
                     onChange={toggleAll}
                   />
@@ -470,7 +470,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
             <tbody>
               {sortedUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + 1} className="!text-center !py-12 text-white/40">
+                  <td colSpan={columns.length + 1} className="!text-center !py-12 text-cs-mute">
                     ไม่พบผู้ใช้
                   </td>
                 </tr>
@@ -480,12 +480,12 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
                     key={user.id}
                     onClick={() => router.push(`/dashboard/users/${user.id}`)}
                     onContextMenu={(e) => handleContextMenu(e, user)}
-                    className={`relative ${selectedIds.has(user.id) ? 'bg-white/5' : ''}`}
+                    className={`relative ${selectedIds.has(user.id) ? 'bg-cs-bg2' : ''}`}
                   >
                     <td className="text-center" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
-                        className="rounded border-white/20 bg-white/5 text-indigo-500 focus:ring-indigo-500/50 cursor-pointer w-4 h-4"
+                        className="rounded border-cs-line bg-cs-bg2 text-cs-primary focus:ring-cs-primary/50 cursor-pointer w-4 h-4"
                         checked={selectedIds.has(user.id)}
                         onChange={(e) => toggleOne(e, user.id)}
                       />
@@ -504,8 +504,8 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
           </table>
         </div>
 
-        <div className="p-4 border-t border-white/[0.06] text-xs text-white/40">
-          ทั้งหมด {sortedUsers.length} คน — คลิกที่แถวเพื่อดูรายละเอียด — คลิกขวาเพื่อลบผู้ใช้
+        <div className="p-4 border-t border-cs-line text-xs text-cs-mute">
+          ทั้งหมด {sortedUsers.length} คน · คลิกที่แถวเพื่อดูรายละเอียด · คลิกขวาเพื่อลบผู้ใช้
         </div>
       </div>
 
@@ -513,17 +513,17 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
       {mounted && contextMenu.visible && contextMenu.user && createPortal(
         <div
           style={{ top: contextMenu.y, left: contextMenu.x }}
-          className="fixed z-50 bg-gray-900 border border-white/10 shadow-xl rounded-xl py-2 w-56 text-sm"
+          className="fixed z-50 bg-cs-surface border border-cs-line shadow-cs-lg rounded-xl py-2 w-56 text-sm"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="px-3 py-2 text-white/50 border-b border-white/5 mb-1 truncate">
+          <div className="px-3 py-2 text-cs-mute border-b border-cs-line mb-1 truncate">
             {contextMenu.user.displayName || contextMenu.user.phoneNumber}
           </div>
           {contextMenu.user.isDeleted ? (
             <button
               onClick={handleRestore}
               disabled={isDeleting}
-              className="w-full text-left px-4 py-2 text-emerald-400 hover:bg-white/5 flex items-center gap-2 transition disabled:opacity-50"
+              className="w-full text-left px-4 py-2 text-cs-aqua hover:bg-cs-bg2 flex items-center gap-2 transition disabled:opacity-50"
             >
               <LuCheck size={16} />
               {isDeleting ? "กำลังประมวลผล..." : "กู้คืนผู้ใช้"}
@@ -532,7 +532,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
             <button
               onClick={handleDelete}
               disabled={isDeleting}
-              className="w-full text-left px-4 py-2 text-red-400 hover:bg-white/5 flex items-center gap-2 transition disabled:opacity-50"
+              className="w-full text-left px-4 py-2 text-cs-danger hover:bg-cs-bg2 flex items-center gap-2 transition disabled:opacity-50"
             >
               <LuTrash2 size={16} />
               {isDeleting ? "กำลังประมวลผล..." : "ลบผู้ใช้"}
@@ -544,15 +544,15 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
 
       {/* Dialog Modal Portal */}
       {mounted && dialog.isOpen && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
-          <div className="bg-nb-surface border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-xl font-bold text-white mb-2">{dialog.title}</h3>
-            <p className="text-white/60 mb-6 whitespace-pre-line">{dialog.message}</p>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-cs-text/30 p-4 animate-in fade-in">
+          <div className="bg-cs-surface border border-cs-line rounded-2xl p-6 w-full max-w-sm shadow-cs-lg" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-xl font-bold text-cs-text mb-2">{dialog.title}</h3>
+            <p className="text-cs-dim mb-6 whitespace-pre-line">{dialog.message}</p>
             <div className="flex justify-end gap-3">
               {dialog.type === "confirm" && (
                 <button
                   onClick={() => setDialog({ ...dialog, isOpen: false })}
-                  className="px-4 py-2 rounded-lg text-white/60 hover:text-white hover:bg-white/5 transition"
+                  className="px-4 py-2 rounded-lg text-cs-dim hover:text-cs-text hover:bg-cs-bg2 transition"
                 >
                   ยกเลิก
                 </button>
@@ -564,7 +564,7 @@ export default function UserTable({ users, role, loading, onRefresh }: Props) {
                     dialog.onConfirm();
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white transition font-medium"
+                className="px-4 py-2 rounded-lg bg-cs-primary hover:bg-cs-primary-deep text-white transition font-medium"
               >
                 ตกลง
               </button>

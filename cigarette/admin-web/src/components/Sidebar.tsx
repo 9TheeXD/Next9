@@ -10,7 +10,6 @@ import {
   LuSettings, 
   LuLogOut, 
   LuUser, 
-  LuActivity,
   LuClipboardList
 } from "react-icons/lu";
 
@@ -44,73 +43,64 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile Backdrop */}
+      {/* Mobile backdrop */}
       {isOpen && (
-        <div 
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+        <div
+          className="fixed inset-0 z-40 bg-cs-text/30 md:hidden"
           onClick={onClose}
         />
       )}
 
-      {/* Sidebar Container */}
-      <aside 
-        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-white/[0.06] bg-nb-bg transition-transform duration-300 md:translate-x-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+      {/* Floating glass rail: the only glass surface in the admin */}
+      <aside
+        className={`cs-glass max-md:!bg-cs-surface fixed bottom-3 left-3 top-3 z-50 flex w-64 flex-col rounded-[28px] shadow-cs-md transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none md:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-[110%]"
         }`}
       >
-      {/* Logo */}
-      <div className="flex h-16 items-center gap-3 px-6">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden">
-          <Image src="/logo.png" alt="Logo" width={36} height={36} className="object-cover" />
-        </div>
-        <div>
-          <h1 className="text-sm font-bold text-white">Next Breath</h1>
-          <p className="text-xs text-white/55">แดชบอร์ดผู้ดูแลระบบ</p>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="mt-6 flex-1 space-y-1 px-3">
-        <p className="mb-3 px-3 text-xs font-semibold text-white/50">
-          การวิเคราะห์
-        </p>
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onClose}
-              className={`sidebar-link ${isActive ? "active" : ""}`}
-            >
-              <span className="text-base flex items-center justify-center">{item.icon}</span>
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Footer */}
-      <div className="border-t border-white/[0.06] p-4">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-nb-surface-hi text-nb-primary">
-            <LuUser size={16} />
-          </div>
-          <div className="flex-1 overflow-hidden">
-            <p className="truncate text-xs font-medium text-white/70">
-              Student Council
-            </p>
-            <p className="truncate text-xs text-white/50">ผู้ดูแลระบบ</p>
+        <div className="flex h-20 items-center gap-3 px-5">
+          <Image src="/logo.png" alt="" width={40} height={40} className="rounded-xl object-cover shadow-cs-sm" />
+          <div>
+            <p className="text-base font-bold leading-tight text-cs-text">Next Breath</p>
+            <p className="text-[13px] text-cs-mute">แดชบอร์ดผู้ดูแลระบบ</p>
           </div>
         </div>
-        <button
-          onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-white/5 min-h-11 py-2 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
-        >
-          <LuLogOut size={16} /> <span>ออกจากระบบ</span>
-        </button>
-      </div>
-    </aside>
+
+        <nav className="mt-2 flex-1 space-y-1 px-3" aria-label="เมนูหลัก">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                aria-current={isActive ? "page" : undefined}
+                className={`sidebar-link ${isActive ? "active" : ""}`}
+              >
+                <span className="flex items-center justify-center text-lg">{item.icon}</span>
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="m-3 border-t border-cs-line pt-4">
+          <div className="mb-3 flex items-center gap-3 px-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-cs-primary text-white">
+              <LuUser size={16} />
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <p className="truncate text-sm font-medium text-cs-text">Student Council</p>
+              <p className="truncate text-[13px] text-cs-mute">ผู้ดูแลระบบ</p>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl text-sm font-medium text-cs-danger transition-colors hover:bg-cs-danger/10"
+          >
+            <LuLogOut size={16} /> <span>ออกจากระบบ</span>
+          </button>
+        </div>
+      </aside>
     </>
   );
 }

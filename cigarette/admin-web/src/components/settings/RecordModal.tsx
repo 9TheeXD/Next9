@@ -110,7 +110,7 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
     // Draw solid, semi-transparent circle
     ctx.beginPath();
     ctx.arc(centerX, centerY, pulseRadius, 0, 2 * Math.PI);
-    ctx.fillStyle = "rgba(79, 70, 229, 0.4)"; // indigo-600 with 40% opacity
+    ctx.fillStyle = "rgba(23, 103, 210, 0.35)"; // cs-primary
     ctx.fill();
 
     visualizerAnimationRef.current = requestAnimationFrame(drawVisualizer);
@@ -240,10 +240,10 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-white">
+          <h3 className="text-lg font-semibold text-cs-text">
             {step === "record" ? "อัดเสียงใหม่" : step === "trim" ? "ตัดเสียง" : "บันทึกเสียง"}
           </h3>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/10 text-white/50 transition">
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-cs-bg2 text-cs-mute transition">
             <LuX size={20} />
           </button>
         </div>
@@ -252,7 +252,7 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
           <div className="flex flex-col items-center py-8">
             <div className="w-32 h-32 rounded-full flex items-center justify-center mb-6 relative">
               {/* Visualizer Canvas exactly behind the button */}
-              <canvas 
+              <canvas aria-hidden 
                 ref={visualizerCanvasRef} 
                 width={240}
                 height={240}
@@ -260,16 +260,16 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
               />
               <button
                 onClick={isRecording ? stopRecording : startRecording}
-                className={`w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-xl relative z-10 ${isRecording ? "bg-red-500 hover:bg-red-600 shadow-red-500/40" : "bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/40"}`}
+                className={`w-24 h-24 rounded-full flex items-center justify-center transition shadow-cs-blue relative z-10 ${isRecording ? "bg-cs-danger hover:bg-cs-danger/90 " : "bg-cs-primary hover:bg-cs-primary-deep "}`}
               >
                 {isRecording ? <LuSquare size={32} className="text-white fill-current" /> : <LuMic size={36} className="text-white" />}
               </button>
             </div>
             
-            <div className="text-3xl font-mono font-bold text-white mb-2 relative z-10">
+            <div className="text-3xl font-mono font-bold text-cs-text mb-2 relative z-10">
               {formatTime(recordingTime)}
             </div>
-            <p className="text-white/50 relative z-10">
+            <p className="text-cs-mute relative z-10">
               {isRecording ? "กำลังอัดเสียง... (กดปุ่มเพื่อหยุด)" : "กดปุ่มไมโครโฟนเพื่อเริ่มอัดเสียง"}
             </p>
           </div>
@@ -288,40 +288,40 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
 
         {step === "save" && (
           <div className="space-y-5">
-            <div className="p-4 rounded-xl bg-white/5 flex flex-col gap-2">
+            <div className="p-4 rounded-xl bg-cs-bg2 flex flex-col gap-2">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <div className="text-sm text-green-400 flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                  <div className="text-sm text-cs-aqua flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-cs-aqua animate-pulse"></div>
                     พร้อมสำหรับบันทึก
                   </div>
-                  <button onClick={() => setStep("trim")} className="text-xs text-indigo-400 whitespace-nowrap bg-indigo-500/10 px-3 py-1.5 rounded-lg hover:bg-indigo-500/20 transition-colors">
+                  <button onClick={() => setStep("trim")} className="text-xs text-cs-primary whitespace-nowrap bg-cs-primary/10 px-3 py-1.5 rounded-lg hover:bg-cs-primary/20 transition-colors">
                     ตัดเสียงใหม่
                   </button>
                 </div>
               </div>
-              <div className="text-xs text-white/30 text-right mt-1">
+              <div className="text-xs text-cs-mute text-right mt-1">
                 File size: {trimmedAudioBlob ? (trimmedAudioBlob.size / 1024).toFixed(2) : 0} KB
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">
-                หมวดหมู่ <span className="text-red-400">*</span>
+              <label className="block text-sm font-medium text-cs-dim mb-1">
+                หมวดหมู่ <span className="text-cs-danger">*</span>
               </label>
               <select 
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary"
               >
-                <option value="ENCOURAGEMENT" className="bg-slate-900">เสียงให้กำลังใจ (ในหน้า SOS)</option>
-                <option value="UI" className="bg-slate-900">เสียง UI (ปุ่มกด / แจ้งเตือน)</option>
+                <option value="ENCOURAGEMENT" className="bg-cs-surface">เสียงให้กำลังใจ (ในหน้า SOS)</option>
+                <option value="UI" className="bg-cs-surface">เสียง UI (ปุ่มกด / แจ้งเตือน)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">
-                ชื่อเสียง <span className="text-red-400">*</span>
+              <label className="block text-sm font-medium text-cs-dim mb-1">
+                ชื่อเสียง <span className="text-cs-danger">*</span>
               </label>
               <input
                 type="text"
@@ -329,21 +329,21 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
                 value={soundName}
                 onChange={(e) => setSoundName(e.target.value)}
                 placeholder="เช่น เสียงเตือนใจจากแม่"
-                className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary"
               />
             </div>
 
             {category === "ENCOURAGEMENT" && (
               <div>
-                <label className="block text-sm font-medium text-white/70 mb-1">
-                  คำอธิบาย หรือ ข้อความเสียง <span className="text-red-400">*</span>
+                <label className="block text-sm font-medium text-cs-dim mb-1">
+                  คำอธิบาย หรือ ข้อความเสียง <span className="text-cs-danger">*</span>
                 </label>
                 <textarea
                   required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="เช่น ลูกต้องทำได้ สู้ๆนะ"
-                  className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 h-24 resize-none"
+                  className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary h-24 resize-none"
                 />
               </div>
             )}
@@ -351,14 +351,14 @@ export default function RecordModal({ isOpen, onClose, onSave, defaultCategory =
             <div className="flex gap-3 pt-4">
               <button
                 onClick={() => setStep("record")}
-                className="flex-1 rounded-xl bg-white/5 py-3 text-sm font-semibold text-white/70 hover:bg-white/10 transition-colors"
+                className="flex-1 rounded-xl bg-cs-bg2 py-3 text-sm font-semibold text-cs-dim hover:bg-cs-bg2 transition-colors"
               >
                 อัดใหม่
               </button>
               <button
                 onClick={handleSave}
                 disabled={!soundName.trim() || (category === "ENCOURAGEMENT" && !description.trim())}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cs-primary py-3 text-sm font-semibold text-white hover:bg-cs-primary-deep transition-colors disabled:opacity-50"
               >
                 <LuCheck size={18} />
                 บันทึกเข้าสู่ระบบ

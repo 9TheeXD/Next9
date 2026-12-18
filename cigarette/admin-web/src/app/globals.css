@@ -26,23 +26,9 @@
   --font-sarabun: var(--font-sarabun), sans-serif;
 }
 
-/* Dusk Breath: Tailwind's colour scales are re-pointed at the app's palette, so every existing
-   utility (bg-indigo-600, text-red-400 ...) lands on a token. Mint = primary, amber = reward,
-   coral = danger only, sky = secondary data. */
+/* Clear Sky tokens (cs-*) drive every page. The scale remap below is legacy, kept only for
+   unused components (ImpactAnalytics, AnonymizedTable ...). */
 @theme {
-  --color-nb-bg: #0A1A22;
-  --color-nb-bg2: #0F2530;
-  --color-nb-surface: #14303B;
-  --color-nb-surface-hi: #1B3B48;
-  --color-nb-text: #F4EEE2;
-  --color-nb-dim: #B7C4C4;
-  --color-nb-mute: #7E9598;
-  --color-nb-primary: #5EE0C1;
-  --color-nb-on-primary: #05231C;
-  --color-nb-amber: #FFB347;
-  --color-nb-danger: #FF7A6B;
-  --color-nb-sky: #8FD3FF;
-
   /* Clear Sky (light) tokens for the public pages: see mobile-app/DESIGN.md */
   --color-cs-bg: #F4F8FD;
   --color-cs-bg2: #EAF2FB;
@@ -83,17 +69,17 @@
 }
 
 :root {
-  --background: #0A1A22;
-  --foreground: #F4EEE2;
-  --surface: #14303B;
-  --surface-hover: #1B3B48;
-  --border-color: rgba(244, 238, 226, 0.10);
-  --accent: #5EE0C1;
-  --accent-light: #8FD3FF;
-  --success: #5EE0C1;
-  --warning: #FFB347;
-  --danger: #FF7A6B;
-  --muted: #7E9598;
+  --background: #F4F8FD;
+  --foreground: #0D2240;
+  --surface: #FFFFFF;
+  --surface-hover: #EEF4FB;
+  --border-color: rgba(13, 34, 64, 0.09);
+  --accent: #1767D2;
+  --accent-light: #5AAEFF;
+  --success: #0A7880;
+  --warning: #AD5408;
+  --danger: #D12E63;
+  --muted: #5E728D;
 }
 
 body {
@@ -104,286 +90,114 @@ body {
 }
 
 /* ============================================
-   Glassmorphism Card
+   Admin surfaces (Clear Sky, light)
    ============================================ */
 
+/* Solid white card. Glass is reserved for the fixed nav. */
 .glass-card {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  background: var(--color-cs-surface);
+  border-radius: 22px;
+  box-shadow: var(--shadow-cs-md);
 }
 
-.glass-card:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  transform: translateY(-2px);
+/* KPI tiles: white card + a 4px hue rail, so the four read apart without pastel fills */
+.gradient-emerald, .gradient-violet, .gradient-amber, .gradient-rose {
+  background: var(--color-cs-surface);
+  box-shadow: var(--shadow-cs-md);
+  --kpi: var(--color-cs-primary);
 }
+.gradient-emerald { --kpi: var(--color-cs-aqua); }
+.gradient-amber { --kpi: var(--color-cs-amber); }
+.gradient-rose { --kpi: var(--color-cs-primary-deep); }
 
-/* ============================================
-   Gradient Cards
-   ============================================ */
+@keyframes count-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.animate-count-up { animation: count-up 0.6s cubic-bezier(.2, .8, .2, 1) both; }
 
-.gradient-emerald { background: linear-gradient(160deg, rgba(94,224,193,0.16), rgba(94,224,193,0.04)); border: 1px solid rgba(94,224,193,0.25); }
-
-.gradient-violet { background: linear-gradient(160deg, rgba(143,211,255,0.16), rgba(143,211,255,0.04)); border: 1px solid rgba(143,211,255,0.25); }
-
-.gradient-amber { background: linear-gradient(160deg, rgba(255,179,71,0.16), rgba(255,179,71,0.04)); border: 1px solid rgba(255,179,71,0.25); }
-
-.gradient-rose { background: linear-gradient(160deg, rgba(255,122,107,0.16), rgba(255,122,107,0.04)); border: 1px solid rgba(255,122,107,0.25); }
-
-/* ============================================
-   Animated Counter
-   ============================================ */
-
-@keyframes count-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-count-up {
-  animation: count-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* ============================================
-   Pulse Glow
-   ============================================ */
-
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(94, 224, 193, 0.14);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(94, 224, 193, 0.35);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
-}
-
-/* ============================================
-   Sidebar
-   ============================================ */
-
+/* Sidebar */
 .sidebar-link {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   min-height: 44px;
   border-radius: 14px;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--color-cs-dim);
+  font-size: 15px;
   font-weight: 500;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: background-color 180ms ease, color 180ms ease;
   text-decoration: none;
 }
+.sidebar-link:hover { background: var(--color-cs-bg2); color: var(--color-cs-text); }
+.sidebar-link.active { background: color-mix(in srgb, var(--color-cs-primary) 10%, transparent); color: var(--color-cs-primary); font-weight: 600; }
 
-.sidebar-link:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--foreground);
-}
+/* Charts */
+.chart-container { width: 100%; height: 100%; min-height: 240px; }
+.recharts-tooltip-wrapper { outline: none !important; }
+.chart-tip { background: var(--color-cs-surface); border-radius: 14px; padding: 10px 14px; box-shadow: var(--shadow-cs-md); }
 
-.sidebar-link.active {
-  background: rgba(94, 224, 193, 0.14);
-  color: #5EE0C1;
-  font-weight: 600;
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-cs-text) 14%, transparent); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-cs-text) 24%, transparent); }
 
-/* ============================================
-   Chart Containers
-   ============================================ */
-
-.chart-container {
-  width: 100%;
-  height: 100%;
-  min-height: 300px;
-}
-
-/* Recharts tooltip override */
-.recharts-tooltip-wrapper {
-  outline: none !important;
-}
-
-/* ============================================
-   Scrollbar
-   ============================================ */
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* ============================================
-   Shimmer Loading
-   ============================================ */
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
+/* Loading skeleton */
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.04) 75%
-  );
+  background: linear-gradient(90deg, var(--color-cs-bg2) 25%, var(--color-cs-bg) 50%, var(--color-cs-bg2) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
-  border-radius: 8px;
-}
-
-/* ============================================
-   Time Range Selector
-   ============================================ */
-
-.time-range-selector {
-  display: flex;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.04);
   border-radius: 12px;
-  padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.time-range-btn {
-  padding: 6px 16px;
-  border-radius: 8px;
-  font-size: 13px;
+/* Segmented controls (time range, tabs) */
+.time-range-selector, .tab-nav {
+  display: flex;
+  gap: 2px;
+  background: var(--color-cs-surface);
+  border-radius: 9999px;
+  padding: 4px;
+  box-shadow: var(--shadow-cs-sm);
+}
+.time-range-btn, .tab-btn {
+  padding: 8px 18px;
+  min-height: 40px;
+  border-radius: 9999px;
+  font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.5);
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  color: var(--color-cs-dim);
+  transition: background-color 180ms ease, color 180ms ease;
   white-space: nowrap;
   border: none;
   background: transparent;
   cursor: pointer;
 }
+.time-range-btn:hover, .tab-btn:hover { color: var(--color-cs-text); background: var(--color-cs-bg2); }
+.time-range-btn.active, .tab-btn.active { background: var(--color-cs-primary); color: var(--color-cs-surface); font-weight: 600; }
 
-.time-range-btn:hover {
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.06);
-}
+/* Entrance */
+@keyframes overview-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.overview-enter > * { animation: overview-enter 520ms cubic-bezier(.2, .8, .2, 1) both; }
+.overview-enter > *:nth-child(2) { animation-delay: 70ms; }
+.overview-enter > *:nth-child(3) { animation-delay: 140ms; }
+.overview-enter > *:nth-child(4) { animation-delay: 210ms; }
+.overview-enter > *:nth-child(5) { animation-delay: 280ms; }
 
-.time-range-btn.active {
-  background: rgba(94, 224, 193, 0.14);
-  color: #5EE0C1;
-  font-weight: 600;
-}
-
-/* ============================================
-   Overview Page Animations
-   ============================================ */
-
-@keyframes overview-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.overview-enter {
-  animation: overview-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.overview-enter > * {
-  opacity: 0;
-  animation: overview-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.overview-enter > *:nth-child(1) { animation-delay: 0.05s; }
-.overview-enter > *:nth-child(2) { animation-delay: 0.1s; }
-.overview-enter > *:nth-child(3) { animation-delay: 0.15s; }
-.overview-enter > *:nth-child(4) { animation-delay: 0.2s; }
-.overview-enter > *:nth-child(5) { animation-delay: 0.25s; }
-
-/* ============================================
-   Tab Navigation
-   ============================================ */
-
-.tab-nav {
-  display: flex;
-  gap: 2px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
-  padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.tab-btn {
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.5);
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.tab-btn:hover {
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.tab-btn.active {
-  background: rgba(94, 224, 193, 0.14);
-  color: #5EE0C1;
-  font-weight: 600;
-}
-
-/* ============================================
-   Modal Overlay
-   ============================================ */
-
+/* Modal */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--color-cs-text) 32%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
   padding: 16px;
 }
-
 .modal-card {
-  background: #14303B;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
+  background: var(--color-cs-surface);
+  border-radius: 26px;
+  box-shadow: var(--shadow-cs-lg);
   padding: 24px;
   width: 100%;
   max-width: 480px;
@@ -391,93 +205,32 @@ body {
   overflow-y: auto;
 }
 
-/* ============================================
-   Data Table
-   ============================================ */
-
-.data-table-wrapper {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.data-table {
-  width: 100%;
-  text-align: left;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
-  border-collapse: collapse;
-}
-
-.data-table thead {
-  background: rgba(255, 255, 255, 0.04);
-}
-
+/* Data table */
+.data-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table { width: 100%; text-align: left; font-size: 14px; color: var(--color-cs-text); border-collapse: collapse; }
+.data-table thead { background: var(--color-cs-bg); }
 .data-table th {
   padding: 12px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--color-cs-mute);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: color 0.2s;
+  transition: color 150ms ease;
 }
+.data-table th:hover { color: var(--color-cs-text); }
+.data-table th.sorted { color: var(--color-cs-primary); }
+.data-table tbody tr { border-top: 1px solid var(--color-cs-line); transition: background-color 150ms ease; cursor: pointer; }
+.data-table tbody tr:hover { background: var(--color-cs-bg); }
+.data-table td { padding: 14px 16px; white-space: nowrap; }
 
-.data-table th:hover {
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.data-table th.sorted {
-  color: #5EE0C1;
-}
-
-.data-table tbody tr {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  transition: background 0.15s;
-  cursor: pointer;
-}
-
-.data-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.data-table td {
-  padding: 12px 16px;
-  white-space: nowrap;
-}
-
-/* ============================================
-   Status Badge
-   ============================================ */
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.status-badge.smoke-free {
-  background: rgba(94, 224, 193, 0.12);
-  color: #5EE0C1;
-}
-
-.status-badge.reducing {
-  background: rgba(255, 179, 71, 0.12);
-  color: #FFB347;
-}
-
-.status-badge.struggling {
-  background: rgba(255, 122, 107, 0.12);
-  color: #FF7A6B;
-}
-
-.status-badge.no-data {
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.4);
-}
+/* Status badge: blue = best, aqua = improving, apricot = needs attention. No red/green pair. */
+.status-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+.status-badge.smoke-free { background: color-mix(in srgb, var(--color-cs-primary) 10%, transparent); color: var(--color-cs-primary); }
+.status-badge.reducing { background: color-mix(in srgb, var(--color-cs-aqua) 10%, transparent); color: var(--color-cs-aqua); }
+.status-badge.struggling { background: color-mix(in srgb, var(--color-cs-amber) 10%, transparent); color: var(--color-cs-amber); }
+.status-badge.no-data { background: var(--color-cs-bg2); color: var(--color-cs-dim); }
 
 /* ============================================
    Landing Page Styles
@@ -493,72 +246,10 @@ body {
   font-family: var(--font-sarabun), sans-serif;
 }
 
-.text-gradient {
-  background: linear-gradient(to right, #5EE0C1, #8FD3FF);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-outline {
-  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.1);
-  color: transparent;
-}
-
-.text-glow {
-  text-shadow: 0 0 20px rgba(255, 255, 255, 0.5), 0 0 40px rgba(255, 255, 255, 0.3);
-}
-
-@keyframes slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-slide-in {
-  animation: slide-in-left 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes bg-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animate-bg-shift {
-  background-size: 200% 200%;
-  animation: bg-shift 15s ease infinite;
-}
-
+::selection { background: var(--color-cs-aurora-a); color: var(--color-cs-text); }
 
 /* Focus ring for every control, appearing instantly */
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-/* The breath: concentric rings that swell and settle (4s in, 4s out) */
-@keyframes nb-breathe { 0%, 100% { transform: scale(0.86); opacity: 0.55; } 50% { transform: scale(1.08); opacity: 1; } }
-.nb-ring { border-radius: 9999px; border: 1px solid rgba(94, 224, 193, 0.35); animation: nb-breathe 8s ease-in-out infinite; }
-.nb-ring:nth-child(2) { animation-delay: -1.2s; border-color: rgba(94, 224, 193, 0.22); }
-.nb-ring:nth-child(3) { animation-delay: -2.4s; border-color: rgba(143, 211, 255, 0.16); }
-.nb-ring:nth-child(4) { animation-delay: -3.6s; border-color: rgba(94, 224, 193, 0.10); }
+:focus-visible { outline: 3px solid var(--color-cs-primary-soft); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }

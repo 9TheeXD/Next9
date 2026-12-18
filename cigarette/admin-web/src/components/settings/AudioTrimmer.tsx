@@ -106,7 +106,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
     
     ctx.clearRect(0, 0, width, height);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#3FC4A5";
+    ctx.strokeStyle = "#1767D2";
     
     if (!buffer) {
        ctx.beginPath();
@@ -138,7 +138,7 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
 
     ctx.clearRect(0, 0, width, height);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#3FC4A5";
+    ctx.strokeStyle = "#1767D2";
     
     ctx.beginPath();
     for (let i = 0; i < width; i++) {
@@ -295,9 +295,9 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
 
   if (decodeError) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-red-400">
+      <div className="flex flex-col items-center justify-center py-12 text-cs-danger">
         <p className="mb-4">ไม่สามารถประมวลผลไฟล์เสียงนี้ได้ (Browser อาจไม่รองรับรูปแบบเสียง)</p>
-        <button onClick={onCancel} className="bg-white/10 px-4 py-2 rounded-lg hover:bg-white/20 transition text-white text-sm">
+        <button onClick={onCancel} className="bg-cs-bg2 px-4 py-2 rounded-lg hover:bg-cs-aurora-a transition text-cs-text text-sm">
           อัดใหม่
         </button>
       </div>
@@ -307,20 +307,20 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
   return (
     <div className="flex flex-col items-center w-full py-4 relative">
       {(isProcessing || isApplyingTrim) && !decodeError && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm rounded-xl">
-          <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-white">{isApplyingTrim ? "กำลังตัดเสียง..." : "กำลังเตรียมคลื่นเสียงให้พร้อม..."}</p>
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-cs-surface/85 backdrop-blur-sm rounded-xl">
+          <div className="w-8 h-8 border-2 border-cs-primary border-t-transparent rounded-full animate-spin mb-4" />
+          <p className="text-cs-text">{isApplyingTrim ? "กำลังตัดเสียง..." : "กำลังเตรียมคลื่นเสียงให้พร้อม..."}</p>
         </div>
       )}
 
-      <div className="w-full bg-white/5 rounded-xl p-4 mb-6 relative">
-            <div className="flex items-center justify-between text-xs text-white/50 mb-2">
+      <div className="w-full bg-cs-bg2 rounded-xl p-4 mb-6 relative">
+            <div className="flex items-center justify-between text-xs text-cs-mute mb-2">
               <span>{formatTime(0)}</span>
               <span>{formatTime(duration)}</span>
             </div>
         
-        <div className="relative h-24 bg-black/40 rounded-lg overflow-hidden flex items-center group">
-          <canvas 
+        <div className="relative h-24 bg-cs-bg2 rounded-lg overflow-hidden flex items-center group">
+          <canvas aria-hidden 
             ref={canvasRef} 
             width={800} 
             height={96} 
@@ -328,81 +328,81 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
             onClick={handleCanvasClick}
           />
           
-          <div className="absolute inset-y-0 left-0 bg-black/60 pointer-events-none" style={{ width: `${(startTime / duration) * 100}%` }} />
-          <div className="absolute inset-y-0 right-0 bg-black/60 pointer-events-none" style={{ width: `${(1 - endTime / duration) * 100}%` }} />
+          <div className="absolute inset-y-0 left-0 bg-cs-text/30 pointer-events-none" style={{ width: `${(startTime / duration) * 100}%` }} />
+          <div className="absolute inset-y-0 right-0 bg-cs-text/30 pointer-events-none" style={{ width: `${(1 - endTime / duration) * 100}%` }} />
           
-          <div className="absolute top-0 bottom-0 w-0.5 bg-indigo-400 z-10" style={{ left: `${(startTime / duration) * 100}%` }} />
+          <div className="absolute top-0 bottom-0 w-0.5 bg-cs-primary z-10" style={{ left: `${(startTime / duration) * 100}%` }} />
           
-          <div className="absolute top-0 bottom-0 w-0.5 bg-indigo-400 z-10" style={{ left: `${(endTime / duration) * 100}%` }} />
+          <div className="absolute top-0 bottom-0 w-0.5 bg-cs-primary z-10" style={{ left: `${(endTime / duration) * 100}%` }} />
 
           <div 
-            className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-20 pointer-events-none transition-all duration-75 shadow-[0_0_8px_rgba(239,68,68,1)]"
+            className="absolute top-0 bottom-0 w-0.5 bg-cs-amber z-20 pointer-events-none"
             style={{ left: `${(currentTime / duration) * 100}%` }}
           />
         </div>
 
-        <div className="text-center mt-3 text-white font-mono text-lg">
+        <div className="text-center mt-3 text-cs-text font-mono text-lg">
           {formatTime(currentTime)}
         </div>
       </div>
 
       <div className="flex items-center justify-center gap-6 mb-8 w-full">
-        <button onClick={() => skip(-10)} className="text-white/60 hover:text-white transition">
+        <button onClick={() => skip(-10)} className="text-cs-dim hover:text-cs-text transition">
           <LuRotateCcw size={24} />
           <span className="text-xs block text-center mt-1">-10s</span>
         </button>
 
         <button
           onClick={togglePlay}
-          className="w-16 h-16 rounded-full bg-indigo-600 flex items-center justify-center text-white hover:bg-indigo-500 transition shadow-[0_0_15px_rgba(79,70,229,0.5)]"
+          className="w-16 h-16 rounded-full bg-cs-primary flex items-center justify-center text-white hover:bg-cs-primary-deep transition shadow-cs-blue"
         >
           {isPlaying ? <LuPause size={28} className="fill-current" /> : <LuPlay size={28} className="fill-current ml-1" />}
         </button>
 
-        <button onClick={() => skip(10)} className="text-white/60 hover:text-white transition">
+        <button onClick={() => skip(10)} className="text-cs-dim hover:text-cs-text transition">
           <LuRotateCw size={24} />
           <span className="text-xs block text-center mt-1">+10s</span>
         </button>
       </div>
 
       <div className="w-full grid grid-cols-2 gap-4 mb-8">
-        <div className="bg-white/5 rounded-xl p-3 flex flex-col items-center">
-          <span className="text-xs text-white/50 mb-2 font-semibold">START AT</span>
+        <div className="bg-cs-bg2 rounded-xl p-3 flex flex-col items-center">
+          <span className="text-xs text-cs-mute mb-2 font-semibold">START AT</span>
           <div className="flex items-center gap-2 mb-2">
-            <button onClick={() => adjustStart(-0.1)} className="w-8 h-8 bg-white/10 rounded hover:bg-white/20 flex items-center justify-center text-white font-mono">-</button>
+            <button onClick={() => adjustStart(-0.1)} className="w-8 h-8 bg-cs-bg2 rounded hover:bg-cs-aurora-a flex items-center justify-center text-cs-text font-mono">-</button>
             <input 
               type="number" 
               step="0.1" 
               value={startTime.toFixed(1)} 
               onChange={(e) => setStartTime(Math.max(0, Math.min(endTime - 0.5, Number(e.target.value))))}
-              className="w-16 text-center bg-transparent border-b border-white/20 text-white font-mono outline-none focus:border-indigo-500"
+              className="w-16 text-center bg-transparent border-b border-cs-line text-cs-text font-mono outline-none focus:border-cs-primary"
             />
-            <button onClick={() => adjustStart(0.1)} className="w-8 h-8 bg-white/10 rounded hover:bg-white/20 flex items-center justify-center text-white font-mono">+</button>
+            <button onClick={() => adjustStart(0.1)} className="w-8 h-8 bg-cs-bg2 rounded hover:bg-cs-aurora-a flex items-center justify-center text-cs-text font-mono">+</button>
           </div>
           <button 
             onClick={() => setStartTime(Math.min(endTime - 0.5, currentTime))}
-            className="text-xs bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full flex items-center gap-1 hover:bg-indigo-500/40 transition"
+            className="text-xs bg-cs-primary/20 text-cs-primary px-3 py-1 rounded-full flex items-center gap-1 hover:bg-cs-primary/40 transition"
           >
             <LuMapPin size={10} /> Set to current
           </button>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-3 flex flex-col items-center">
-          <span className="text-xs text-white/50 mb-2 font-semibold">END AT</span>
+        <div className="bg-cs-bg2 rounded-xl p-3 flex flex-col items-center">
+          <span className="text-xs text-cs-mute mb-2 font-semibold">END AT</span>
           <div className="flex items-center gap-2 mb-2">
-            <button onClick={() => adjustEnd(-0.1)} className="w-8 h-8 bg-white/10 rounded hover:bg-white/20 flex items-center justify-center text-white font-mono">-</button>
+            <button onClick={() => adjustEnd(-0.1)} className="w-8 h-8 bg-cs-bg2 rounded hover:bg-cs-aurora-a flex items-center justify-center text-cs-text font-mono">-</button>
             <input 
               type="number" 
               step="0.1" 
               value={endTime.toFixed(1)} 
               onChange={(e) => setEndTime(Math.max(startTime + 0.5, Math.min(duration, Number(e.target.value))))}
-              className="w-16 text-center bg-transparent border-b border-white/20 text-white font-mono outline-none focus:border-indigo-500"
+              className="w-16 text-center bg-transparent border-b border-cs-line text-cs-text font-mono outline-none focus:border-cs-primary"
             />
-            <button onClick={() => adjustEnd(0.1)} className="w-8 h-8 bg-white/10 rounded hover:bg-white/20 flex items-center justify-center text-white font-mono">+</button>
+            <button onClick={() => adjustEnd(0.1)} className="w-8 h-8 bg-cs-bg2 rounded hover:bg-cs-aurora-a flex items-center justify-center text-cs-text font-mono">+</button>
           </div>
           <button 
             onClick={() => setEndTime(Math.max(startTime + 0.5, currentTime))}
-            className="text-xs bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full flex items-center gap-1 hover:bg-indigo-500/40 transition"
+            className="text-xs bg-cs-primary/20 text-cs-primary px-3 py-1 rounded-full flex items-center gap-1 hover:bg-cs-primary/40 transition"
           >
             <LuMapPin size={10} /> Set to current
           </button>
@@ -415,13 +415,13 @@ export default function AudioTrimmer({ audioUrl, audioBlob, initialStartTime, in
             stopPlayback();
             onCancel();
           }}
-          className="flex-1 rounded-xl bg-white/5 py-3 text-sm font-semibold text-white/70 hover:bg-white/10 transition-colors"
+          className="flex-1 rounded-xl bg-cs-bg2 py-3 text-sm font-semibold text-cs-dim hover:bg-cs-bg2 transition-colors"
         >
           ยกเลิก
         </button>
         <button
           onClick={handleApplyTrim}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors shadow-[0_4px_14px_rgba(79,70,229,0.4)]"
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cs-primary py-3 text-sm font-semibold text-white hover:bg-cs-primary-deep transition-colors shadow-cs-blue"
         >
           <LuScissors size={18} />
           ยืนยันการตัด

@@ -68,24 +68,24 @@ export default function EditUserModal({ isOpen, onClose, userId, initialData, on
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-white">แก้ไขข้อมูลผู้ใช้</h3>
+          <h3 className="text-lg font-semibold text-cs-text">แก้ไขข้อมูลผู้ใช้</h3>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition"
+            className="p-2 rounded-lg hover:bg-cs-bg2 text-cs-mute hover:text-cs-text transition"
           >
             <LuX size={20} />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
+          <div className="mb-4 rounded-lg border border-cs-danger/30 bg-cs-danger/10 p-3 text-sm text-cs-danger">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">
+            <label className="block text-sm font-medium text-cs-dim mb-1">
               ชื่อผู้ใช้
             </label>
             <input
@@ -93,12 +93,12 @@ export default function EditUserModal({ isOpen, onClose, userId, initialData, on
               required
               value={formData.displayName}
               onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
-              className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+              className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">
+            <label className="block text-sm font-medium text-cs-dim mb-1">
               เบอร์โทรศัพท์
             </label>
             <input
@@ -106,12 +106,12 @@ export default function EditUserModal({ isOpen, onClose, userId, initialData, on
               required
               value={formData.phoneNumber}
               onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-              className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+              className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">
+            <label className="block text-sm font-medium text-cs-dim mb-1">
               XP ปัจจุบัน
             </label>
             <input
@@ -120,7 +120,7 @@ export default function EditUserModal({ isOpen, onClose, userId, initialData, on
               required
               value={formData.xp}
               onChange={(e) => setFormData({ ...formData, xp: Number(e.target.value) })}
-              className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+              className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary transition-colors"
             />
           </div>
 
@@ -129,17 +129,17 @@ export default function EditUserModal({ isOpen, onClose, userId, initialData, on
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="flex-1 rounded-xl bg-white/5 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/10 transition-colors"
+              className="flex-1 rounded-xl bg-cs-bg2 py-2.5 text-sm font-semibold text-cs-dim hover:bg-cs-bg2 transition-colors"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cs-primary py-2.5 text-sm font-semibold text-white hover:bg-cs-primary-deep transition-colors disabled:opacity-50"
             >
               {loading ? (
-                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span className="w-5 h-5 border-2 border-cs-line border-t-white rounded-full animate-spin" />
               ) : (
                 <>
                   <LuCheck size={18} />

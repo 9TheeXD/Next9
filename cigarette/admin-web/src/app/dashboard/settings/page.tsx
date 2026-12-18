@@ -219,16 +219,16 @@ export default function SettingsPage() {
     return (
       <div key={categoryKey} className="glass-card overflow-hidden">
         <div 
-          className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-white/5 transition"
+          className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-cs-bg2 transition"
           onClick={() => toggleCategory(categoryKey)}
         >
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-base sm:text-lg font-semibold text-white">{categoryTitle} <span className="ml-2 text-sm text-indigo-400">({categorySounds.length})</span></h4>
-              <p className="text-xs sm:text-sm text-white/50">{description}</p>
+              <h4 className="text-base sm:text-lg font-semibold text-cs-text">{categoryTitle} <span className="ml-2 text-sm text-cs-primary">({categorySounds.length})</span></h4>
+              <p className="text-xs sm:text-sm text-cs-mute">{description}</p>
             </div>
             <div className="sm:hidden">
-              {isExpanded ? <LuChevronUp className="text-white/50" /> : <LuChevronDown className="text-white/50" />}
+              {isExpanded ? <LuChevronUp className="text-cs-mute" /> : <LuChevronDown className="text-cs-mute" />}
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
@@ -238,7 +238,7 @@ export default function SettingsPage() {
                 openRecordModal(categoryKey);
               }}
               disabled={uploading}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 transition text-xs sm:text-sm font-medium"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-cs-primary/20 text-cs-primary hover:bg-cs-primary/30 transition text-xs sm:text-sm font-medium"
             >
               <LuMic size={16} /> อัดเสียง
             </button>
@@ -248,20 +248,20 @@ export default function SettingsPage() {
                 triggerFileUpload(categoryKey);
               }}
               disabled={uploading}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 transition text-xs sm:text-sm font-medium"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-cs-bg2 text-cs-text hover:bg-cs-aurora-a transition text-xs sm:text-sm font-medium"
             >
               <LuUpload size={16} /> อัปโหลด
             </button>
             <div className="hidden sm:block">
-              {isExpanded ? <LuChevronUp className="text-white/50" /> : <LuChevronDown className="text-white/50" />}
+              {isExpanded ? <LuChevronUp className="text-cs-mute" /> : <LuChevronDown className="text-cs-mute" />}
             </div>
           </div>
         </div>
         
         {isExpanded && (
-          <div className="p-5 pt-0 border-t border-white/5 mt-2 space-y-3">
+          <div className="p-5 border-t border-cs-line space-y-3">
             {categorySounds.length === 0 ? (
-              <div className="text-center py-6 text-white/40 text-sm">
+              <div className="text-center py-6 text-cs-mute text-sm">
                 ไม่มีเสียงในหมวดหมู่นี้
               </div>
             ) : (
@@ -285,8 +285,8 @@ export default function SettingsPage() {
       <div className="space-y-6 overview-enter pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-white">การตั้งค่า</h2>
-          <p className="text-sm text-white/50">จัดการบัญชีผู้ดูแลระบบและการตั้งค่าแอป</p>
+          <h1 className="text-3xl font-bold text-cs-text">การตั้งค่า</h1>
+          <p className="mt-1 text-sm text-cs-mute">จัดการบัญชีผู้ดูแลระบบและการตั้งค่าแอป</p>
         </div>
 
         <div className="tab-nav">
@@ -307,52 +307,52 @@ export default function SettingsPage() {
 
       {activeTab === "GENERAL" && (
         <div className="glass-card max-w-lg p-6 animate-in fade-in duration-300">
-          <h3 className="mb-4 text-lg font-medium text-white">เปลี่ยนรหัสผ่านหลัก</h3>
+          <h3 className="mb-4 text-lg font-medium text-cs-text">เปลี่ยนรหัสผ่านหลัก</h3>
           
           <form onSubmit={handleChangePassword} className="space-y-4">
             {genError && (
-              <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
+              <div className="rounded-lg border border-cs-danger/30 bg-cs-danger/10 p-3 text-sm text-cs-danger">
                 {genError}
               </div>
             )}
             {genSuccess && (
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400">
+              <div className="rounded-lg border border-cs-aqua/30 bg-cs-aqua/10 p-3 text-sm text-cs-aqua">
                 {genSuccess} กำลังออกจากระบบ...
               </div>
             )}
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-white/70">รหัสผ่านผู้ดูแลระบบ (จาก .env)</label>
+              <label className="mb-1 block text-sm font-medium text-cs-dim">รหัสผ่านผู้ดูแลระบบ (จาก .env)</label>
               <input
                 type="password"
                 required
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
-                className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary"
                 placeholder="ป้อนรหัสผ่านผู้ดูแลระบบหลัก"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-white/70">รหัสผ่านใหม่</label>
+              <label className="mb-1 block text-sm font-medium text-cs-dim">รหัสผ่านใหม่</label>
               <input
                 type="password"
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary"
                 placeholder="ป้อนรหัสผ่านใหม่"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-white/70">ยืนยันรหัสผ่านใหม่</label>
+              <label className="mb-1 block text-sm font-medium text-cs-dim">ยืนยันรหัสผ่านใหม่</label>
               <input
                 type="password"
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl bg-black/20 border border-white/10 px-4 py-2.5 text-white placeholder-white/30 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl bg-cs-surface border border-cs-line px-4 py-2.5 text-cs-text placeholder-cs-mute focus:border-cs-primary focus:outline-none focus:ring-1 focus:ring-cs-primary"
                 placeholder="ยืนยันรหัสผ่านใหม่"
               />
             </div>
@@ -360,7 +360,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={genLoading}
-              className="w-full mt-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+              className="w-full mt-2 rounded-xl bg-cs-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cs-primary-deep disabled:opacity-50"
             >
               {genLoading ? "กำลังอัปเดต..." : "อัปเดตรหัสผ่าน"}
             </button>
@@ -372,10 +372,10 @@ export default function SettingsPage() {
         <div className="space-y-6 animate-in fade-in duration-300">
           <div className="glass-card p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div>
-              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <LuMusic className="text-indigo-400" /> จัดการระบบเสียง
+              <h3 className="text-lg font-semibold text-cs-text flex items-center gap-2">
+                <LuMusic className="text-cs-primary" /> จัดการระบบเสียง
               </h3>
-              <p className="text-sm text-white/50 mt-1">
+              <p className="text-sm text-cs-mute mt-1">
                 จัดการเสียงทั้งหมดในระบบ โดยแบ่งเป็นหมวดหมู่เสียงให้กำลังใจและเสียง UI
               </p>
             </div>
@@ -392,15 +392,15 @@ export default function SettingsPage() {
           </div>
 
           {soundError && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
+            <div className="rounded-lg border border-cs-danger/30 bg-cs-danger/10 p-4 text-sm text-cs-danger">
               {soundError}
             </div>
           )}
 
           {uploading && (
             <div className="glass-card p-4 flex items-center justify-center gap-3">
-              <span className="w-5 h-5 border-2 border-indigo-400/30 border-t-indigo-400 rounded-full animate-spin"></span>
-              <span className="text-indigo-400 text-sm">กำลังอัปโหลด...</span>
+              <span className="w-5 h-5 border-2 border-cs-primary/30 border-t-cs-primary rounded-full animate-spin"></span>
+              <span className="text-cs-primary text-sm">กำลังอัปโหลด...</span>
             </div>
           )}
 

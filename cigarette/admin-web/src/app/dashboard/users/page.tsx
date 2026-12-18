@@ -49,8 +49,8 @@ export default function UsersPage() {
       {/* Header and Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">จัดการผู้ใช้</h1>
-          <p className="mt-1 text-sm text-white/50">ดูและจัดการข้อมูลผู้สูบและผู้ติดตาม</p>
+          <h1 className="text-3xl font-bold text-cs-text">จัดการผู้ใช้</h1>
+          <p className="mt-1 text-sm text-cs-mute">ดูและจัดการข้อมูลผู้สูบและผู้ติดตาม</p>
         </div>
 
         <div className="flex items-center gap-4">
@@ -72,7 +72,7 @@ export default function UsersPage() {
 
           <button
             onClick={() => setIsExportOpen(true)}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+            className="flex items-center gap-2 rounded-xl bg-cs-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-cs-primary-deep"
           >
             <LuFolderDown size={16} />
             ส่งออกข้อมูล
@@ -82,10 +82,10 @@ export default function UsersPage() {
 
       {error ? (
         <div className="glass-card p-8 text-center">
-          <p className="text-red-400">{error}</p>
+          <p className="text-cs-danger">{error}</p>
           <button
             onClick={() => loadUsers(activeTab)}
-            className="mt-4 rounded-xl bg-white/10 px-6 py-2 text-sm font-semibold text-white hover:bg-white/20 transition"
+            className="mt-4 rounded-xl bg-cs-bg2 px-6 py-2 text-sm font-semibold text-cs-text hover:bg-cs-aurora-a transition"
           >
             ลองอีกครั้ง
           </button>

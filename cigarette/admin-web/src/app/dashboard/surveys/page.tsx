@@ -227,18 +227,18 @@ export default function SurveysPage() {
   const columns = [
     { key: "displayId", label: "รหัส 4 หลัก", sortable: true,
       render: (row: SurveyRow) => (
-        <span className={row.isDeleted ? "text-red-400 line-through opacity-75" : ""}>
+        <span className={row.isDeleted ? "text-cs-danger line-through opacity-75" : ""}>
           {row.displayId} {row.isDeleted && <span className="text-xs ml-1">(ถูกลบ)</span>}
         </span>
       )
     },
     { key: "userId", label: "สถานะผู้ใช้", sortable: false,
       render: (row: SurveyRow) => row.userId ? (
-        <span className="flex items-center gap-1 text-emerald-400">
+        <span className="flex items-center gap-1 text-cs-aqua">
           <LuUser size={14} /> เชื่อมต่อแล้ว ({row.user?.displayName})
         </span>
       ) : (
-        <span className="text-white/40">ยังไม่สมัครใช้งาน</span>
+        <span className="text-cs-mute">ยังไม่สมัครใช้งาน</span>
       )
     },
     { key: "ageGroup", label: "อายุ", sortable: true },
@@ -257,28 +257,28 @@ export default function SurveysPage() {
     <div className="space-y-6 overview-enter pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">จัดการแบบสอบถาม</h1>
-          <p className="mt-1 text-sm text-white/50">ดูข้อมูลแบบสอบถามก่อนใช้งานทั้งหมด</p>
+          <h1 className="text-3xl font-bold text-cs-text">จัดการแบบสอบถาม</h1>
+          <p className="mt-1 text-sm text-cs-mute">ดูข้อมูลแบบสอบถามก่อนใช้งานทั้งหมด</p>
         </div>
         <button
           onClick={() => loadSurveys()}
-          className="rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20 transition"
+          className="rounded-xl bg-cs-bg2 px-4 py-2 text-sm font-semibold text-cs-text hover:bg-cs-aurora-a transition"
         >
           รีเฟรช
         </button>
       </div>
 
       {selectedIds.size > 0 && (
-        <div className="flex items-center justify-between glass-card p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/10">
-          <span className="text-sm font-semibold text-white flex items-center gap-2">
-            <LuCheck size={18} className="text-indigo-400" />
+        <div className="flex items-center justify-between glass-card p-4 rounded-xl border border-cs-primary/30 bg-cs-primary/10">
+          <span className="text-sm font-semibold text-cs-text flex items-center gap-2">
+            <LuCheck size={18} className="text-cs-primary" />
             เลือกแล้ว {selectedIds.size} รายการ
           </span>
           <div className="flex gap-2">
             <button
               onClick={() => handleBulkAction('restore')}
               disabled={isProcessing}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-cs-aqua/20 text-cs-aqua hover:bg-cs-aqua/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
             >
               <LuCheck size={16} />
               {isProcessing ? "กำลังประมวลผล..." : "กู้คืน"}
@@ -286,7 +286,7 @@ export default function SurveysPage() {
             <button
               onClick={() => handleBulkAction('delete')}
               disabled={isProcessing}
-              className="flex items-center gap-2 px-4 py-2 bg-red-500/20 text-red-400 hover:bg-red-500/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-cs-danger/20 text-cs-danger hover:bg-cs-danger/30 transition rounded-lg text-sm font-semibold disabled:opacity-50"
             >
               <LuTrash2 size={16} />
               {isProcessing ? "กำลังประมวลผล..." : "ลบที่เลือก"}
@@ -297,10 +297,10 @@ export default function SurveysPage() {
 
       {error ? (
         <div className="glass-card p-8 text-center">
-          <p className="text-red-400">{error}</p>
+          <p className="text-cs-danger">{error}</p>
           <button
             onClick={() => loadSurveys()}
-            className="mt-4 rounded-xl bg-white/10 px-6 py-2 text-sm font-semibold text-white hover:bg-white/20 transition"
+            className="mt-4 rounded-xl bg-cs-bg2 px-6 py-2 text-sm font-semibold text-cs-text hover:bg-cs-aurora-a transition"
           >
             ลองอีกครั้ง
           </button>
@@ -324,7 +324,7 @@ export default function SurveysPage() {
                   <th className="w-12 text-center">
                     <input
                       type="checkbox"
-                      className="rounded border-white/20 bg-white/5 text-indigo-500 focus:ring-indigo-500/50 cursor-pointer w-4 h-4"
+                      className="rounded border-cs-line bg-cs-bg2 text-cs-primary focus:ring-cs-primary/50 cursor-pointer w-4 h-4"
                       checked={allSelected}
                       onChange={toggleAll}
                     />
@@ -354,7 +354,7 @@ export default function SurveysPage() {
               <tbody>
                 {sortedSurveys.length === 0 ? (
                   <tr>
-                    <td colSpan={columns.length + 1} className="!text-center !py-12 text-white/40">
+                    <td colSpan={columns.length + 1} className="!text-center !py-12 text-cs-mute">
                       ไม่พบแบบสอบถาม
                     </td>
                   </tr>
@@ -362,13 +362,13 @@ export default function SurveysPage() {
                   sortedSurveys.map((survey) => (
                     <tr 
                       key={survey.id} 
-                      className={`relative hover:bg-white/5 cursor-default ${selectedIds.has(survey.id) ? 'bg-white/5' : ''}`}
+                      className={`relative hover:bg-cs-bg2 cursor-default ${selectedIds.has(survey.id) ? 'bg-cs-bg2' : ''}`}
                       onContextMenu={(e) => handleContextMenu(e, survey)}
                     >
                       <td className="text-center" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
-                          className="rounded border-white/20 bg-white/5 text-indigo-500 focus:ring-indigo-500/50 cursor-pointer w-4 h-4"
+                          className="rounded border-cs-line bg-cs-bg2 text-cs-primary focus:ring-cs-primary/50 cursor-pointer w-4 h-4"
                           checked={selectedIds.has(survey.id)}
                           onChange={(e) => toggleOne(e, survey.id)}
                         />
@@ -386,8 +386,8 @@ export default function SurveysPage() {
               </tbody>
             </table>
           </div>
-          <div className="p-4 border-t border-white/[0.06] text-xs text-white/40">
-            ทั้งหมด {sortedSurveys.length} รายการ — คลิกขวาเพื่อจัดการแบบสอบถาม
+          <div className="p-4 border-t border-cs-line text-xs text-cs-mute">
+            ทั้งหมด {sortedSurveys.length} รายการ · คลิกขวาเพื่อจัดการแบบสอบถาม
           </div>
         </div>
       )}
@@ -396,17 +396,17 @@ export default function SurveysPage() {
       {mounted && contextMenu.visible && contextMenu.survey && createPortal(
         <div
           style={{ top: contextMenu.y, left: contextMenu.x }}
-          className="fixed z-50 bg-gray-900 border border-white/10 shadow-xl rounded-xl py-2 w-56 text-sm"
+          className="fixed z-50 bg-cs-surface border border-cs-line shadow-cs-lg rounded-xl py-2 w-56 text-sm"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="px-3 py-2 text-white/50 border-b border-white/5 mb-1 truncate">
+          <div className="px-3 py-2 text-cs-mute border-b border-cs-line mb-1 truncate">
             แบบสอบถาม: {contextMenu.survey.displayId}
           </div>
           {contextMenu.survey.isDeleted ? (
             <button
               onClick={() => handleAction('restore', contextMenu.survey!.id)}
               disabled={isProcessing}
-              className="w-full text-left px-4 py-2 text-emerald-400 hover:bg-white/5 flex items-center gap-2 transition disabled:opacity-50"
+              className="w-full text-left px-4 py-2 text-cs-aqua hover:bg-cs-bg2 flex items-center gap-2 transition disabled:opacity-50"
             >
               <LuCheck size={16} />
               {isProcessing ? "กำลังประมวลผล..." : "กู้คืนแบบสอบถาม"}
@@ -422,7 +422,7 @@ export default function SurveysPage() {
                 );
               }}
               disabled={isProcessing}
-              className="w-full text-left px-4 py-2 text-red-400 hover:bg-white/5 flex items-center gap-2 transition disabled:opacity-50"
+              className="w-full text-left px-4 py-2 text-cs-danger hover:bg-cs-bg2 flex items-center gap-2 transition disabled:opacity-50"
             >
               <LuTrash2 size={16} />
               {isProcessing ? "กำลังประมวลผล..." : "ลบแบบสอบถาม"}
@@ -434,15 +434,15 @@ export default function SurveysPage() {
 
       {/* Dialog Modal Portal */}
       {mounted && dialog.isOpen && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
-          <div className="bg-nb-surface border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-            <h3 className="text-xl font-bold text-white mb-2">{dialog.title}</h3>
-            <p className="text-white/60 mb-6">{dialog.message}</p>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-cs-text/30 p-4 animate-in fade-in">
+          <div className="bg-cs-surface border border-cs-line rounded-2xl p-6 w-full max-w-sm shadow-cs-lg">
+            <h3 className="text-xl font-bold text-cs-text mb-2">{dialog.title}</h3>
+            <p className="text-cs-dim mb-6">{dialog.message}</p>
             <div className="flex justify-end gap-3">
               {dialog.type === "confirm" && (
                 <button
                   onClick={() => setDialog({ ...dialog, isOpen: false })}
-                  className="px-4 py-2 rounded-lg text-white/60 hover:text-white hover:bg-white/5 transition"
+                  className="px-4 py-2 rounded-lg text-cs-dim hover:text-cs-text hover:bg-cs-bg2 transition"
                 >
                   ยกเลิก
                 </button>
@@ -454,7 +454,7 @@ export default function SurveysPage() {
                     dialog.onConfirm();
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white transition font-medium"
+                className="px-4 py-2 rounded-lg bg-cs-primary hover:bg-cs-primary-deep text-white transition font-medium"
               >
                 ตกลง
               </button>

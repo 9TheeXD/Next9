@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
-import { LuMenu, LuActivity } from "react-icons/lu";
+import { LuMenu } from "react-icons/lu";
 import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
 
@@ -23,31 +23,32 @@ export default function DashboardLayout({
   }, [pathname, router]);
 
   return (
-    <div className="flex min-h-screen bg-nb-bg">
-      {/* Mobile Header (visible only on small screens) */}
-      <div className="fixed top-0 left-0 right-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.06] bg-nb-bg px-4 md:hidden">
+    <div className="cs-page relative flex min-h-screen">
+      {/* Static sky wash: nothing animates under the glass nav, so the blur never recomposites per frame */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(60rem_40rem_at_100%_-10%,var(--color-cs-aurora-a),transparent_70%),radial-gradient(40rem_30rem_at_-10%_110%,var(--color-cs-aurora-c),transparent_70%)] opacity-70" />
+
+      {/* Mobile top bar (glass, fixed) */}
+      <header className="cs-glass fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between px-4 shadow-cs-sm md:hidden">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden">
-            <Image src="/logo.png" alt="Logo" width={32} height={32} className="object-cover" />
-          </div>
-          <h1 className="text-sm font-bold text-white">Next Breath</h1>
+          <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg object-cover" />
+          <p className="text-base font-bold text-cs-text">Next Breath</p>
         </div>
-        <button 
-          onClick={() => setIsMobileMenuOpen(true)} 
-          className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white"
+        <button
+          onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="เปิดเมนู"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-cs-dim transition-colors hover:bg-cs-bg2 hover:text-cs-text"
         >
           <LuMenu size={24} />
         </button>
-      </div>
+      </header>
 
-      <Sidebar 
-        isOpen={isMobileMenuOpen} 
-        onClose={() => setIsMobileMenuOpen(false)} 
+      <Sidebar
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
       />
-      
-      {/* Main Content Area */}
-      <main className="flex-1 w-full p-4 pt-20 md:ml-64 md:p-8">
-        {children}
+
+      <main className="relative w-full flex-1 px-4 pb-10 pt-24 md:ml-72 md:px-10 md:pt-10">
+        <div className="mx-auto max-w-[1200px]">{children}</div>
       </main>
     </div>
   );

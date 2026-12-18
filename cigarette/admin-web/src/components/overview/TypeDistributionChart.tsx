@@ -20,11 +20,13 @@ interface Props {
   data: TypeDistribution[];
 }
 
-const COLORS = ["#5EE0C1", "#FFB347"];
+const COLORS = ["#1767D2", "#FFB547"];
+// Label ink per slice: white on blue, navy on apricot (both pass contrast).
+const LABEL_INK = ["#FFFFFF", "#0D2240"];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function renderCustomLabel(props: any) {
-  const { cx, cy, midAngle, innerRadius, outerRadius, percent, value } = props;
+  const { cx, cy, midAngle, innerRadius, outerRadius, percent, value, index } = props;
   const RADIAN = Math.PI / 180;
   const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
@@ -37,10 +39,10 @@ function renderCustomLabel(props: any) {
     <text
       x={x}
       y={y}
-      fill="white"
+      fill={LABEL_INK[index % LABEL_INK.length]}
       textAnchor="middle"
       dominantBaseline="central"
-      fontSize={13}
+      fontSize={12}
       fontWeight={700}
     >
       {value} ({pct}%)
@@ -62,10 +64,10 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="glass-card px-4 py-3 !bg-nb-surface/95 border border-white/10">
-      <p className="text-sm font-semibold text-white">{d.type}</p>
-      <p className="text-lg font-bold text-accent-light mt-1">{d.count} คน</p>
-      <p className="text-xs text-white/50">{d.percentage}%</p>
+    <div className="chart-tip">
+      <p className="text-sm font-semibold text-cs-text">{d.type}</p>
+      <p className="text-lg font-bold text-cs-primary mt-1">{d.count} คน</p>
+      <p className="text-xs text-cs-mute">{d.percentage}%</p>
     </div>
   );
 }
@@ -76,8 +78,8 @@ export default function TypeDistributionChart({ data }: Props) {
   return (
     <div className="glass-card p-6">
       <div className="mb-4">
-        <h3 className="text-lg font-semibold text-white">สัดส่วนบุหรี่ / พอต</h3>
-        <p className="text-sm text-white/50">
+        <h3 className="text-lg font-semibold text-cs-text">สัดส่วนบุหรี่ / พอต</h3>
+        <p className="text-sm text-cs-mute">
           ผู้สูบทั้งหมด {total} คน
         </p>
       </div>
@@ -116,7 +118,7 @@ export default function TypeDistributionChart({ data }: Props) {
               className="h-3 w-3 rounded-full"
               style={{ backgroundColor: COLORS[i % COLORS.length] }}
             />
-            <span className="text-xs text-white/60">
+            <span className="text-xs text-cs-dim">
               {d.type} ({d.percentage}%)
             </span>
           </div>
