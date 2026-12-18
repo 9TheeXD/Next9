@@ -12,7 +12,7 @@ import GameGuide from "@/components/GameGuide";
 import { guideFor } from "@/games/engine/guides";
 
 const MUTE_KEY = "@nb_games_muted";
-const GUIDE_KEY = "@nb_guide_seen_";
+const GUIDE_KEY = "@nb_guide_seen_v2_"; // v2: step-by-step guides, shown once more to everyone
 
 interface Props {
   game: GameDefinition;
