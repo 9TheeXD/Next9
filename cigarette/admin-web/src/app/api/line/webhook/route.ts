@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { APP_URL, DAY, bindLine, liffUrl, logToday, push, reply, say, statusText, summaryOf, tipOf, validSignature, type LineMessage } from "@/lib/line";
+import { bkkNow, liffUrl, linkByCode, loading, logToday, reply, say, statusText, summaryOf, validSignature, type LineMessage } from "@/lib/line";
+import { cheerText, cravingText, factsOf, loggedText } from "@/lib/line-pick";
 
 export const dynamic = "force-dynamic";
-
-// Wrong IDs per LINE account: the only brake on guessing other people's 4-digit IDs.
-const MAX_FAILS = 5;
-const LOCK_MS = 15 * 60 * 1000;
 
 interface LineEvent {
   type: string;
@@ -16,7 +13,7 @@ interface LineEvent {
   postback?: { data: string };
 }
 
-const STEPS = `{n1} เปิดแอป Next Breath\n{n2} แตะ "โปรไฟล์" ดูรหัสผู้ใช้ 4 หลัก\n{n3} พิมพ์รหัสนั้นส่งมาที่นี่ เช่น 1234`;
+const STEPS = `{n1} เปิดแอป Next Breath\n{n2} แตะ "โปรไฟล์" ดูรหัสเชื่อม LINE\n{n3} พิมพ์รหัสนั้นส่งมาที่นี่ เช่น ab1234`;
 const WELCOME = `สวัสดี! ยินดีต้อนรับสู่ Next Breath {hi}\n\nเชื่อมกับแอปง่ายๆ 3 ขั้น\n${STEPS}\n\nแค่นี้ก็เสร็จ {ok}`;
 const HOW_TO_LINK = `ยังไม่ได้เชื่อมกับแอป {warn}\n\n${STEPS}`;
 
@@ -32,29 +29,13 @@ const OPEN_APP = [{ label: "เปิดแอป", data: "a=app" }];
 
 const HELP = `เลือกได้เลย {smile}\n\n{n1} บันทึก : วันนี้สูบกี่มวน\n{n2} อยากสูบ : ขอตัวช่วยตอนนี้\n{n3} สถานะ : ดูความคืบหน้า\n{n4} กำลังใจ : รับข้อความดีๆ\n{n5} ตั้งค่า : ปรับการแจ้งเตือน\n\nกดปุ่มด้านล่าง หรือพิมพ์คำนั้นก็ได้`;
 
-/** The user's own 4-digit ID links right away. Sending another ID later moves this LINE to that account. */
-async function tryLink(lineUserId: string, displayId: string): Promise<LineMessage[]> {
-  const now = new Date();
-  const att = await prisma.lineAttempt.findUnique({ where: { lineUserId } });
-  if (att?.lockedUntil && att.lockedUntil > now) {
-    const mins = Math.ceil((att.lockedUntil.getTime() - now.getTime()) / 60000);
-    return [say(`ใส่รหัสผิดหลายครั้ง {warn}\nรออีก ${mins} นาที แล้วลองใหม่นะ`)];
-  }
-  const user = await prisma.user.findUnique({ where: { displayId }, select: { id: true, isDeleted: true, displayName: true, lineLink: { select: { lineUserId: true } } } });
-  if (!user || user.isDeleted) {
-    const fails = (att?.fails ?? 0) + 1;
-    const lock = fails >= MAX_FAILS;
-    const data = { fails: lock ? 0 : fails, lockedUntil: lock ? new Date(now.getTime() + LOCK_MS) : null };
-    await prisma.lineAttempt.upsert({ where: { lineUserId }, update: data, create: { lineUserId, ...data } });
-    return [say(`ไม่พบรหัส ${displayId} {no}\n\nลองดูรหัสอีกครั้งในแอป\nที่หน้า "โปรไฟล์"`, OPEN_APP)];
-  }
-  if (user.lineLink?.lineUserId === lineUserId) return [say("บัญชีนี้เชื่อมกับ LINE นี้อยู่แล้ว {ok}", MENU)];
-  const moved = await bindLine(lineUserId, user.id);
-  if (moved) {
-    // The account's previous LINE stops getting reminders: tell it, so a real owner notices a link they did not make.
-    await push(moved, [say(`บัญชี Next Breath ของคุณ\nถูกเชื่อมกับ LINE อื่นแล้ว {warn}\n\nถ้าไม่ใช่คุณ พิมพ์รหัสผู้ใช้ 4 หลัก\nส่งมาที่นี่ เพื่อเชื่อมกลับได้เลย`)]);
-  }
-  return [say(`เชื่อมสำเร็จแล้ว! {party}\n\nสวัสดีคุณ ${user.displayName}\nจากนี้เราจะคอยเตือนและเป็นกำลังใจให้นะ {heart}\n\nเริ่มได้เลย กดปุ่มด้านล่าง`, MENU)];
+/** The account's link code (e.g. ab1234) links right away. Sending another code later moves this LINE to that account. */
+async function tryLink(lineUserId: string, code: string): Promise<LineMessage[]> {
+  const r = await linkByCode(lineUserId, code);
+  if (r.status === "locked") return [say(`ใส่รหัสผิดหลายครั้ง {warn}\nรออีก ${r.mins} นาที แล้วลองใหม่นะ`)];
+  if (r.status === "bad") return [say(`ไม่พบรหัส ${code} {no}\n\nลองดูรหัสอีกครั้งในแอป\nที่หน้า "โปรไฟล์"`, OPEN_APP)];
+  if (r.already) return [say("บัญชีนี้เชื่อมกับ LINE นี้อยู่แล้ว {ok}", MENU)];
+  return [say(`เชื่อมสำเร็จแล้ว! {party}\n\nสวัสดีคุณ ${r.name}\nจากนี้เราจะคอยเตือนและเป็นกำลังใจให้นะ {heart}\n\nเริ่มได้เลย กดปุ่มด้านล่าง`, MENU)];
 }
 
 const SMOKED_CHOICES = [0, 1, 2, 3, 5, 10].map((n) => ({ label: `${n} มวน`, data: `a=smoked&n=${n}`, text: `วันนี้สูบ ${n} มวน` }));
@@ -67,32 +48,37 @@ async function act(userId: string, action: string, params: URLSearchParams): Pro
       const n = Number(params.get("n"));
       if (!Number.isInteger(n) || n < 0 || n > 200) return [say("จำนวนไม่ถูกต้อง {no}", SMOKED_CHOICES)];
       await logToday(userId, { cigarettesSmoked: n });
-      return [say(n === 0 ? "บันทึกแล้ว {ok}\n\nวันนี้ไม่สูบเลย เก่งมาก! {thumb}" : `บันทึกแล้ว {ok}\n\nวันนี้ ${n} มวน\nพรุ่งนี้ลองลดอีกนิดนะ {heart}`, MENU)];
+      const f = await factsOf(userId);
+      return [say(f ? loggedText(f, n) : "บันทึกแล้ว {ok}", MENU)];
     }
-    case "craving":
+    case "craving": {
       await logToday(userId, { cravingCount: 1 });
+      const f = await factsOf(userId);
       return [
-        say(`ไม่เป็นไรนะ เราอยู่ตรงนี้ {heart}\n\nความอยากจะผ่านไปใน 3-5 นาที\nลองทำตามนี้\n{n1} ดื่มน้ำเย็น 1 แก้ว\n{n2} หายใจลึกๆ 10 ครั้ง\n{n3} ลุกเดินสั้นๆ\n\n{spark} ${tipOf(Date.now())}`, [
+        say(f ? cravingText(f, bkkNow().hour) : "ไม่เป็นไรนะ เราอยู่ตรงนี้ {heart}", [
           { label: "เล่นเกมในแอป", data: "a=app" },
           { label: "สถานะ", data: "a=status" },
         ]),
       ];
+    }
     case "status": {
       const s = await summaryOf(userId);
       if (!s) return [say("ไม่พบข้อมูล {no}")];
       return [say(statusText(s), s.loggedToday ? MENU : [{ label: "บันทึกวันนี้", data: "a=log" }, ...MENU.slice(1)])];
     }
-    case "tips":
-      return [say(`กำลังใจวันนี้ {spark}\n\n${tipOf(Date.now() + Math.floor(Math.random() * 8) * DAY)}`, MENU)];
+    case "tips": {
+      const f = await factsOf(userId);
+      return [say(f ? cheerText(f) : "เป็นกำลังใจให้นะ {heart}", MENU)];
+    }
     case "settings":
-      return [say(`ปรับการแจ้งเตือนได้ที่นี่ {mail}\n\n${liffUrl("settings")}`)];
+      return [say(`ปรับการแจ้งเตือนได้ที่นี่ {mail}\n\n${liffUrl("line-settings")}`)];
     case "app":
-      return [say(`เปิดแอป Next Breath {phone}\n\n${APP_URL}`)];
+      return [say(`เปิดแอป Next Breath {phone}\n\n${liffUrl()}`)];
     case "link":
-      return [say(`อยากเชื่อมบัญชีอื่น?\nพิมพ์รหัสผู้ใช้ 4 หลักส่งมาได้เลย {smile}`)];
+      return [say(`อยากเชื่อมบัญชีอื่น?\nพิมพ์รหัสเชื่อม LINE ของบัญชีนั้นมาได้เลย {smile}`)];
     case "unlink":
       await prisma.lineLink.deleteMany({ where: { userId } });
-      return [say(`ยกเลิกการเชื่อมแล้ว {ok}\nจะไม่มีการแจ้งเตือนอีก\n\nอยากเชื่อมใหม่?\nพิมพ์รหัสผู้ใช้ 4 หลักมาได้เลย {smile}`)];
+      return [say(`ยกเลิกการเชื่อมแล้ว {ok}\nจะไม่มีการแจ้งเตือนอีก\n\nอยากเชื่อมใหม่?\nพิมพ์รหัสเชื่อม LINE มาได้เลย {smile}`)];
     default:
       return [say(HELP, MENU)];
   }
@@ -112,6 +98,8 @@ async function handle(ev: LineEvent) {
     await reply(token, [say(WELCOME, OPEN_APP)]);
     return;
   }
+  // Show LINE's "..." while the reply is prepared.
+  if (ev.type === "message" || ev.type === "postback") await loading(lineUserId).catch(() => 0);
   let action = "";
   let params = new URLSearchParams();
   if (ev.type === "postback" && ev.postback) {
@@ -119,9 +107,14 @@ async function handle(ev: LineEvent) {
     action = params.get("a") || "";
   } else if (ev.type === "message" && ev.message?.type === "text") {
     const t = (ev.message.text || "").trim();
-    const id = t.match(/^(?:(?:ผูก|เชื่อม|link)\s*(?:บัญชี)?\s*)?(\d{4})$/i)?.[1];
-    if (id) {
-      await reply(token, await tryLink(lineUserId, id));
+    const code = t.match(/^(?:(?:ผูก|เชื่อม|link)\s*(?:บัญชี)?\s*)?([a-z]{2}\s?\d{4})$/i)?.[1];
+    if (code) {
+      await reply(token, await tryLink(lineUserId, code.replace(/\s/g, "").toLowerCase()));
+      return;
+    }
+    if (/^\d{4}$/.test(t)) {
+      // The old 4-digit display ID no longer links.
+      await reply(token, [say(`รหัสเชื่อมแบบใหม่ มีตัวอักษร 2 ตัว\nกับตัวเลข 4 ตัว เช่น ab1234 {warn}\n\n${STEPS}`, OPEN_APP)]);
       return;
     }
     action = KEYWORDS.find(([re]) => re.test(t))?.[1] || "help";
@@ -129,7 +122,7 @@ async function handle(ev: LineEvent) {
 
   const link = await prisma.lineLink.findUnique({ where: { lineUserId }, select: { userId: true } });
   if (!link) {
-    await reply(token, [say(action === "app" ? `เปิดแอป Next Breath {phone}\n${APP_URL}\n\n${HOW_TO_LINK}` : HOW_TO_LINK, OPEN_APP)]);
+    await reply(token, [say(action === "app" ? `เปิดแอป Next Breath {phone}\n${liffUrl()}\n\n${HOW_TO_LINK}` : HOW_TO_LINK, OPEN_APP)]);
     return;
   }
   await reply(token, await act(link.userId, action, params));

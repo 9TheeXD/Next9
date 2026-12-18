@@ -35,6 +35,12 @@ export function usePinLocked() {
   return v;
 }
 
+// Set when the user just typed the PIN on the LINE sign-in screen, so the lock does not ask again at once.
+let skipFirstLock = false;
+export function pinJustChecked() {
+  skipFirstLock = true;
+}
+
 /** Called by the settings screen after the PIN was set (pin) or removed (null). */
 export async function rememberPin(pin: string | null) {
   if (!pin) await AsyncStorage.removeItem(FLAG).catch(() => {});
@@ -54,8 +60,9 @@ export default function PinLock() {
   }, [locked]);
 
   useEffect(() => {
-    let live = true;
-    AsyncStorage.getItem(FLAG).then((h) => live && h && setLocked(true)).catch(() => {});
+    let live = !skipFirstLock;
+    skipFirstLock = false;
+    if (live) AsyncStorage.getItem(FLAG).then((h) => live && h && setLocked(true)).catch(() => {});
     // Learn about a PIN that was set on another device
     api.lineGetSettings().then((r: any) => {
       if (!live || !r?.data) return;

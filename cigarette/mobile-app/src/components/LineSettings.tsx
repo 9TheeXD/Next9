@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Switch, TextInput, StyleSheet, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
 import * as Clipboard from "expo-clipboard";
 import { NB } from "@/constants/theme";
 
@@ -30,9 +29,7 @@ const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 /** LINE: link code, reminder settings, and the 4-digit PIN. Drop it into the profile screen. */
 export default function LineSettings() {
-  const [data, setData] = useState<{ linked: boolean; settings: S | null; hasPin: boolean } | null>(null);
-  const { user } = useAuth();
-  const myId = user?.displayId || "";
+  const [data, setData] = useState<{ linked: boolean; settings: S | null; hasPin: boolean; code: string | null } | null>(null);
   const [msg, setMsg] = useState("");
   const [pin, setPin] = useState("");
   const [curPin, setCurPin] = useState("");
@@ -105,6 +102,7 @@ export default function LineSettings() {
   };
 
   const s = data?.settings;
+  const myId = data?.code || "";
 
   return (
     <View style={st.card}>
@@ -119,7 +117,8 @@ export default function LineSettings() {
       {data && !data.linked && (
         <>
           <View style={st.codeBox}>
-            <Text style={st.code} accessibilityLabel={`รหัสของคุณ ${myId.split("").join(" ")}`}>{myId || "----"}</Text>
+            <Text style={st.subLabel}>รหัสเชื่อม LINE</Text>
+            <Text style={st.code} accessibilityLabel={`รหัสเชื่อม LINE ${myId.split("").join(" ")}`}>{myId || "------"}</Text>
             <Text style={st.sub}>1. กด "เปิด LINE OA" แล้วเพิ่มเพื่อน</Text>
             <Text style={st.sub}>2. พิมพ์รหัสนี้ส่งในแชท เชื่อมทันที</Text>
             <View style={{ flexDirection: "row", gap: 10, alignSelf: "stretch" }}>
@@ -184,7 +183,8 @@ const st = StyleSheet.create({
   stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: NB.surfaceHi, alignItems: "center", justifyContent: "center" },
   stepVal: { fontFamily: NB.font, minWidth: 56, textAlign: "center", fontSize: 16, fontWeight: "700", color: NB.text },
   codeBox: { alignItems: "center", paddingVertical: 18, paddingHorizontal: 16, gap: 6, borderRadius: NB.r.md, backgroundColor: NB.surfaceHi },
-  code: { fontFamily: NB.font, fontSize: 48, lineHeight: 60, fontWeight: "800", letterSpacing: 10, color: NB.primary }, // digits only, so tracking is safe
+  code: { fontFamily: NB.font, fontSize: 44, lineHeight: 56, fontWeight: "800", letterSpacing: 6, color: NB.primary },
+  subLabel: { fontFamily: NB.body, fontSize: 14, fontWeight: "700", color: NB.textDim },
   greenBtn: { backgroundColor: NB.primary, borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", marginTop: 8, ...NB.shadow.sm, shadowColor: NB.primary, shadowOpacity: 0.3 },
   greenText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
   ghostBtn: { borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", borderWidth: 1, borderColor: NB.lineStrong, backgroundColor: NB.surface, marginTop: 8 },

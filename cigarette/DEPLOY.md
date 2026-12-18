@@ -40,7 +40,7 @@ push เข้า branch production ของ Vercel แล้ว Vercel จะ 
 - `NEXT_PUBLIC_APP_URL` — ลิงก์ไปแอปจากหน้า landing
 - `FIREBASE_SERVICE_ACCOUNT` — JSON ของ service account ทั้งไฟล์ (บรรทัดเดียว)
 - `CRON_SECRET` — กุญแจของ cron ทุกตัว (ดูหัวข้อ Cron)
-- `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_LOGIN_CHANNEL_ID`, `LIFF_ID`, `NEXT_PUBLIC_LIFF_ID` — ระบบ LINE (ดูหัวข้อ LINE)
+- `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_LOGIN_CHANNEL_ID`, `LIFF_ID` — ระบบ LINE (แอปใช้ `EXPO_PUBLIC_LIFF_ID`) (ดูหัวข้อ LINE)
 - `CF_ACCOUNT_ID`, `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_BUCKET` — เก็บไฟล์เสียงที่ admin อัปโหลด
 
 **ciga-app** (`mobile-app/.env.example`) — อ่านตอน build เท่านั้น
@@ -119,21 +119,19 @@ cd cigarette/mobile-app && npm run build    # tsc --noEmit + expo export + servi
 
 ## LINE (บอท LINE OA + เว็บใน LINE + Rich Menu)
 
-ทำงานอย่างไร: ผู้ใช้ดูรหัส 4 หลักประจำบัญชี (`displayId` สุ่มที่ติดกับบัญชี ไม่ใช่ PIN) ในแอป (โปรไฟล์ › เชื่อมต่อ LINE) แล้วพิมพ์ส่งในแชท OA เช่น `1234` หรือ `ผูก 1234` ถ้าบัญชีตั้ง PIN ไว้ บอทจะขอ PIN อีกครั้งก่อนผูก; บัญชีที่เชื่อม LINE อื่นอยู่แล้วจะไม่ถูกแทนที่ (ต้องยกเลิกในแอปก่อน); พิมพ์ผิด 5 ครั้งโดนล็อก 15 นาที (นับต่อบัญชี LINE) — รหัส 4 หลักเดาได้ง่าย จึงใช้ล็อกนี้ร่วมกับ PIN เป็นตัวกัน
-บัญชีที่ไม่ได้ตั้ง PIN จะไม่ผูกทันที: บอทสร้างคำขอ (อายุ 10 นาที) แล้วเจ้าของต้องกด "ยืนยัน" ในแอป (`GET/POST /api/line/pending`) บอทตอบเหมือนกันทั้งรหัสที่มีและไม่มีอยู่จริง เพื่อไม่บอกว่ามีบัญชีนั้นไหม
-และนับการลองต่อรหัสปลายทางรวมทุกบัญชี LINE: ครบ 10 ครั้งใน 1 ชั่วโมง รหัสนั้นจะถูกปิดรับ 1 ชั่วโมง (ตาราง `LineLinkRequest`, `LineTargetAttempt`)
-(ตาราง `LineLinkCode` เดิมไม่ได้ใช้แล้ว ปล่อยทิ้งไว้ได้)
-หลังเชื่อมแล้ว บอทจะเตือน/ตอบคำสั่ง และเมนูด้านล่างแชทเปิดบันทึก สถานะ เคล็ดลับ แอป และหน้าตั้งค่า (`/liff`)
-ผู้ใช้เปิด/ปิดและตั้งเวลาได้เองทั้งหมดในแอปหรือหน้า `/liff` ส่วนรหัส PIN 4 หลักใช้ล็อกหน้าเว็บใน LINE (เก็บแบบ hash, ผิด 5 ครั้งล็อก 15 นาที)
+ทำงานอย่างไร: ทุกบัญชีมีรหัสเชื่อม LINE ของตัวเอง (`User.lineCode` ตัวอักษรเล็ก 2 ตัว + ตัวเลข 4 ตัว เช่น `ab1234`) ดูได้ในแอป (โปรไฟล์ › เชื่อมต่อ LINE) พิมพ์รหัสนี้ในแชท OA แล้วเชื่อมทันที พิมพ์รหัสของบัญชีอื่นภายหลังเพื่อย้ายไปเชื่อมบัญชีนั้นได้ (LINE เดิมของบัญชีจะได้ข้อความแจ้ง) พิมพ์ผิด 5 ครั้งล็อก 15 นาที (นับต่อบัญชี LINE, ตาราง `LineAttempt`)
+เว็บใน LINE (LIFF) คือ**แอปตัวจริง** (`https://app-ciga-next9.vercel.app/?liff=1`) ต่างกันแค่ตอนเข้า: ลงชื่อด้วยบัญชี LINE (`POST /api/line/session`) ถ้ายังไม่เชื่อมจะขอรหัสเชื่อม (กติกาเดียวกับแชท) แล้วขอ PIN ถ้าตั้งไว้ ได้ token 12 ชม. หมดแล้วแอปลงชื่อใหม่เอง ลิงก์ `?to=line-settings` เปิดหน้าโปรไฟล์ที่การ์ดเชื่อมต่อ LINE
+หลังเชื่อมแล้ว บอทจะเตือน/ตอบคำสั่ง และเมนูด้านล่างแชทเปิดบันทึก สถานะ เคล็ดลับ แอป และหน้าตั้งค่า
+ผู้ใช้เปิด/ปิดและตั้งเวลาได้เองทั้งหมดในแอป ส่วนรหัส PIN 4 หลักใช้ล็อกแอป (เก็บแบบ hash, ผิด 5 ครั้งล็อก 15 นาที)
 
 ขั้นตอนที่ต้องทำเอง (ทำจากโค้ดไม่ได้):
-1. **ฐานข้อมูล** — รัน SQL ใน `admin-web/prisma/migrations/20261217000000_line/migration.sql` บน Supabase (หรือ `npx prisma db push`) **ก่อน** deploy โค้ดนี้ (ไฟล์นี้เพิ่มตาราง `LineLinkRequest` และ `LineTargetAttempt` แล้ว รันซ้ำได้ — ต้องรันอีกครั้งก่อน deploy เวอร์ชันนี้ ไม่อย่างนั้นบอทจะเชื่อมบัญชีไม่ได้)
+1. **ฐานข้อมูล** — รัน SQL ใน `admin-web/prisma/migrations/20261217000000_line/migration.sql` แล้วตามด้วย `admin-web/prisma/migrations/20261218000000_line_code/migration.sql` บน Supabase (หรือ `npx prisma db push`) **ก่อน** deploy โค้ดนี้ (ไฟล์หลังเพิ่ม `User.lineCode` และสร้างรหัสให้บัญชีเดิม ไม่อย่างนั้นแอปไม่มีรหัสให้เชื่อม)
 2. **LINE Developers Console** → Messaging API channel ของ OA: คัดลอก *Channel secret* → `LINE_CHANNEL_SECRET`, ออก *Channel access token (long-lived)* → `LINE_CHANNEL_ACCESS_TOKEN`
    ตั้ง *Webhook URL* = `https://ciga-next9.vercel.app/api/line/webhook` กด Verify แล้วเปิด *Use webhook*
    ใน LINE Official Account Manager ปิด *Auto-reply messages* และเปิด *Webhooks*
-3. สร้าง **LINE Login channel** (provider เดียวกัน) แล้วเพิ่ม **LIFF app**: Endpoint URL = `https://ciga-next9.vercel.app/liff`, Scope = `openid` (ตั้ง size เป็น Full)
-   ได้ LIFF ID → `LIFF_ID` และ `NEXT_PUBLIC_LIFF_ID` (ค่าเดียวกัน), และ Channel ID ของ Login channel → `LINE_LOGIN_CHANNEL_ID`
-4. ตั้งค่า env ใน Vercel (ciga-next9) แล้ว **Redeploy** (`NEXT_PUBLIC_LIFF_ID` อ่านตอน build)
+3. สร้าง **LINE Login channel** (provider เดียวกัน) แล้วเพิ่ม **LIFF app**: Endpoint URL = `https://app-ciga-next9.vercel.app/?liff=1` (ค่าเดิม `https://ciga-next9.vercel.app/liff` ยังใช้ได้ จะส่งต่อไปที่แอป), Scope = `openid` (ตั้ง size เป็น Full)
+   ได้ LIFF ID → `LIFF_ID` (ciga-next9) และ `EXPO_PUBLIC_LIFF_ID` (โปรเจกต์แอป app-ciga-next9, ค่าเดียวกัน), และ Channel ID ของ Login channel → `LINE_LOGIN_CHANNEL_ID`
+4. ตั้งค่า env ใน Vercel ทั้ง ciga-next9 และ app-ciga-next9 แล้ว **Redeploy** ทั้งสอง (`EXPO_PUBLIC_LIFF_ID` อ่านตอน build)
 5. **Rich Menu** — รันครั้งเดียวจากเครื่องที่ตั้ง env แล้ว:
    `LINE_CHANNEL_ACCESS_TOKEN=… LIFF_ID=… node admin-web/scripts/create-richmenu.mjs`
    (ใช้รูป `admin-web/scripts/richmenu.png` 2500×1686; แก้ดีไซน์ที่ `richmenu.html` แล้วรัน `node admin-web/scripts/render-richmenu.mjs`)

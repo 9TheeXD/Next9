@@ -12,6 +12,8 @@ import ForceInstall from '@/components/ForceInstall';
 import PWAUpdatePrompt from '@/components/PWAUpdatePrompt';
 import OfflineBanner from '@/components/OfflineBanner';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import LiffGate from '@/components/LiffGate';
+import { isLiff } from '@/lib/liff';
 import { useNotifications } from '@/hooks/useNotifications';
 
 function AuthGate() {
@@ -67,6 +69,7 @@ export default function RootLayout() {
       <WebWrapper>
         <AlertProvider>
           <NetworkProvider>
+            <LiffGate>
             <AuthProvider>
               <ForceInstall>
                 <GamificationProvider>
@@ -77,10 +80,11 @@ export default function RootLayout() {
                 </GamificationProvider>
               </ForceInstall>
             </AuthProvider>
+            </LiffGate>
           </NetworkProvider>
         </AlertProvider>
         {/* PWAUpdatePrompt mounted at root level to guarantee detection across all pages */}
-        <PWAUpdatePrompt />
+        {!isLiff && <PWAUpdatePrompt />}
       </WebWrapper>
     </ErrorBoundary>
   );

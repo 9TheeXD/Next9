@@ -52,6 +52,17 @@ export const EMO: Record<string, [string, string]> = {
   party: ["5ac2213e040ab15980c9b447", "035"],
   gift: ["5ac2213e040ab15980c9b447", "027"],
   cake: ["5ac2213e040ab15980c9b447", "007"],
+  pray: ["5ac21e6c040ab15980c9b444", "039"],
+  heart2: ["5ac21e6c040ab15980c9b444", "053"],
+  fist: ["5ac21e6c040ab15980c9b444", "007"],
+  fingers: ["5ac21e6c040ab15980c9b444", "004"],
+  okhand: ["5ac21e6c040ab15980c9b444", "001"],
+  angel: ["5ac22a8c031a6752fb806d66", "019"],
+  cry: ["5ac22a8c031a6752fb806d66", "027"],
+  sweat: ["5ac22a8c031a6752fb806d66", "014"],
+  cool: ["5ac22a8c031a6752fb806d66", "017"],
+  sleepy: ["5ac22a8c031a6752fb806d66", "032"],
+  balloon: ["5ac2213e040ab15980c9b447", "031"],
   n1: ["5ac21ae3040ab15980c9b440", "053"],
   n2: ["5ac21ae3040ab15980c9b440", "054"],
   n3: ["5ac21ae3040ab15980c9b440", "055"],
@@ -88,6 +99,8 @@ async function call(path: string, body: unknown): Promise<number> {
   return res.status;
 }
 export const reply = (replyToken: string, messages: LineMessage[]) => call("message/reply", { replyToken, messages: messages.slice(0, 5) });
+/** LINE's "..." typing animation in a 1:1 chat while a reply is being prepared (stops when the reply arrives). */
+export const loading = (chatId: string) => call("chat/loading/start", { chatId, loadingSeconds: 5 });
 export const push = (to: string, messages: LineMessage[]) => call("message/push", { to, messages: messages.slice(0, 5) });
 
 /** Checks a LIFF id token with LINE and returns the LINE user id, or null. */
@@ -225,7 +238,7 @@ export async function logToday(userId: string, d: { cigarettesSmoked?: number; c
   });
 }
 
-export const liffUrl = (tab?: string) => `https://liff.line.me/${process.env.LIFF_ID || ""}${tab ? `?tab=${tab}` : ""}`;
+export const liffUrl = (to?: string) => `https://liff.line.me/${process.env.LIFF_ID || ""}${to ? `?to=${to}` : ""}`;
 
 // ── Linking ───────────────────────────────────────────────────────────────────────────────────────
 /** Binds one LINE user to one app account (moving it from any other LINE). Returns the LINE it was moved from. */
@@ -237,4 +250,37 @@ export async function bindLine(lineUserId: string, userId: string): Promise<stri
     prisma.lineAttempt.deleteMany({ where: { lineUserId } }),
   ]);
   return old && old.lineUserId !== lineUserId ? old.lineUserId : null;
+}
+
+// Wrong link codes per LINE account: 5 lock it for 15 minutes. The brake on guessing other people's codes.
+const LINK_MAX_FAILS = 5;
+const LINK_LOCK_MS = 15 * 60 * 1000;
+export const MOVED_TEXT = "บัญชี Next Breath ของคุณ\nถูกเชื่อมกับ LINE อื่นแล้ว {warn}\n\nถ้าไม่ใช่คุณ พิมพ์รหัสเชื่อม LINE จากแอป\nส่งมาที่นี่ เพื่อเชื่อมกลับได้เลย";
+
+export type LinkResult =
+  | { status: "ok"; userId: string; name: string; already: boolean }
+  | { status: "locked"; mins: number }
+  | { status: "bad" };
+
+/** Links a LINE account by the app's link code (ab1234), used by both the chat and the LIFF sign-in. */
+export async function linkByCode(lineUserId: string, raw: string): Promise<LinkResult> {
+  const code = raw.replace(/\s/g, "").toLowerCase();
+  const now = new Date();
+  const att = await prisma.lineAttempt.findUnique({ where: { lineUserId } });
+  if (att?.lockedUntil && att.lockedUntil > now) return { status: "locked", mins: Math.ceil((att.lockedUntil.getTime() - now.getTime()) / 60000) };
+  const user = /^[a-z]{2}\d{4}$/.test(code)
+    ? await prisma.user.findUnique({ where: { lineCode: code }, select: { id: true, isDeleted: true, displayName: true, lineLink: { select: { lineUserId: true } } } })
+    : null;
+  if (!user || user.isDeleted) {
+    const fails = (att?.fails ?? 0) + 1;
+    const lock = fails >= LINK_MAX_FAILS;
+    const data = { fails: lock ? 0 : fails, lockedUntil: lock ? new Date(now.getTime() + LINK_LOCK_MS) : null };
+    await prisma.lineAttempt.upsert({ where: { lineUserId }, update: data, create: { lineUserId, ...data } });
+    return lock ? { status: "locked", mins: LINK_LOCK_MS / 60000 } : { status: "bad" };
+  }
+  if (user.lineLink?.lineUserId === lineUserId) return { status: "ok", userId: user.id, name: user.displayName, already: true };
+  const moved = await bindLine(lineUserId, user.id);
+  // The account's previous LINE stops getting reminders: tell it, so a real owner notices a link they did not make.
+  if (moved) await push(moved, [say(MOVED_TEXT)]).catch(() => 0);
+  return { status: "ok", userId: user.id, name: user.displayName, already: false };
 }

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
   Linking,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAlert } from "@/contexts/AlertContext";
 import { useGamification } from "@/contexts/GamificationContext";
@@ -143,6 +143,14 @@ export default function ProfileScreen() {
       router.replace('/(auth)/login');
     }
   };
+
+  // ?focus=line (from the LINE rich menu): bring the LINE settings card into view once it has rendered.
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  useEffect(() => {
+    if (focus !== "line" || typeof document === "undefined") return;
+    const t = setTimeout(() => document.getElementById("line-settings")?.scrollIntoView({ behavior: "smooth", block: "start" }), 600);
+    return () => clearTimeout(t);
+  }, [focus]);
 
   const memberSince = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-US", {
@@ -300,7 +308,7 @@ export default function ProfileScreen() {
         </Rise>
 
         <Rise i={7}>
-        {user?.role !== "EXPLORER" && <LineSettings />}
+        {user?.role !== "EXPLORER" && <View nativeID="line-settings"><LineSettings /></View>}
 
         {/* LINE OA Contact */}
         <Pressable
