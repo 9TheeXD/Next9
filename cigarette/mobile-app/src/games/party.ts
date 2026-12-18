@@ -1576,7 +1576,9 @@ class PartyGame implements GameInstance {
       this.drag = null;
       this.pressedCard = null;
       if (p.type !== "up" || moved || !card || this.phaseT < 0.3) return;
-      if (this.cardAt(p.x, p.y) !== card) return;
+      // Cards are rebuilt every frame, so compare what the card is, not the object.
+      const at = this.cardAt(p.x, p.y);
+      if (!at || at.kind !== card.kind || at.idx !== card.idx) return;
       if (card.kind === "random") this.pickRandom();
       else if (card.kind === "all") this.playAll();
       else if (this.eligible(card.idx)) this.pickGame(card.idx);
@@ -2062,7 +2064,7 @@ class PartyGame implements GameInstance {
   private renderCard(c: CanvasRenderingContext2D, card: PickCard, rollIdx: number) {
     const { x, y, w, h } = card;
     if (y > this.h || y + h < 0) return;
-    const pressed = this.pressedCard === card;
+    const pressed = !!this.pressedCard && this.pressedCard.kind === card.kind && this.pressedCard.idx === card.idx;
     const lit = card.kind === "game" && card.idx === rollIdx;
     const appear = ease.outCubic(clamp(this.phaseT * 3 - (card.kind === "game" ? 0.15 + card.idx * 0.05 : 0), 0, 1));
     if (!pressed && !lit && appear >= 1 && !(this.roll && card.kind === "game")) {

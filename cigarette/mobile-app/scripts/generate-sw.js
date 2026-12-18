@@ -22,6 +22,7 @@ try {
   const files = getAllFiles(distDir);
   const urlsToCache = files
     .filter(f => !f.endsWith('sw.js')) // don't cache sw itself
+    .filter(f => !f.includes(path.sep + 'guides' + path.sep)) // game guide pictures load on demand
     .map(f => {
       let relativePath = f.replace(distDir, '').replace(/\\/g, '/');
       return relativePath === '' ? '/' : relativePath;
