@@ -289,7 +289,7 @@ class BlastGame implements GameInstance {
         c.fillStyle = rg;
         c.fillRect(0, 0, w, h);
       }
-    });
+    }, this.bg);
   }
 
   private traySlot(i: number) {

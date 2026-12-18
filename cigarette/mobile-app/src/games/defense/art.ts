@@ -350,6 +350,41 @@ function mix(a: string, b: string, t: number) {
 }
 
 /** The Tree of Breath at grid base (x, y), size s = one cell. tier 0..4 grows from seedling to giant. */
+// Canopy blobs are drawn every frame as the tree sways. The shading moves with the blob, so each
+// (colour, size) is rendered once and copied, instead of a radial gradient fill per blob per frame.
+const blobCache = new Map<string, HTMLCanvasElement>();
+function canopyBlob(c: CanvasRenderingContext2D, px: number, py: number, rr: number, col: string) {
+  const m = c.getTransform();
+  const k = Math.hypot(m.a, m.b);
+  const R = Math.ceil(rr * k) + 1; // device pixels
+  if (typeof document === "undefined" || R > 256 || !(R > 0)) return blobRaw(c, px, py, rr, col);
+  const key = col + "|" + rr.toFixed(2) + "|" + k.toFixed(3);
+  let img = blobCache.get(key);
+  if (!img?.width) {
+    if (blobCache.size >= 96) {
+      blobCache.forEach((b) => (b.width = b.height = 0)); // free now: iOS frees dropped canvases only at GC
+      blobCache.clear();
+    }
+    img = document.createElement("canvas");
+    img.width = img.height = R * 2;
+    const g = img.getContext("2d")!;
+    g.setTransform(k, 0, 0, k, R, R);
+    blobRaw(g, 0, 0, rr, col);
+    blobCache.set(key, img);
+  }
+  c.drawImage(img, px - R / k, py - R / k, (R * 2) / k, (R * 2) / k);
+}
+
+function blobRaw(c: CanvasRenderingContext2D, px: number, py: number, rr: number, col: string) {
+  const g = c.createRadialGradient(px - rr * 0.3, py - rr * 0.35, 0, px, py, rr);
+  g.addColorStop(0, shade(col, 0.35));
+  g.addColorStop(1, shade(col, -0.25));
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(px, py, rr, 0, TAU);
+  c.fill();
+}
+
 export function drawTree(c: CanvasRenderingContext2D, x: number, y: number, s: number, tier: number, season: Season, health: number, time: number) {
   const L = LOOK[season];
   const sick = clamp(1 - health, 0, 1) * 0.75;
@@ -454,14 +489,8 @@ export function drawTree(c: CanvasRenderingContext2D, x: number, y: number, s: n
     const px = (bx + sway * by) * s * k;
     const py = by * s * k * ys - s * 0.05;
     const rr = br * s * k;
-    const g = c.createRadialGradient(px - rr * 0.3, py - rr * 0.35, 0, px, py, rr);
     const col = season === "autumn" ? leafCol(i) : leafCol(0);
-    g.addColorStop(0, shade(col, 0.35));
-    g.addColorStop(1, shade(col, -0.25));
-    c.fillStyle = g;
-    c.beginPath();
-    c.arc(px, py, rr, 0, TAU);
-    c.fill();
+    canopyBlob(c, px, py, rr, col);
     if (season === "winter") {
       c.fillStyle = "rgba(255,255,255,0.88)";
       c.beginPath();

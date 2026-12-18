@@ -238,7 +238,7 @@ class Othello extends TurnDuel<number[]> {
     const key = `${this.w}x${this.h}@${renderScale()}`;
     if (!this.bgSpr || this.bgKey !== key) {
       this.bgKey = key;
-      this.bgSpr = makeSprite(this.w, this.h, renderScale(), (cc) => super.background(cc));
+      this.bgSpr = makeSprite(this.w, this.h, renderScale(), (cc) => super.background(cc), this.bgSpr);
     }
     c.drawImage(this.bgSpr, 0, 0, this.w, this.h);
   }
@@ -247,7 +247,10 @@ class Othello extends TurnDuel<number[]> {
     const key = `${r}|${side}@${renderScale()}`;
     let spr = this.discSpr.get(key);
     if (!spr) {
-      if (this.discSpr.size > 8) this.discSpr.clear();
+      if (this.discSpr.size > 8) {
+        this.discSpr.forEach((s) => (s.width = s.height = 0)); // free now: iOS frees dropped canvases only at GC
+        this.discSpr.clear();
+      }
       const R = Math.ceil(r * 1.12 + 2);
       spr = makeSprite(R * 2, R * 2, renderScale(), (cc) => this.disc(cc, R, R, r, side, 1, true));
       this.discSpr.set(key, spr);
@@ -333,7 +336,7 @@ class Othello extends TurnDuel<number[]> {
       this.boardSpr = makeSprite(b.w + 26, b.h + 26, k, (cc) => {
         cc.translate(-ox, -oy);
         this.boardBase(cc);
-      });
+      }, this.boardSpr);
     }
     c.drawImage(this.boardSpr, ox, oy, this.boardSpr.width / k, this.boardSpr.height / k);
     for (let i = 0; i < 64; i++) {

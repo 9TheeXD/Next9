@@ -307,13 +307,13 @@ class TilesGame implements GameInstance {
         c.translate(s / 2, s / 2 + s * 0.03);
         drawFruit(c, k, s * 0.3, false);
         c.restore();
-      })
+      }, this.faces?.[k])
     );
     // Tiles with their drop shadow baked in (a blurred shadow per tile per frame is very slow),
     // plus a dimmed copy for tiles that are covered by a higher layer.
     const P = Math.ceil(18 / dpr) + 2;
     this.shPad = P;
-    const shadowed = (k: number, dim: boolean) =>
+    const shadowed = (k: number, dim: boolean, reuse?: HTMLCanvasElement) =>
       makeSprite(s + P * 2, s * 1.12 + P * 2, dpr, (c) => {
         c.shadowColor = "rgba(0,0,0,0.35)";
         c.shadowBlur = 8;
@@ -325,9 +325,9 @@ class TilesGame implements GameInstance {
           roundRectPath(c, P, P, s, s * 1.12, s * 0.16);
           c.fill();
         }
-      });
-    this.facesSh = this.faces.map((_, k) => shadowed(k, false));
-    this.facesDim = this.faces.map((_, k) => shadowed(k, true));
+      }, reuse);
+    this.facesSh = this.faces.map((_, k) => shadowed(k, false, this.facesSh?.[k]));
+    this.facesDim = this.faces.map((_, k) => shadowed(k, true, this.facesDim?.[k]));
     this.boardKey = "";
     this.bg = makeSprite(w, h, dpr, (c) => {
       const g = c.createLinearGradient(0, 0, 0, h);
@@ -353,7 +353,7 @@ class TilesGame implements GameInstance {
       rg.addColorStop(1, "rgba(255,240,200,0)");
       c.fillStyle = rg;
       c.fillRect(0, 0, w, h);
-    });
+    }, this.bg);
   }
 
   pointer(p: PointerInfo) {

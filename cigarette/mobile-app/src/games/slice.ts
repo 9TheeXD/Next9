@@ -153,6 +153,7 @@ class SliceGame implements GameInstance {
 
   private start() {
     this.things = [];
+    for (const hf of this.halves) if (hf.spr) hf.spr.c.width = hf.spr.c.height = 0;
     this.halves = [];
     this.splats = [];
     this.score = 0;
@@ -305,7 +306,7 @@ class SliceGame implements GameInstance {
       vg.addColorStop(1, "rgba(0,0,0,0.55)");
       c.fillStyle = vg;
       c.fillRect(0, 0, w, h);
-    });
+    }, this.bg);
   }
 
   pointer(p: PointerInfo) {
@@ -378,7 +379,11 @@ class SliceGame implements GameInstance {
       hf.rot += hf.vr * dt;
       hf.life -= dt;
     }
-    this.halves = this.halves.filter((hf) => hf.life > 0 && hf.y < this.h + 100);
+    this.halves = this.halves.filter((hf) => {
+      const keep = hf.life > 0 && hf.y < this.h + 100;
+      if (!keep && hf.spr) hf.spr.c.width = hf.spr.c.height = 0; // free now: iOS frees dropped canvases only at GC
+      return keep;
+    });
     for (const s of this.splats) s.life -= dt;
     this.splats = this.splats.filter((s) => s.life > 0);
     if (this.state !== "play") {

@@ -479,7 +479,7 @@ class SnakeGame implements GameInstance {
       hex(0, t * Math.sqrt(3));
       hex(t, t * Math.sqrt(3));
       hex(-t * 0.25, t * Math.sqrt(3) * 0.5);
-    });
+    }, this.tile);
     // One glowing orb sprite per hue band, drawn once and blitted (much cheaper than gradients per orb)
     if (!this.orbSprites.length) {
       for (let k = 0; k < ORB_HUES; k++) {
@@ -1332,7 +1332,7 @@ class SnakeGame implements GameInstance {
       const img = makeSprite(sw + 1, sh + 1, ratio, (c) => {
         c.translate(-x0, -y0);
         draw(c);
-      });
+      }, e?.img);
       e = { key: fullKey, img };
       this.hudCache.set(slot, e);
     }

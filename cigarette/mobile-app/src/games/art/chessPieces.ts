@@ -221,7 +221,12 @@ export function pieceSprite(kind: number, white: boolean, size: number): HTMLCan
   const dpr = renderScale();
   const k = `${kind}${white ? "w" : "b"}${Math.round(size)}@${dpr}`;
   let s = cache.get(k);
-  if (!s) {
+  if (!s?.width) {
+    // Old resolutions and sizes will not come back after a resize: empty them now (iOS frees late).
+    if (cache.size >= 36) {
+      cache.forEach((c) => (c.width = c.height = 0));
+      cache.clear();
+    }
     s = makeSprite(size, size, dpr, (c) => {
       c.scale(size / 100, size / 100);
       drawPiece(c, kind, white);

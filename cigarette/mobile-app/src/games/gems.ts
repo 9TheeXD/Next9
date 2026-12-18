@@ -610,7 +610,7 @@ class GemsGame implements GameInstance {
     this.bx = Math.round((w - this.cell * COLS) / 2);
     this.by = Math.round(top + (h - top - 16 - this.cell * ROWS) / 2);
     const dpr = renderScale();
-    this.sprites = TYPES.map((_, i) => makeSprite(this.cell, this.cell, dpr, (c) => drawGem(c, this.cell, i)));
+    this.sprites = TYPES.map((_, i) => makeSprite(this.cell, this.cell, dpr, (c) => drawGem(c, this.cell, i), this.sprites?.[i]));
     this.bg = makeSprite(w, h, dpr, (c) => {
       const g = c.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, "#151a52");
@@ -636,7 +636,7 @@ class GemsGame implements GameInstance {
         const left = i % 2 === 0;
         leaf(left ? -10 : w + 10, h - rand() * h * 0.35, 60 + rand() * 90, (left ? -0.9 : Math.PI + 0.9) + (rand() - 0.5) * 1.2, `rgba(${20 + rand() * 20},${10 + rand() * 30},${50 + rand() * 40},0.75)`);
       }
-    });
+    }, this.bg);
     this.buildLayers();
   }
 

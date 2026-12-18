@@ -227,7 +227,7 @@ class Connect4 extends TurnDuel<number[]> {
     const key = `${this.w}x${this.h}@${renderScale()}`;
     if (!this.bgSpr || this.bgKey !== key) {
       this.bgKey = key;
-      this.bgSpr = makeSprite(this.w, this.h, renderScale(), (cc) => super.background(cc));
+      this.bgSpr = makeSprite(this.w, this.h, renderScale(), (cc) => super.background(cc), this.bgSpr);
     }
     c.drawImage(this.bgSpr, 0, 0, this.w, this.h);
   }
@@ -237,7 +237,10 @@ class Connect4 extends TurnDuel<number[]> {
     const key = `${r}|${side}@${k}`;
     let spr = this.discSpr.get(key);
     if (!spr) {
-      if (this.discSpr.size > 8) this.discSpr.clear();
+      if (this.discSpr.size > 8) {
+        this.discSpr.forEach((s) => (s.width = s.height = 0)); // free now: iOS frees dropped canvases only at GC
+        this.discSpr.clear();
+      }
       const R = Math.ceil(r + 2);
       spr = makeSprite(R * 2, R * 2, k, (cc) => this.discRaw(cc, R, R, r, side));
       this.discSpr.set(key, spr);
@@ -292,7 +295,7 @@ class Connect4 extends TurnDuel<number[]> {
       this.frameSpr = makeSprite(b.w + 22, b.h + 22, k, (cc) => {
         cc.translate(-ox, -oy);
         this.frame(cc);
-      });
+      }, this.frameSpr);
     }
     c.drawImage(this.frameSpr, ox, oy, this.frameSpr.width / k, this.frameSpr.height / k);
     this.renderWin(c);

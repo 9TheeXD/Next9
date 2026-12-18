@@ -666,7 +666,7 @@ class ChessGame implements GameInstance {
           c.textBaseline = "bottom";
           c.fillText("abcdefgh"[file], bx + (i + 1) * sq - 2, by + 8 * sq - 1);
         }
-      });
+      }, this.boardSpr);
     }
     ctx.drawImage(this.boardSpr, 0, 0, w, h);
 

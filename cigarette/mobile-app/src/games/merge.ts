@@ -72,6 +72,7 @@ function croppedSprite(size: number, dpr: number, draw: (c: CanvasRenderingConte
   c.width = cw;
   c.height = ch;
   c.getContext("2d")!.drawImage(full, x0, y0, cw, ch, 0, 0, cw, ch);
+  full.width = full.height = 0; // free now: iOS frees dropped canvases only at GC
   // full.width = ceil(size * dpr), so one sprite pixel is size / full.width CSS px.
   const px = size / W;
   return { c, ox: -size / 2 + x0 * px, oy: -size / 2 + y0 * px, w: cw * px, h: ch * px };
@@ -299,6 +300,7 @@ class MergeGame implements GameInstance {
     }
     this.aimX = this.jar.x + jw / 2;
     const dpr = renderScale();
+    for (const sp of this.sprites || []) sp.c.width = sp.c.height = 0;
     this.sprites = this.radii.map((r, k) => {
       const pad = r * 0.7;
       const size = (r + pad) * 2;
@@ -330,7 +332,7 @@ class MergeGame implements GameInstance {
         c.lineTo(w, h);
         c.fill();
       }
-    });
+    }, this.bg);
   }
 
   pointer(p: PointerInfo) {
@@ -538,7 +540,7 @@ class MergeGame implements GameInstance {
       this.nextSpr = makeSprite(72, 72, k, (c) => {
         c.translate(36, 36);
         drawFruit(c, this.next, nr, true);
-      });
+      }, this.nextSpr);
     }
     ctx.drawImage(this.nextSpr, w - 76, 20, 72, 72);
 
@@ -568,7 +570,7 @@ class MergeGame implements GameInstance {
           drawFruit(c, i, gap * 0.36, false);
           c.restore();
         }
-      });
+      }, this.stripSpr);
     }
     ctx.drawImage(this.stripSpr, 0, stripY - 24, w, 48);
 

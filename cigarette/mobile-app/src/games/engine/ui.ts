@@ -12,7 +12,7 @@ const spriteCache = new Map<string, HTMLCanvasElement>();
 const spriteSeen = new Map<string, number>();
 function cachedSprite(key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void): HTMLCanvasElement | null {
   const hit = spriteCache.get(key);
-  if (hit) return hit;
+  if (hit?.width) return hit; // width 0: emptied when a game closed, make it again
   if (typeof document === "undefined") return null;
   const n = (spriteSeen.get(key) || 0) + 1;
   if (n < 2) {
@@ -22,10 +22,15 @@ function cachedSprite(key: string, w: number, h: number, draw: (c: CanvasRenderi
   }
   spriteSeen.delete(key);
   // Bounded memory: at most 48 sprites and about 8 million pixels (32 MB) in all.
-  if (spriteCache.size >= 48) spriteCache.delete(spriteCache.keys().next().value as string);
   let px = 0;
   spriteCache.forEach((c) => (px += c.width * c.height));
-  if (px > 8e6) spriteCache.clear();
+  // Full: drop the oldest, emptied right away (iOS frees dropped canvases only at GC).
+  for (const [k, c] of spriteCache) {
+    if (spriteCache.size < 48 && px <= 8e6) break;
+    px -= c.width * c.height;
+    c.width = c.height = 0;
+    spriteCache.delete(k);
+  }
   const s = makeSprite(w, h, renderScale(), draw);
   spriteCache.set(key, s);
   return s;

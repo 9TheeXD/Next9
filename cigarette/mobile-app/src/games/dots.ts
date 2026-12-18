@@ -509,7 +509,7 @@ class Dots implements GameInstance {
           cc.lineTo(this.gx + i * this.gs, this.gy + sz);
         }
         cc.stroke();
-      });
+      }, this.bgSpr);
     }
     c.drawImage(this.bgSpr, 0, 0, w, h);
     if (showBoard) {

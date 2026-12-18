@@ -4,7 +4,7 @@
 
 import type { GameDefinition, GameEnv, GameInstance, PointerInfo } from "./engine/types";
 import {
-  Particles, Floaters, makeStars, vignette, roundRectPath, shade, rgba, makeSprite,
+  Particles, Floaters, makeStars, vignette, roundRectPath, shade, rgba, makeSprite, freeCanvas,
   clamp, ease, TAU, FONT_DISPLAY, FONT_BODY, glow, type Star,
 } from "./engine/fx";
 import { Button, drawCard, glassPanel, bestScore } from "./engine/ui";
@@ -86,12 +86,13 @@ function shadowsOn(ctx: CanvasRenderingContext2D) {
 /** Cached drawings follow the runtime's choice, so they look exactly like drawing straight to the screen. */
 function matchShadows(c: CanvasRenderingContext2D, on: boolean) {
   if (!on) Object.defineProperty(c, "shadowBlur", { configurable: true, get: () => 0, set: () => {} });
+  else delete (c as any).shadowBlur; // a reused canvas may carry the switch-off from before
 }
 
-function makeLayer(x: number, y: number, w: number, h: number, dpr: number, draw: (c: CanvasRenderingContext2D) => void, blur = true): Layer {
+function makeLayer(x: number, y: number, w: number, h: number, dpr: number, draw: (c: CanvasRenderingContext2D) => void, blur = true, reuse?: HTMLCanvasElement): Layer {
   const x0 = Math.floor(x * dpr) / dpr;
   const y0 = Math.floor(y * dpr) / dpr;
-  const c = document.createElement("canvas");
+  const c = reuse ?? document.createElement("canvas");
   c.width = Math.max(1, Math.ceil((x + w - x0) * dpr));
   c.height = Math.max(1, Math.ceil((y + h - y0) * dpr));
   const ctx = c.getContext("2d")!;
@@ -592,9 +593,9 @@ class BlocksGame implements GameInstance {
     const skin = wallet.equipped("blockSkin");
     const paint = (c: CanvasRenderingContext2D, size: number, col: string) => (skin && skin !== "block_classic" ? drawBlockSkin(c, size, col, skin) : drawBlock(c, size, col));
     for (const k of KINDS) {
-      this.sprites[k] = makeSprite(this.cell, this.cell, dpr, (c) => paint(c, this.cell, COLORS[k]));
+      this.sprites[k] = makeSprite(this.cell, this.cell, dpr, (c) => paint(c, this.cell, COLORS[k]), this.sprites[k]);
       const m = Math.round(this.cell * 0.62);
-      this.miniSprites[k] = makeSprite(m, m, dpr, (c) => paint(c, m, COLORS[k]));
+      this.miniSprites[k] = makeSprite(m, m, dpr, (c) => paint(c, m, COLORS[k]), this.miniSprites[k]);
     }
     this.bg = makeSprite(w, h, dpr, (c) => {
       const g = c.createLinearGradient(0, 0, 0, h);
@@ -617,12 +618,17 @@ class BlocksGame implements GameInstance {
         c.fillStyle = rg;
         c.fillRect(0, 0, w, h);
       }
-    });
+    }, this.bg);
     this.buildLayers(dpr);
   }
 
   private buildLayers(dpr: number) {
     const { w, h } = this;
+    // Empty the old layers first, so a resize never holds two sets of canvases at once.
+    freeCanvas(this.frameLayer?.c, this.vignetteLayer, this.hudLayer?.c, ...Object.values(this.glowSprites), ...Object.values(this.ghostSprites).map((l) => l?.c));
+    this.padCache.forEach((l) => freeCanvas(l.c));
+    this.hintLayers.forEach((l) => freeCanvas(l.c));
+    this.hudLayer = null;
     const blur = (this.blur = shadowsOn(this.env.ctx));
     this.layerFonts = fontGen;
     this.layerScale = dpr;
@@ -667,7 +673,7 @@ class BlocksGame implements GameInstance {
       ctx.fillStyle = "rgba(255,255,255,0.65)";
       ctx.fillText("ถัดไป", x + sw / 2, ny + 6);
     }, blur);
-    this.vignetteLayer = makeSprite(w, h, dpr, (ctx) => vignette(ctx, w, h, 0.35));
+    this.vignetteLayer = makeSprite(w, h, dpr, (ctx) => vignette(ctx, w, h, 0.35), this.vignetteLayer);
     const gr = c * 1.1;
     for (const k of KINDS) this.glowSprites[k] = makeSprite(gr * 2, gr * 2, dpr, (ctx) => glow(ctx, gr, gr, gr, COLORS[k], 0.18));
     this.padCache.clear();
@@ -1248,7 +1254,7 @@ class BlocksGame implements GameInstance {
     const key = this.score * 4096 + this.level * 1024 + this.lines;
     if (key !== this.hudKey || !this.hudLayer) {
       this.hudKey = key;
-      this.hudLayer = makeLayer(0, 0, this.w, 64, renderScale(), (c) => this.drawHud(c));
+      this.hudLayer = makeLayer(0, 0, this.w, 64, renderScale(), (c) => this.drawHud(c), true, this.hudLayer?.c);
     }
     drawLayer(ctx, this.hudLayer);
   }

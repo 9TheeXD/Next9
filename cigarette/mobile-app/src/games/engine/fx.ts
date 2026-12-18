@@ -79,6 +79,11 @@ export function makeSprite(
   return c;
 }
 
+/** Empties canvases now: iOS frees a dropped canvas only at GC, and past its memory limit draws blank or garbled. */
+export function freeCanvas(...cs: (HTMLCanvasElement | null | undefined)[]) {
+  for (const c of cs) if (c) c.width = c.height = 0;
+}
+
 // Glow sprites, one per colour: the same radial gradient drawn once at full strength, then copied
 // with drawImage at any size and opacity. Every stop shares one colour, so scaling the alpha with
 // globalAlpha gives the same pixels as building a gradient with that alpha, at about half the cost
@@ -87,9 +92,9 @@ const GLOW_R = 64;
 const glowSprites = new Map<string, HTMLCanvasElement>();
 function glowSprite(color: string): HTMLCanvasElement | null {
   let s = glowSprites.get(color);
-  if (s) return s;
+  if (s?.width) return s; // width 0: emptied when a game closed, make it again
   if (typeof document === "undefined") return null;
-  if (glowSprites.size >= 64) glowSprites.clear();
+  if (glowSprites.size >= 64) return null; // full: plain gradient, never drop-and-remake every frame
   s = document.createElement("canvas");
   s.width = s.height = GLOW_R * 2;
   const c = s.getContext("2d")!;
@@ -110,22 +115,30 @@ function glowSprite(color: string): HTMLCanvasElement | null {
 const exactGlows = new Map<string, HTMLCanvasElement>();
 const exactSeen = new Map<string, number>();
 let exactPixels = 0;
+let exactScale = 0;
 function exactGlow(color: string, R: number): HTMLCanvasElement | null {
+  if (exactScale !== renderScale()) {
+    // New canvas resolution: the old sizes will not come back, so free them.
+    exactScale = renderScale();
+    exactGlows.forEach((c) => freeCanvas(c));
+    exactGlows.clear();
+    exactPixels = 0;
+  }
   const key = color + "|" + R;
   const hit = exactGlows.get(key);
-  if (hit) return hit;
+  if (hit?.width) return hit;
   const n = (exactSeen.get(key) || 0) + 1;
-  if (n < 2) {
+  if (n < 8) {
+    // Only sizes that hold for several frames: growing or pulsing glows would fill the cache.
     if (exactSeen.size > 256) exactSeen.clear();
     exactSeen.set(key, n);
     return null;
   }
   exactSeen.delete(key);
   const px = 4 * R * R;
-  if (exactPixels + px > 5e6) {
-    exactGlows.clear();
-    exactPixels = 0;
-  }
+  // Full (about 12 MB): use the scaled sprite. Clearing and refilling made new canvases every frame
+  // in games whose glows change size, which is what pushes iOS over its canvas memory limit.
+  if (exactPixels + px > 3e6) return null;
   const s = document.createElement("canvas");
   s.width = s.height = R * 2;
   const c = s.getContext("2d")!;

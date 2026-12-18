@@ -417,6 +417,7 @@ class StarsGame implements GameInstance {
   private hudMap = { x: 0, y: 0, r: 22 };
   // Cached layers by key; cleared when the size, the resolution or the fonts change
   private layers = new Map<string, Layer>();
+  private layerPx = 0;
   private layerScale = 0;
   private layerFonts = 0;
   private widths = new Map<string, number>();
@@ -1256,11 +1257,21 @@ class StarsGame implements GameInstance {
   /** A cached layer: built by draw() the first time the key is seen (draw in the coordinates given). */
   private layer(key: string, x: number, y: number, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void): Layer {
     let l = this.layers.get(key);
-    if (!l) {
-      if (this.layers.size > 400) this.dropLayers();
-      l = makeLayer(x, y, w, h, renderScale(), draw);
+    if (l) {
+      this.layers.delete(key); // most recently used goes last, so eviction below takes the stalest
       this.layers.set(key, l);
+      return l;
     }
+    // Bounded by count and pixels (~6 MP = 24 MB); evicted canvases are emptied right away.
+    for (const [k, old] of this.layers) {
+      if (this.layers.size < 300 && this.layerPx < 6e6) break;
+      this.layerPx -= old.c.width * old.c.height;
+      old.c.width = old.c.height = 0;
+      this.layers.delete(k);
+    }
+    l = makeLayer(x, y, w, h, renderScale(), draw);
+    this.layerPx += l.c.width * l.c.height;
+    this.layers.set(key, l);
     return l;
   }
 
@@ -1269,6 +1280,7 @@ class StarsGame implements GameInstance {
   private dropLayers() {
     this.layers.forEach((l) => (l.c.width = l.c.height = 0));
     this.layers.clear();
+    this.layerPx = 0;
   }
 
   private checkLayers() {

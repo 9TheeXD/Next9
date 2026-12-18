@@ -473,7 +473,7 @@ class BubblesGame implements GameInstance {
           c.stroke();
         }
       }
-    });
+    }, this.bg);
   }
 
   pointer(p: PointerInfo) {

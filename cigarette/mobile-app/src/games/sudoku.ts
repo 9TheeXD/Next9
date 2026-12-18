@@ -271,7 +271,7 @@ class SudokuGame implements GameInstance {
       c.shadowOffsetY = 6;
       roundRectPath(c, this.gx - 3, this.gy - 3, C * 9 + 6, C * 9 + 6, 10);
       c.fill();
-    });
+    }, this.bg);
     // Grid lines go over the cell highlights, so they are a separate transparent sprite.
     const C = this.cell;
     this.lines = makeSprite(C * 9 + 4, C * 9 + 4, dpr, (c) => {
@@ -293,7 +293,7 @@ class SudokuGame implements GameInstance {
       };
       lines(false, Math.max(1, Math.round(dpr)));
       lines(true, Math.max(2, Math.round(2.5 * dpr)));
-    });
+    }, this.lines);
   }
 
   /**

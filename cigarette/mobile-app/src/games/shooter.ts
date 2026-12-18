@@ -176,7 +176,7 @@ class ShooterGame implements GameInstance {
     this.shipSprite = makeSprite(size * 1.6, size * 1.6, dpr, (c) => {
       c.translate(size * 0.8, size * 0.8);
       drawShip(c, size, this.skin, 0);
-    });
+    }, this.shipSprite);
   }
 
   private ensureBg() {
@@ -620,7 +620,7 @@ class ShooterGame implements GameInstance {
           g.addColorStop(1, "rgba(255,40,80,0.35)");
           cc.fillStyle = g;
           cc.fillRect(0, 0, w, h);
-        });
+        }, this.hurtSprite);
       }
       c.globalAlpha = Math.min(1, this.hurtFlash);
       c.drawImage(this.hurtSprite, 0, 0, w, h);

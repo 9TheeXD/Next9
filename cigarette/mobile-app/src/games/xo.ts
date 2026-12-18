@@ -566,7 +566,7 @@ class XoGame implements GameInstance {
           c.lineTo(bx + bs - 6, by + i * cs);
           c.stroke();
         }
-      });
+      }, this.bgSpr);
     }
     ctx.drawImage(this.bgSpr, 0, 0, w, h);
 

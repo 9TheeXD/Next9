@@ -377,7 +377,7 @@ class Checkers extends TurnDuel<St> {
     const key = `${this.w}x${this.h}@${renderScale()}`;
     if (!this.bgSpr || this.bgKey !== key) {
       this.bgKey = key;
-      this.bgSpr = makeSprite(this.w, this.h, renderScale(), (cc) => super.background(cc));
+      this.bgSpr = makeSprite(this.w, this.h, renderScale(), (cc) => super.background(cc), this.bgSpr);
     }
     c.drawImage(this.bgSpr, 0, 0, this.w, this.h);
   }
@@ -388,7 +388,10 @@ class Checkers extends TurnDuel<St> {
     let spr = this.manSpr.get(id);
     const R = Math.ceil(r * 1.25 + 2);
     if (!spr) {
-      if (this.manSpr.size > 16) this.manSpr.clear();
+      if (this.manSpr.size > 16) {
+        this.manSpr.forEach((s) => (s.width = s.height = 0)); // free now: iOS frees dropped canvases only at GC
+        this.manSpr.clear();
+      }
       spr = makeSprite(R * 2, R * 2, k, (cc) => this.manRaw(cc, R, R, r, side, king));
       this.manSpr.set(id, spr);
     }
@@ -454,7 +457,7 @@ class Checkers extends TurnDuel<St> {
             c2.fillStyle = (r + col) % 2 ? "#7c4a2a" : "#e9d5b0";
             c2.fillRect(b.x + col * cs, b.y + r * cs, cs, cs);
           }
-      });
+      }, this.boardSpr);
     }
     c.drawImage(this.boardSpr, ox, oy, this.boardSpr.width / k, this.boardSpr.height / k);
     if (this.lastMove) {
