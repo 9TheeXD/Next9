@@ -9,7 +9,7 @@ import { pentatonic } from "./engine/audio";
 import { coinsFor } from "./engine/economy";
 import { BoosterButton } from "./engine/booster";
 import { drawFruit, FRUITS } from "./art/fruits";
-import { renderScale } from "./engine/quality";
+import { renderScale, snap } from "./engine/quality";
 
 const LEVELS = FRUITS.length;
 
@@ -22,6 +22,7 @@ interface Body {
   vy: number;
   r: number;
   ang: number;
+  touch: number;
   age: number;
   pop: number;
   dead: boolean;
@@ -71,6 +72,7 @@ function croppedSprite(size: number, dpr: number, draw: (c: CanvasRenderingConte
   c.width = cw;
   c.height = ch;
   c.getContext("2d")!.drawImage(full, x0, y0, cw, ch, 0, 0, cw, ch);
+  full.width = full.height = 0; // free now: iOS frees dropped canvases only at GC
   // full.width = ceil(size * dpr), so one sprite pixel is size / full.width CSS px.
   const px = size / W;
   return { c, ox: -size / 2 + x0 * px, oy: -size / 2 + y0 * px, w: cw * px, h: ch * px };
@@ -158,7 +160,7 @@ class MergeGame implements GameInstance {
     if (this.cooldown > 0 || this.state !== "play") return;
     const r = this.radii[this.current];
     const x = clamp(this.aimX, this.jar.x + r + 1, this.jar.x + this.jar.w - r - 1);
-    this.bodies.push({ id: this.nextId++, level: this.current, x, y: this.jar.y - r * 0.2, vx: 0, vy: 40, r, ang: 0, age: 0, pop: 1, dead: false });
+    this.bodies.push({ id: this.nextId++, level: this.current, x, y: this.jar.y - r * 0.2, vx: 0, vy: 40, r, ang: 0, touch: 0, age: 0, pop: 1, dead: false });
     this.current = this.next;
     this.next = this.pick();
     this.cooldown = 0.55;
@@ -180,7 +182,7 @@ class MergeGame implements GameInstance {
       this.particles.burst(x, y, "#ff5d73", 40, { speed: 300, size: 4, gravity: 200, life: 1.2 });
       [0, 2, 4, 7, 9].forEach((s, i) => this.env.sfx.chime(pentatonic(s + 5), 0.1, i * 0.08));
     } else {
-      this.bodies.push({ id: this.nextId++, level: lvl, x, y, vx: (a.vx + b.vx) / 2, vy: (a.vy + b.vy) / 2 - 30, r: this.radii[lvl], ang: 0, age: 0, pop: 0, dead: false });
+      this.bodies.push({ id: this.nextId++, level: lvl, x, y, vx: (a.vx + b.vx) / 2, vy: (a.vy + b.vy) / 2 - 30, r: this.radii[lvl], ang: 0, touch: 0, age: 0, pop: 0, dead: false });
       this.biggest = Math.max(this.biggest, lvl);
       this.floaters.add(`+${pts}`, x, y - this.radii[lvl], "#ffffff", 18 + lvl);
       this.particles.burst(x, y, FRUITS[lvl].color, 10 + lvl * 2, { speed: 140 + lvl * 15, size: 3, gravity: 120, life: 0.7 });
@@ -200,20 +202,24 @@ class MergeGame implements GameInstance {
       b.vx *= 0.995;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      b.ang += (b.vx / b.r) * dt;
+      // Only a fruit resting on something rolls; in the air its spin dies away instead of drifting.
+      if (b.touch > 0) b.ang += (b.vx / b.r) * dt;
+      else b.vx *= 0.998;
+      b.touch = Math.max(0, b.touch - dt * 8);
       // Walls and floor
       if (b.x - b.r < J.x) {
         b.x = J.x + b.r;
-        b.vx = Math.abs(b.vx) * 0.2;
+        b.vx = Math.abs(b.vx) * 0.35;
       }
       if (b.x + b.r > J.x + J.w) {
         b.x = J.x + J.w - b.r;
-        b.vx = -Math.abs(b.vx) * 0.2;
+        b.vx = -Math.abs(b.vx) * 0.35;
       }
       if (b.y + b.r > J.y + J.h) {
         b.y = J.y + J.h - b.r;
-        if (b.vy > 0) b.vy = -b.vy * 0.15;
+        if (b.vy > 0) b.vy = -b.vy * 0.3;
         b.vx *= 0.96;
+        b.touch = 1;
       }
     }
     const list = this.bodies;
@@ -227,11 +233,15 @@ class MergeGame implements GameInstance {
         const dy = b.y - a.y;
         const rr = a.r + b.r;
         const d2 = dx * dx + dy * dy;
-        if (d2 >= rr * rr) continue;
+        // Same fruits merge as soon as they visibly touch: the sprite edge sits a little inside r.
+        const reach = a.level === b.level ? rr * 1.06 : rr;
+        if (d2 >= reach * reach) continue;
         if (a.level === b.level && a.age > 0.04 && b.age > 0.04) {
           this.merge(a, b);
           break;
         }
+        if (d2 >= rr * rr) continue; // inside the merge margin only
+        a.touch = b.touch = 1;
         const d = Math.sqrt(d2) || 0.001;
         const nx = dx / d;
         const ny = dy / d;
@@ -246,7 +256,7 @@ class MergeGame implements GameInstance {
         b.y += ny * overlap * kb;
         const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
         if (rv < 0) {
-          const imp = (-(1 + 0.15) * rv) / (1 / ma + 1 / mb);
+          const imp = (-(1 + 0.3) * rv) / (1 / ma + 1 / mb);
           a.vx -= (imp / ma) * nx;
           a.vy -= (imp / ma) * ny;
           b.vx += (imp / mb) * nx;
@@ -290,6 +300,7 @@ class MergeGame implements GameInstance {
     }
     this.aimX = this.jar.x + jw / 2;
     const dpr = renderScale();
+    for (const sp of this.sprites || []) sp.c.width = sp.c.height = 0;
     this.sprites = this.radii.map((r, k) => {
       const pad = r * 0.7;
       const size = (r + pad) * 2;
@@ -321,7 +332,7 @@ class MergeGame implements GameInstance {
         c.lineTo(w, h);
         c.fill();
       }
-    });
+    }, this.bg);
   }
 
   pointer(p: PointerInfo) {
@@ -431,7 +442,7 @@ class MergeGame implements GameInstance {
 
     // Jar back
     ctx.fillStyle = "rgba(255,255,255,0.28)";
-    roundRectPath(ctx, J.x - 6, J.y - 10, J.w + 12, J.h + 16, 20);
+    roundRectPath(ctx, J.x - 6, J.y - 10, J.w + 12, J.h + 16, 12);
     ctx.fill();
     // Wooden floor
     const fg = ctx.createLinearGradient(0, J.y + J.h, 0, J.y + J.h + 14);
@@ -447,8 +458,9 @@ class MergeGame implements GameInstance {
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 8]);
     ctx.beginPath();
-    ctx.moveTo(J.x, this.danger);
-    ctx.lineTo(J.x + J.w, this.danger);
+    const dy = snap(this.danger); // 2 px line on whole pixels: crisp
+    ctx.moveTo(J.x, dy);
+    ctx.lineTo(J.x + J.w, dy);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -460,8 +472,8 @@ class MergeGame implements GameInstance {
       ctx.lineWidth = 2;
       ctx.setLineDash([4, 8]);
       ctx.beginPath();
-      ctx.moveTo(x, J.y);
-      ctx.lineTo(x, J.y + J.h);
+      ctx.moveTo(snap(x), J.y);
+      ctx.lineTo(snap(x), J.y + J.h);
       ctx.stroke();
       ctx.setLineDash([]);
       if (this.cooldown <= 0.25) {
@@ -485,16 +497,19 @@ class MergeGame implements GameInstance {
     }
 
     // Jar glass front
-    ctx.strokeStyle = "rgba(255,255,255,0.85)";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(J.x - 4, J.y - 6);
     ctx.lineTo(J.x - 4, J.y + J.h);
     ctx.moveTo(J.x + J.w + 4, J.y - 6);
     ctx.lineTo(J.x + J.w + 4, J.y + J.h);
     ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.fillRect(J.x + 6, J.y, 10, J.h - 10);
+    ctx.lineCap = "butt";
+    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    roundRectPath(ctx, J.x + 7, J.y + 6, 8, J.h - 28, 4);
+    ctx.fill();
 
     this.particles.render(ctx);
     this.floaters.render(ctx);
@@ -525,7 +540,7 @@ class MergeGame implements GameInstance {
       this.nextSpr = makeSprite(72, 72, k, (c) => {
         c.translate(36, 36);
         drawFruit(c, this.next, nr, true);
-      });
+      }, this.nextSpr);
     }
     ctx.drawImage(this.nextSpr, w - 76, 20, 72, 72);
 
@@ -555,7 +570,7 @@ class MergeGame implements GameInstance {
           drawFruit(c, i, gap * 0.36, false);
           c.restore();
         }
-      });
+      }, this.stripSpr);
     }
     ctx.drawImage(this.stripSpr, 0, stripY - 24, w, 48);
 

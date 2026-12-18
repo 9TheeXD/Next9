@@ -51,7 +51,7 @@ export default function AnonymizedTable({ users, loading }: AnonymizedTableProps
       
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm text-white/80">
-          <thead className="bg-white/5 text-xs uppercase text-white/50">
+          <thead className="bg-white/5 text-xs text-white/50">
             <tr>
               <th className="px-6 py-4 font-medium">รหัสไม่ระบุตัวตน</th>
               <th className="px-6 py-4 font-medium">วันที่เข้าร่วม</th>

@@ -13,6 +13,11 @@ export function renderScale(): number {
   return scale;
 }
 
+/** Rounds a CSS coordinate to whole device pixels, so cached sprites copy 1:1 and even-width lines stay crisp. */
+export function snap(v: number): number {
+  return Math.round(v * scale) / scale;
+}
+
 /** True when the device struggled: skip optional effects (extra particles, weather, glow). */
 export function lowPower(): boolean {
   return low;

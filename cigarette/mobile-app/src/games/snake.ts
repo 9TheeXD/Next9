@@ -138,7 +138,7 @@ class SnakeGame implements GameInstance {
   private camX = 0;
   private camY = 0;
   private zoom = 1;
-  private steer: { id: number } | null = null;
+  private steer: { id: number; ax: number; ay: number } | null = null;
   private boostId: number | null = null;
   private keys = new Set<string>();
   private state: State = "intro";
@@ -479,7 +479,7 @@ class SnakeGame implements GameInstance {
       hex(0, t * Math.sqrt(3));
       hex(t, t * Math.sqrt(3));
       hex(-t * 0.25, t * Math.sqrt(3) * 0.5);
-    });
+    }, this.tile);
     // One glowing orb sprite per hue band, drawn once and blitted (much cheaper than gradients per orb)
     if (!this.orbSprites.length) {
       for (let k = 0; k < ORB_HUES; k++) {
@@ -522,10 +522,22 @@ class SnakeGame implements GameInstance {
     const onBoost = Math.hypot(p.x - this.boostBtn.x, p.y - this.boostBtn.y) < this.boostBtn.r * 1.2;
     if (p.type === "down") {
       if (onBoost) this.boostId = p.id;
-      else this.steer = { id: p.id };
+      else this.steer = { id: p.id, ax: p.x, ay: p.y };
     }
-    if ((p.type === "down" || p.type === "move") && this.steer && this.steer.id === p.id && this.player) {
-      this.player.target = Math.atan2(p.y - this.h / 2, p.x - this.w / 2);
+    // Steer by dragging: the heading follows the finger's recent movement, so a quick swipe anywhere
+    // turns the snake. The anchor trails 36px behind the finger so small wobbles do not twitch it.
+    if (p.type === "move" && this.steer && this.steer.id === p.id && this.player) {
+      const st = this.steer;
+      const dx = p.x - st.ax;
+      const dy = p.y - st.ay;
+      const d = Math.hypot(dx, dy);
+      if (d > 10) {
+        this.player.target = Math.atan2(dy, dx);
+        if (d > 36) {
+          st.ax += (dx / d) * (d - 36);
+          st.ay += (dy / d) * (d - 36);
+        }
+      }
     }
     if (p.type === "up" || p.type === "cancel") {
       if (this.boostId === p.id) this.boostId = null;
@@ -791,11 +803,14 @@ class SnakeGame implements GameInstance {
   // ── Simulation ───────────────────────────────────────────────────────────
 
   private moveSnake(s: Snake, dt: number) {
-    const turn = (s.elite ? 4.2 : s.bot ? 3 + s.skill * 1.5 : 4.2) * dt;
-    s.dir += clamp(angDiff(s.target, s.dir), -turn, turn);
+    // Players ease into a turn (fast for big angles, gentle near the target) instead of a constant-rate snap.
+    const diff = angDiff(s.target, s.dir);
+    const rate = s.elite ? 4.2 : s.bot ? 3 + s.skill * 1.5 : clamp(Math.abs(diff) * 7, 1.6, 6);
+    const turn = rate * dt;
+    s.dir += clamp(diff, -turn, turn);
     const boostLvl = s.bot ? 0 : wallet.level("snake_boost");
     const canBoost = s.boosting && s.len > 12;
-    const speed = canBoost ? 300 : 155;
+    const speed = canBoost ? 300 : s.bot ? 155 : 145;
     if (canBoost) {
       s.len -= dt * (s.bot ? 3 : 3.2 / (1 + boostLvl * 0.12));
       if (this.rand() < dt * 10) {
@@ -829,7 +844,11 @@ class SnakeGame implements GameInstance {
     if (s.segs.length > want) s.segs.length = want;
   }
 
-  update(dt: number) {
+  private sdt = 1 / 60;
+  update(rawDt: number) {
+    // Frame times on phones jitter by several ms; moving by the raw value makes a steady snake look
+    // like it stutters. Easing the step toward the real one keeps speed even (drift is under a frame).
+    const dt = (this.sdt += (rawDt - this.sdt) * 0.35);
     this.time += dt;
     this.stateT += dt;
     this.particles.update(dt);
@@ -875,7 +894,7 @@ class SnakeGame implements GameInstance {
             if (d2 < reach * reach) {
               s.len += o.v * 0.7 * gain;
               o.v = 0;
-              if (s === pl && this.time % 0.08 < dt) this.env.sfx.tone({ freq: 700 + Math.random() * 400, dur: 0.04, vol: 0.025 });
+              if (s === pl && this.time % 0.08 < dt) this.env.sfx.tone({ freq: 700 + Math.random() * 400, dur: 0.06, vol: 0.1 });
             } else if (!s.bot && d2 < pull * pull) {
               // Orbs drift towards the player's mouth
               o.x -= dx * dt * 4;
@@ -1152,7 +1171,8 @@ class SnakeGame implements GameInstance {
       const th = 56 * Math.sqrt(3) * zf;
       const W = w + tw * 2 + 1;
       const H = h + th * 2 + 1;
-      const img = document.createElement("canvas");
+      // Reuse one canvas: a new full-screen canvas per zoom step piles up GPU memory until iOS/Android draw garbage.
+      const img = f?.img ?? document.createElement("canvas");
       img.width = Math.ceil(W * ratio);
       img.height = Math.ceil(H * ratio);
       const c = img.getContext("2d", { alpha: false })!;
@@ -1277,7 +1297,7 @@ class SnakeGame implements GameInstance {
     const cw = ctx.canvas.width;
     const ch = ctx.canvas.height;
     if (!this.wallGlow || this.wallGlow.width !== cw || this.wallGlow.height !== ch) {
-      const img = document.createElement("canvas");
+      const img = this.wallGlow ?? document.createElement("canvas");
       img.width = cw;
       img.height = ch;
       const c = img.getContext("2d")!;
@@ -1312,7 +1332,7 @@ class SnakeGame implements GameInstance {
       const img = makeSprite(sw + 1, sh + 1, ratio, (c) => {
         c.translate(-x0, -y0);
         draw(c);
-      });
+      }, e?.img);
       e = { key: fullKey, img };
       this.hudCache.set(slot, e);
     }
@@ -1513,7 +1533,7 @@ class SnakeGame implements GameInstance {
   private renderMenu(ctx: CanvasRenderingContext2D, w: number, h: number) {
     // Upgrade buttons under the card
     const ups = this.upgradeBtns;
-    const labels: Record<string, string> = { snake_start: "ตัวยาวตั้งต้น", snake_boost: "พลังพุ่ง", snake_magnet: "ดูดแสง" };
+    const labels: Record<string, string> = { snake_start: "ตัวยาว", snake_boost: "พุ่ง", snake_magnet: "ดูดแสง" };
     ctx.fillStyle = `rgba(6,8,28,${0.62 * clamp(this.stateT * 3, 0, 1)})`;
     ctx.fillRect(0, h * 0.82, w, h * 0.18 + 1);
     const card = drawCard(ctx, w, h * 0.82, {

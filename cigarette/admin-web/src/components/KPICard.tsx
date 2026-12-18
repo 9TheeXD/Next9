@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import type { KPICardProps } from "@/types";
+import { LuArrowDown, LuArrowUp } from "react-icons/lu";
 
 function useAnimatedCount(target: number, duration: number = 1200): number {
   const [count, setCount] = useState(0);
@@ -11,7 +12,11 @@ function useAnimatedCount(target: number, duration: number = 1200): number {
     const start = prevTarget.current;
     prevTarget.current = target;
     const diff = target - start;
-    if (diff === 0) return;
+    // Snap when nothing to animate (also covers StrictMode's second effect run) or motion is reduced.
+    if (diff === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(target);
+      return;
+    }
 
     const startTime = performance.now();
     let frameId: number;
@@ -43,8 +48,9 @@ export default function KPICard({
   trend,
   gradient,
 }: KPICardProps) {
-  const numericValue = typeof value === "number" ? value : parseFloat(value);
-  const isNumeric = !isNaN(numericValue);
+  // Only animate real numbers: parseFloat("18,452") or "34%" would drop digits and suffixes.
+  const isNumeric = typeof value === "number";
+  const numericValue = isNumeric ? value : 0;
   const animatedValue = useAnimatedCount(isNumeric ? numericValue : 0);
 
   const displayValue = isNumeric
@@ -54,42 +60,25 @@ export default function KPICard({
     : value;
 
   return (
-    <div
-      className={`${gradient} relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl`}
-    >
-      {/* Decorative circle */}
-      <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-white/10 blur-sm" />
-      <div className="absolute -right-2 -top-2 h-16 w-16 rounded-full bg-white/5" />
-
-      <div className="relative z-10">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-lg">
-            {icon}
-          </div>
-          {trend && (
-            <div
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                trend.isPositive
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-red-500/20 text-red-300"
-              }`}
-            >
-              <span>{trend.isPositive ? "↑" : "↓"}</span>
-              <span>{Math.abs(trend.value)}%</span>
-            </div>
-          )}
-        </div>
-
-        <div className="animate-count-up">
-          <p className="text-3xl font-bold tracking-tight text-white">
-            {displayValue}
-          </p>
-        </div>
-
-        <p className="mt-1 text-sm font-medium text-white/70">{title}</p>
-        {subtitle && (
-          <p className="mt-0.5 text-xs text-white/50">{subtitle}</p>
+    <div className={`${gradient} cs-lift relative overflow-hidden rounded-[22px] p-5 pl-6`}>
+      <span aria-hidden className="absolute inset-y-5 left-0 w-1 rounded-r-full bg-[var(--kpi)]" />
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-sm font-medium text-cs-dim">{title}</p>
+        <span className="text-[var(--kpi)]">{icon}</span>
+      </div>
+      <p className="animate-count-up text-[32px] font-bold leading-tight text-cs-text tabular-nums">{displayValue}</p>
+      <div className="mt-1 flex items-center gap-2">
+        {trend && (
+          <span
+            className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
+              trend.isPositive ? "bg-cs-primary/10 text-cs-primary" : "bg-cs-amber/10 text-cs-amber"
+            }`}
+          >
+            {trend.isPositive ? <LuArrowUp size={12} /> : <LuArrowDown size={12} />}
+            {Math.abs(trend.value)}%
+          </span>
         )}
+        {subtitle && <p className="text-[13px] text-cs-mute">{subtitle}</p>}
       </div>
     </div>
   );

@@ -39,7 +39,10 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
   host.appendChild(canvas);
 
-  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true })!;
+  // Plain context on purpose: alpha:false and desynchronized both showed half-drawn frames and
+  // pixel noise on some iOS/Android GPUs. The page colour behind it hides any unpainted area.
+  canvas.style.background = def.palette?.[0] || "#000";
+  const ctx = canvas.getContext("2d")!;
 
   // Glow (shadowBlur) is the most expensive thing a 2D canvas can draw: every shape gets blurred
   // again each frame. On struggling devices it is switched off here for every game at once.
@@ -59,6 +62,7 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   }
   const sfx = new Sfx();
   sfx.setMuted(!!opts.muted);
+  sfx.startMusic(def.category); // quiet background loop; it begins after the first tap
   const reducedMotion =
     typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -115,7 +119,7 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   // arrive late and back up when there is clear headroom. A screen locked at 30 Hz shows late frames
   // at any resolution, so if dropping a step did not help, it stops dropping.
   const deviceRatio = () => Math.min(window.devicePixelRatio || 1, 2);
-  const STEPS = [2, 1.75, 1.5, 1.25, 1, 0.8];
+  const STEPS = [2, 1.75, 1.5, 1.25, 1]; // never below 1: lower looks like a blurry mosaic
   let maxStep = 0; // index of the sharpest allowed step for this screen
   let step = 0;
   // Tests can pin the resolution (window.__NB_FIXED_SCALE__ = 2) to compare frame times fairly.
@@ -137,10 +141,18 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   let winStart = 0;
   let winFrames = 0;
   let winSum = 0;
-  let goodWindows = 0;
+  let slowWindows = 0;
   let lastDropAvg = 0;
   let uselessDrops = 0;
-  let raises = 0;
+  // Very slow phones: once the resolution can drop no further and the game code
+  // itself still takes most of a frame, draw on every other screen refresh (steady 30 fps) instead
+  // of an uneven mix of 60, 30 and 20 fps that makes motion jerk.
+  let half = false;
+  let skip = false;
+  let halfVotes = 0;
+  let winWork = 0;
+  let refresh = 1e9; // shortest screen refresh seen on a skipped frame while halved
+  let noHalf = false; // the screen itself runs at 30 Hz (iOS Low Power Mode): halving would give 15 fps
 
   function applyQuality() {
     const s = STEPS[step];
@@ -155,7 +167,7 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
     if (fixedScale()) return;
     if (interval > 250) {
       winStart = now; // tab switch, alert, GC pause: not a real frame rate
-      winFrames = winSum = 0;
+      winFrames = winSum = winWork = 0;
       return;
     }
     if (!winStart) winStart = now;
@@ -163,26 +175,29 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
     winSum += interval;
     if (now - winStart < 1000 || winFrames < 20) return;
     const avg = winSum / winFrames;
+    const work = winWork / winFrames;
     winStart = now;
-    winFrames = winSum = 0;
+    winFrames = winSum = winWork = 0;
+    if (half && refresh > 25) (half = false), (noHalf = true);
+    refresh = 1e9;
+    // Only when lowering the resolution is over (lowest step, or drops stopped helping) and the game's
+    // own work fits in two refreshes: a 30 Hz screen (little work) or a hopeless phone gain nothing.
+    const settled = step === STEPS.length - 1 || uselessDrops >= 2;
+    if (!half && !noHalf && settled && avg > 28 && work > 14 && work < 30) {
+      if (++halfVotes >= 3) (half = true), (halfVotes = 0);
+    } else if (half && (work < 9 || work > 40)) {
+      if (++halfVotes >= 3) (half = false), (halfVotes = 0);
+    } else halfVotes = 0;
     if (avg > 21 && step < STEPS.length - 1 && uselessDrops < 2) {
+      if (++slowWindows < 3) return; // a short hiccup is not a slow phone
+      slowWindows = 0;
       if (lastDropAvg && avg > lastDropAvg * 0.92) uselessDrops++; // the last drop did not help
       lastDropAvg = avg;
-      goodWindows = 0;
       step++;
       applyQuality();
       resize(true);
-    } else if (avg < 17.6 && step > maxStep && raises < 3) {
-      if (++goodWindows >= 5) {
-        goodWindows = 0;
-        raises++;
-        lastDropAvg = 0;
-        step--;
-        applyQuality();
-        resize(true);
-      }
     } else {
-      goodWindows = 0;
+      slowWindows = 0;
     }
   }
 
@@ -197,7 +212,9 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
     const h = Math.max(1, Math.round(r.height));
     pickSteps();
     applyQuality(); // keep renderScale() equal to the canvas scale, so sprite caches draw 1:1
-    const d = STEPS[step];
+    // Cap the backing store (~2.4 MP): bigger canvases run out of GPU memory on phones/tablets and flicker.
+    const d = Math.min(STEPS[step], Math.sqrt(2.4e6 / (w * h)));
+    if (d < STEPS[step]) setRenderQuality(d, d < 1.5 || weakDevice()); // sprite caches must match
     if (!force && w === width && h === height && d === dpr) return;
     width = w;
     height = h;
@@ -212,6 +229,9 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   const onResize = () => resize();
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
   ro?.observe(host);
+  // Android can drop a 2D context under GPU memory pressure; redraw everything when it comes back.
+  const onRestored = () => resize(true);
+  canvas.addEventListener("contextrestored", onRestored);
   window.addEventListener("resize", onResize);
 
   let paused = false;
@@ -219,6 +239,10 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   let last = performance.now();
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
+    if (half && (skip = !skip)) {
+      refresh = Math.min(refresh, now - last); // one screen refresh: tells a 60 Hz screen from a 30 Hz one
+      return; // every other refresh; dt below covers both
+    }
     const interval = now - last;
     const dt = Math.min(0.05, Math.max(0, interval / 1000));
     last = now;
@@ -231,8 +255,10 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
       drawCountdown();
       return;
     }
+    const t0 = performance.now();
     game.update(dt);
     game.render();
+    winWork += performance.now() - t0;
   }
 
   function drawCountdown() {
@@ -344,12 +370,14 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
   const handle: GameHandle = {
     pause() {
       paused = true;
+      sfx.pauseMusic(true);
     },
     resume() {
       paused = false;
+      sfx.pauseMusic(false);
       last = performance.now();
       winStart = 0;
-      winFrames = winSum = 0;
+      winFrames = winSum = winWork = 0;
       if (def.countdown && live) countdown(3, "เล่นต่อ");
     },
     setMuted(m: boolean) {
@@ -371,10 +399,28 @@ export function mountGame(def: GameDefinition, host: HTMLElement, opts: MountOpt
       canvas.removeEventListener("pointercancel", onCancel);
       canvas.removeEventListener("contextmenu", noMenu);
       game.destroy?.();
+      freeOwned(game, 0, new Set());
       sfx.destroy();
+      canvas.removeEventListener("contextrestored", onRestored);
+      canvas.width = canvas.height = 0; // iOS frees canvas memory only at GC unless the canvas is emptied
       canvas.remove();
     },
   };
+
+  // Empties the closed game's own sprite canvases now. iOS frees a dropped canvas only at GC, so a
+  // few games opened in a row could pass its canvas memory limit and draw blank or garbled.
+  // Shared module caches treat an emptied canvas as missing and make it again.
+  function freeOwned(o: unknown, depth: number, seen: Set<object>) {
+    if (!o || typeof o !== "object" || depth > 3 || seen.has(o)) return;
+    seen.add(o);
+    if (o instanceof HTMLCanvasElement) {
+      if (o !== canvas) o.width = o.height = 0;
+      return;
+    }
+    if (o instanceof Node || o instanceof CanvasRenderingContext2D || ArrayBuffer.isView(o)) return;
+    const vals = o instanceof Map ? Array.from(o.values()) : Array.isArray(o) ? o : Object.values(o);
+    for (const v of vals) freeOwned(v, depth + 1, seen);
+  }
 
   // Redraw once the Thai web fonts arrive, so the first frame is not drawn in a fallback font.
   const fonts = (document as any).fonts;

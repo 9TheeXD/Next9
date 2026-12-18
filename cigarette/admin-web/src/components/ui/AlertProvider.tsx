@@ -66,43 +66,43 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
       {children}
       
       {isOpen && config && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cs-text/30 animate-in fade-in duration-200">
+          <div className="bg-cs-surface rounded-[26px] shadow-cs-lg w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="p-6">
               <div className="flex items-center gap-4 mb-4">
                 <div className={`p-3 rounded-full ${
-                  config.type === "error" || config.isDanger ? "bg-red-100 text-red-600" :
-                  config.type === "success" ? "bg-green-100 text-green-600" :
-                  config.type === "warning" ? "bg-amber-100 text-amber-600" :
-                  "bg-blue-100 text-blue-600"
+                  config.type === "error" || config.isDanger ? "bg-cs-danger/10 text-cs-danger" :
+                  config.type === "success" ? "bg-cs-aqua/10 text-cs-aqua" :
+                  config.type === "warning" ? "bg-cs-amber/10 text-cs-amber" :
+                  "bg-cs-primary/10 text-cs-primary"
                 }`}>
                   {config.type === "error" || config.isDanger ? <FiAlertCircle className="w-6 h-6" /> :
                    config.type === "success" ? <FiCheckCircle className="w-6 h-6" /> :
                    config.type === "warning" ? <FiAlertCircle className="w-6 h-6" /> :
                    <FiInfo className="w-6 h-6" />}
                 </div>
-                <h3 className="text-xl font-bold text-slate-800">{config.title || "ข้อความระบบ"}</h3>
+                <h3 className="text-xl font-bold text-cs-text">{config.title || "ข้อความระบบ"}</h3>
               </div>
-              <p className="text-slate-600 text-sm whitespace-pre-line leading-relaxed">
+              <p className="text-cs-dim text-sm whitespace-pre-line leading-relaxed">
                 {config.message}
               </p>
             </div>
             
-            <div className="bg-slate-50 px-6 py-4 flex justify-end gap-3 border-t border-slate-100">
+            <div className="bg-cs-bg px-6 py-4 flex justify-end gap-3">
               {config.isConfirm && (
                 <button
                   onClick={() => handleClose(false)}
-                  className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors"
+                  className="px-4 py-2 rounded-xl text-sm font-medium min-h-11 text-cs-dim hover:bg-cs-bg2 transition-colors"
                 >
                   {config.cancelText || "ยกเลิก"}
                 </button>
               )}
               <button
                 onClick={() => handleClose(true)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium text-white transition-colors shadow-sm ${
-                  config.isDanger || config.type === "error" ? "bg-red-500 hover:bg-red-600 shadow-red-500/20" :
-                  config.type === "success" ? "bg-green-500 hover:bg-green-600 shadow-green-500/20" :
-                  "bg-blue-600 hover:bg-blue-700 shadow-blue-600/20"
+                className={`px-4 py-2 rounded-xl min-h-11 px-5 text-sm font-semibold text-white transition-colors ${
+                  config.isDanger || config.type === "error" ? "bg-cs-danger hover:bg-cs-danger/90 " :
+                  config.type === "success" ? "bg-cs-aqua hover:bg-cs-aqua/90 " :
+                  "bg-cs-primary hover:bg-cs-primary-deep "
                 }`}
               >
                 {config.isConfirm ? (config.confirmText || "ยืนยัน") : "ตกลง"}

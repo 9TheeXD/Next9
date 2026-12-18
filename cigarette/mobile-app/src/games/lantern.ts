@@ -12,6 +12,8 @@ import { renderScale } from "./engine/quality";
 // ── Cached drawing (pixel work is what makes old phones drop frames) ─────────────────────────────
 
 const glowCache = new Map<string, HTMLCanvasElement>();
+let glowPx = 0;
+const glowSeen = new Map<string, number>();
 /**
  * Same look as fx glow(), but blitted from a cached sprite instead of a per-frame radial gradient.
  * The sprite is made at the exact on-screen pixel size and copied 1:1 at whole device pixels: an
@@ -25,10 +27,16 @@ function glowSprite(c: CanvasRenderingContext2D, x: number, y: number, r: number
   if (R > 48) R = Math.round(R / 3) * 3; // ±1 device px on big soft glows keeps the cache small
   const key = color + R;
   let img = glowCache.get(key);
-  if (!img) {
-    if (glowCache.size > 80) glowCache.clear();
+  if (!img?.width) {
+    // Sizes still changing (rising lanterns) or a full cache: the shared scaled glow, so no canvas is
+    // made per frame. Only a size seen on several frames gets its own sprite.
+    const n = (glowSeen.get(key) || 0) + 1;
+    glowSeen.set(key, n);
+    if (glowSeen.size > 256) glowSeen.clear();
+    if (n < 8 || glowCache.size >= 64 || glowPx + 4 * R * R > 3e6) return glow(c, x, y, r, color, alpha);
     img = makeSprite(R * 2, R * 2, 1, (g) => glow(g, R, R, R, color, 1));
     glowCache.set(key, img);
+    glowPx += 4 * R * R;
   }
   const dx = m.a * x + m.c * y + m.e;
   const dy = m.b * x + m.d * y + m.f;
@@ -62,6 +70,7 @@ function settleOpaque(src: HTMLCanvasElement) {
   cv.height = src.height;
   const c = cv.getContext("2d", { alpha: false })!;
   for (let i = 0; i < 14; i++) c.drawImage(src, 0, 0);
+  src.width = src.height = 0; // free now: iOS frees dropped canvases only at GC
   return cv;
 }
 
@@ -238,6 +247,8 @@ class LanternGame implements GameInstance {
     this.horizon = Math.round(h * 0.64);
     const hz = this.horizon;
     this.bgKey = `${w}x${h}@${renderScale()}`;
+    if (this.bg) this.bg.width = this.bg.height = 0;
+    if (this.mainGlow) this.mainGlow.width = this.mainGlow.height = 0;
     this.bg = this.paintBg(w, h, hz);
     this.mainGlow = null;
   }
@@ -327,7 +338,7 @@ class LanternGame implements GameInstance {
       this.mainGlow = makeSprite(R * 2, R * 2 + off, 1, (c) => {
         glow(c, R, R + off, R, "#ffb45c", 0.35); // reflection (drawn first, under)
         glow(c, R, R, R, "#ffb45c", 1);
-      });
+      }, this.mainGlow);
     }
     const a = Math.min(1, 0.28 * bright);
     if (a <= 0) return;
@@ -517,7 +528,7 @@ class LanternGame implements GameInstance {
         c.font = `600 18px ${FONT_DISPLAY}`;
         c.fillStyle = "rgba(255,230,190,0.9)";
         c.fillText(`${remain}`, cx, top + 34);
-      });
+      }, this.textImg);
     }
     // Snap to device pixels at 1:1 scale so the text stays as sharp as drawing it directly.
     const img = this.textImg;
@@ -548,7 +559,9 @@ class LanternGame implements GameInstance {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < 26; i++) {
-      const y = hz + 8 + i * i * 0.55 + (i * (h - hz)) / 40;
+      // The 1 px ripple's top edge on a device pixel row: whole crisp rows instead of half-lit ones
+      const d = renderScale();
+      const y = (Math.round((hz + 8 + i * i * 0.55 + (i * (h - hz)) / 40) * d - d / 2) + d / 2) / d;
       if (y > h) break;
       const len = 20 + ((i * 53) % 70);
       const x = ((i * 97 + this.time * (6 + (i % 5) * 3)) % (w + len)) - len;

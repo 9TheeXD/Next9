@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { NB } from "@/constants/theme";
 import { View, Text, StyleSheet, ScrollView, SafeAreaView, Pressable, DeviceEventEmitter, BackHandler, Platform } from "react-native";
 import { useFocusEffect, useNavigation } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -6,18 +7,12 @@ import { useAppSounds } from "@/hooks/useAppSounds";
 import type { GameDefinition } from "@/games";
 import GameLibrary from "@/components/GameLibrary";
 import GameHost from "@/components/GameHost";
+import { TAB_BAR } from "./_layout";
 import VoiceMessages from "@/components/VoiceMessages";
+import { SkyBackground, GlassSurface, Rise, SectionHeader, webData } from "@/components/Sky";
 
 type View_ = "MENU" | "GAME" | "VOICE_MSG";
 
-const TAB_BAR = {
-  backgroundColor: "#f0fdfa",
-  borderTopColor: "rgba(0,0,0,0.04)",
-  borderTopWidth: 1,
-  height: 65,
-  paddingBottom: 8,
-  paddingTop: 6,
-};
 
 /** Games for family members: the same games the smoker has, to play together or to unwind. */
 export default function GamesScreen() {
@@ -75,6 +70,7 @@ export default function GamesScreen() {
     }, [currentView, changeView])
   );
 
+  // Games rule (DESIGN.md): GameHost renders bare, no sky, Rise or glass around its canvas.
   if (currentView === "GAME" && game) {
     return <GameHost game={game} onExit={() => changeView("MENU")} />;
   }
@@ -82,13 +78,14 @@ export default function GamesScreen() {
   if (currentView === "VOICE_MSG") {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.subViewHeader}>
-          <Pressable onPress={() => changeView("MENU")} style={styles.backButton} accessibilityRole="button">
-            <Feather name="chevron-left" size={22} color="#0f766e" />
+        <SkyBackground variant="calm" />
+        <GlassSurface style={styles.subViewHeader}>
+          <Pressable onPress={() => changeView("MENU")} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับ">
+            <Feather name="chevron-left" size={22} color={NB.primary} />
             <Text style={styles.backButtonText}>กลับ</Text>
           </Pressable>
           <Text style={styles.subViewTitle}>ข้อความให้กำลังใจ</Text>
-        </View>
+        </GlassSurface>
         <ScrollView showsVerticalScrollIndicator={false}>
           <VoiceMessages onClose={() => changeView("MENU")} />
         </ScrollView>
@@ -98,12 +95,17 @@ export default function GamesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SkyBackground />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.column}>
+        <Rise i={0}>
         <Text style={styles.title}>เกมและพักใจ</Text>
         <Text style={styles.subtitle}>
           เกมชุดเดียวกับที่คนที่คุณดูแลใช้ตอนอยากสูบ ลองเล่นให้รู้จัก แล้วชวนเขาเล่นตอนที่เขาอยาก หรือใช้พักใจเมื่อคุณเครียดเองก็ได้
         </Text>
-        <View style={{ height: 16 }} />
+        </Rise>
+        <View style={{ height: 20 }} />
+        <Rise i={1}>
         <GameLibrary
           showWhy={false}
           onPlay={(g) => {
@@ -112,34 +114,38 @@ export default function GamesScreen() {
             changeView("GAME");
           }}
         />
-        <Text style={styles.sectionHeader}>อื่นๆ</Text>
-        <Pressable style={styles.card} onPress={() => { playClick(); changeView("VOICE_MSG"); }} accessibilityRole="button">
-          <View style={[styles.icon, { backgroundColor: "rgba(16,185,129,0.15)" }]}>
-            <Feather name="mic" size={22} color="#10b981" />
+        </Rise>
+        <Rise i={2}>
+        <SectionHeader title="อื่นๆ" style={{ marginTop: 32 }} />
+        <Pressable style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.97 }] }]} onPress={() => { playClick(); changeView("VOICE_MSG"); }} accessibilityRole="button" {...webData({ nbPress: "1" })}>
+          <View style={styles.icon}>
+            <Feather name="mic" size={22} color={NB.onPrimary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>ข้อความให้กำลังใจ</Text>
             <Text style={styles.cardDesc}>ฟังเสียงให้กำลังใจ</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#94a3b8" />
+          <Feather name="chevron-right" size={18} color={NB.textMute} />
         </Pressable>
+        </Rise>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
-  scrollContent: { padding: 20, paddingBottom: 48 },
-  title: { fontSize: 26, fontWeight: "800", color: "#1e293b", marginTop: 4 },
-  subtitle: { fontSize: 14, color: "#475569", marginTop: 6, lineHeight: 21 },
-  sectionHeader: { fontSize: 18, fontWeight: "800", color: "#1e293b", marginTop: 26, marginBottom: 12 },
-  card: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 16, backgroundColor: "#fff", borderWidth: 1, borderColor: "rgba(0,0,0,0.06)", gap: 14 },
-  icon: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: "#1e293b" },
-  cardDesc: { fontSize: 12, color: "#64748b", marginTop: 3 },
-  subViewHeader: { flexDirection: "row", alignItems: "center", padding: 12, borderBottomWidth: 1, borderBottomColor: "rgba(0,0,0,0.08)" },
-  backButton: { flexDirection: "row", alignItems: "center", padding: 6 },
-  backButtonText: { color: "#0f766e", fontSize: 16, fontWeight: "700" },
-  subViewTitle: { color: "#1e293b", fontSize: 18, fontWeight: "800", marginLeft: 10 },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
+  scrollContent: { paddingHorizontal: 24, paddingTop: 28, paddingBottom: 140, alignItems: "center" },
+  column: { width: "100%", maxWidth: 560 },
+  title: { fontFamily: NB.font, fontSize: 32, lineHeight: 42, fontWeight: "800", color: NB.text },
+  subtitle: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, marginTop: 6, lineHeight: 25 },
+  card: { flexDirection: "row", alignItems: "center", padding: 18, minHeight: 80, borderRadius: NB.r.lg, backgroundColor: NB.surface, gap: 14, ...NB.shadow.md },
+  icon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: NB.primary },
+  cardTitle: { fontFamily: NB.font, fontSize: 17, lineHeight: 25, fontWeight: "700", color: NB.text },
+  cardDesc: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, marginTop: 2 },
+  subViewHeader: { flexDirection: "row", alignItems: "center", marginHorizontal: 12, marginTop: 10, marginBottom: 4, paddingHorizontal: 6, minHeight: 56, borderRadius: NB.r.pill, zIndex: 5 },
+  backButton: { flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 8, minHeight: 48 },
+  backButtonText: { fontFamily: NB.font, color: NB.primary, fontSize: 16, fontWeight: "700" },
+  subViewTitle: { fontFamily: NB.font, color: NB.text, fontSize: 18, fontWeight: "800", marginLeft: 8 },
 });

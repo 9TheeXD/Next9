@@ -19,15 +19,15 @@ const kanit = Kanit({
 });
 
 const prompt = Prompt({
-  weight: ["400", "600"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-prompt",
-  subsets: ["thai"],
+  subsets: ["thai", "latin"],
 });
 
 const sarabun = Sarabun({
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-sarabun",
-  subsets: ["thai"],
+  subsets: ["thai", "latin"],
 });
 
 import { AlertProvider } from "@/components/ui/AlertProvider";

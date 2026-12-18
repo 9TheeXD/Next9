@@ -274,7 +274,7 @@ class Shop implements GameInstance {
         g.addColorStop(1, "#0d0a24");
         cc.fillStyle = g;
         cc.fillRect(0, 0, w, h);
-      });
+      }, this.bgSpr);
     }
     c.drawImage(this.bgSpr, 0, 0, w, h);
     this.hits = [];

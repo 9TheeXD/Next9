@@ -5,6 +5,7 @@ import { useGamification } from '@/contexts/GamificationContext';
 import { useAlert } from '@/contexts/AlertContext';
 import { Audio } from 'expo-av';
 import { api } from '@/lib/api';
+import { NB } from "@/constants/theme";
 
 interface SoundItem {
   id: string;
@@ -124,46 +125,53 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>กล่องข้อความให้กำลังใจ</Text>
+      <Text style={styles.title} accessibilityRole="header">กล่องข้อความให้กำลังใจ</Text>
       <Text style={styles.subtitle}>เลือกฟังข้อความเพื่อเสริมความเข้มแข็ง</Text>
 
       {loading ? (
         <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color="#10b981" />
+          <ActivityIndicator size="large" color={NB.primary} />
           <Text style={styles.loadingText}>กำลังโหลดข้อความเสียง...</Text>
         </View>
       ) : error ? (
         <View style={styles.centerBox}>
+          <Feather name="wifi-off" size={28} color={NB.textMute} style={{ marginBottom: 10 }} />
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable style={styles.retryBtn} onPress={fetchMessages}>
+          <Pressable style={({ pressed }) => [styles.retryBtn, pressed && { transform: [{ scale: 0.96 }] }]} onPress={fetchMessages} accessibilityRole="button">
             <Text style={styles.retryText}>ลองใหม่</Text>
           </Pressable>
         </View>
       ) : messages.length === 0 ? (
         <View style={styles.centerBox}>
+          <Feather name="inbox" size={28} color={NB.textMute} style={{ marginBottom: 10 }} />
           <Text style={styles.emptyText}>ยังไม่มีข้อความให้กำลังใจในระบบ</Text>
         </View>
       ) : (
-        messages.map((msg) => {
+        <View style={styles.group}>
+        {messages.map((msg, i) => {
           const isActive = isPlaying && currentSoundId === msg.id;
           const isThisLoading = isLoadingAudio && currentSoundId === msg.id;
           return (
-            <Pressable 
-              key={msg.id} 
-              style={[
-                styles.messageCard, 
-                (isActive || isThisLoading) ? styles.playingCard : {}
+            <Pressable
+              key={msg.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${isActive ? 'หยุด' : 'ฟัง'} ${msg.name}`}
+              style={({ pressed }) => [
+                styles.messageCard,
+                i > 0 && styles.divider,
+                (isActive || isThisLoading) ? styles.playingCard : {},
+                pressed && { backgroundColor: NB.surfaceHi },
               ]}
               onPress={() => (isActive || isThisLoading) ? stopMessage() : playMessage(msg)}
             >
               <View style={[styles.iconContainer, (isActive || isThisLoading) ? styles.playingIcon : {}]}>
                 {isThisLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={NB.primary} />
                 ) : (
                   <Feather 
                     name={isActive ? "square" : "play"} 
                     size={20} 
-                    color={isActive ? "#fff" : "#10b981"} 
+                    color={isActive ? NB.onPrimary : NB.primary} 
                   />
                 )}
               </View>
@@ -174,101 +182,34 @@ export default function VoiceMessages({ onClose }: { onClose: () => void }) {
                 </Text>
               </View>
               {isActive && (
-                <Feather name="volume-2" size={20} color="#10b981" />
+                <Feather name="volume-2" size={20} color={NB.primary} />
               )}
             </Pressable>
           );
-        })
+        })}
+        </View>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 24,
-    paddingBottom: 40,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#1e293b',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#475569',
-    marginBottom: 24,
-  },
-  centerBox: {
-    padding: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.02)',
-    borderRadius: 16,
-  },
-  loadingText: {
-    marginTop: 12,
-    color: '#64748b',
-    fontSize: 14,
-  },
-  errorText: {
-    color: '#ef4444',
-    fontSize: 14,
-    marginBottom: 16,
-  },
-  emptyText: {
-    color: '#64748b',
-    fontSize: 14,
-  },
-  retryBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: '#10b981',
-    borderRadius: 8,
-  },
-  retryText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  messageCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.04)',
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.04)',
-  },
-  playingCard: {
-    borderColor: 'rgba(16, 185, 129, 0.5)',
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-  },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  playingIcon: {
-    backgroundColor: '#10b981',
-  },
-  textContent: {
-    flex: 1,
-  },
-  messageTitle: {
-    color: '#1e293b',
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  messagePreview: {
-    color: '#64748b',
-    fontSize: 13,
-  },
+  container: { padding: 24, paddingBottom: 40 },
+  title: { fontFamily: NB.font, fontSize: 22, lineHeight: 30, fontWeight: '700', color: NB.text },
+  subtitle: { fontFamily: NB.body, fontSize: 15, lineHeight: 22, color: NB.textMute, marginTop: 2, marginBottom: 18 },
+  centerBox: { padding: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: NB.surface, borderRadius: NB.r.lg, ...NB.shadow.md },
+  loadingText: { fontFamily: NB.body, marginTop: 12, color: NB.textMute, fontSize: 15 },
+  errorText: { fontFamily: NB.body, color: NB.danger, fontSize: 15, lineHeight: 22, textAlign: 'center', marginBottom: 16 },
+  emptyText: { fontFamily: NB.body, color: NB.textMute, fontSize: 15, textAlign: 'center' },
+  retryBtn: { paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', backgroundColor: NB.primary, borderRadius: NB.r.pill },
+  retryText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: '700', fontSize: 16 },
+  group: { backgroundColor: NB.surface, borderRadius: NB.r.lg, overflow: 'hidden', ...NB.shadow.md },
+  messageCard: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 16, minHeight: 80 },
+  divider: { borderTopWidth: 1, borderTopColor: NB.line },
+  playingCard: { backgroundColor: NB.primaryDim },
+  iconContainer: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.primaryDim, justifyContent: 'center', alignItems: 'center' },
+  playingIcon: { backgroundColor: NB.primary },
+  textContent: { flex: 1 },
+  messageTitle: { fontFamily: NB.font, color: NB.text, fontSize: 17, lineHeight: 25, fontWeight: '700' },
+  messagePreview: { fontFamily: NB.body, color: NB.textDim, fontSize: 15, lineHeight: 22, marginTop: 2 },
 });

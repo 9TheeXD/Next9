@@ -166,8 +166,10 @@ class DefenseGame implements GameInstance {
     this.bgKey = key;
     const dpr = renderScale();
     const world = this.world;
-    this.bg = makeSprite(this.w, this.h, dpr, (c) =>
-      drawGround(c, this.w, this.h, this.geo, this.layout.routes, world.pads, this.season, 4242 + this.mapN * 17)
+    this.bg = makeSprite(
+      this.w, this.h, dpr,
+      (c) => drawGround(c, this.w, this.h, this.geo, this.layout.routes, world.pads, this.season, 4242 + this.mapN * 17),
+      this.bg
     );
   }
 
@@ -664,7 +666,7 @@ class DefenseGame implements GameInstance {
     if (!this.mapBg || this.mapBgKey !== mk) {
       const sc = renderScale();
       if (!this.mapBg || this.mapBg.width !== Math.ceil(w * sc) || this.mapBg.height !== Math.ceil(h * sc)) {
-        this.mapBg = makeSprite(w, h, sc, () => {});
+        this.mapBg = makeSprite(w, h, sc, () => {}, this.mapBg);
       }
       this.mapBgKey = mk;
       const cc = this.mapBg.getContext("2d")!;
@@ -778,7 +780,10 @@ class DefenseGame implements GameInstance {
           cc.arc(R, R, r, 0, TAU);
           cc.stroke();
         });
-        if (this.nodeDiscs.size > 32) this.nodeDiscs.clear();
+        if (this.nodeDiscs.size > 32) {
+          this.nodeDiscs.forEach((d) => (d.width = d.height = 0));
+          this.nodeDiscs.clear();
+        }
         this.nodeDiscs.set(dk, disc);
       }
       const R = r + 4 + 24 / renderScale();
@@ -800,19 +805,19 @@ class DefenseGame implements GameInstance {
         if (open) for (let k = 0; k < 3; k++) drawStar(c, nd.x - 15 + k * 15, y + r + 9 - (k === 1 ? 3 : 0), 7, k < st);
         // Season label to the side
         const m = MAPS[nd.n - 1];
-        c.font = `600 11px ${FONT_BODY}`;
+        c.font = `600 12px ${FONT_BODY}`;
         c.textBaseline = "middle";
         const side = nd.x > w / 2 ? -1 : 1;
         c.textAlign = side > 0 ? "left" : "right";
-        c.fillStyle = open ? rgba(col, 0.95) : "rgba(255,255,255,0.35)";
+        c.fillStyle = open ? rgba(col, 0.95) : "rgba(255,255,255,0.6)";
         c.fillText(SEASON_NAME[m.season], nd.x + side * (r + 10), y - 6);
-        c.fillStyle = open ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+        c.fillStyle = open ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.5)";
         c.fillText(`${m.waves} คลื่น${m.intro && m.n > 1 ? " · ศัตรูใหม่" : ""}`, nd.x + side * (r + 10), y + 9);
       } else {
         c.font = `600 12px ${FONT_BODY}`;
         c.textAlign = "center";
         c.textBaseline = "top";
-        c.fillStyle = open ? "#ddd6fe" : "rgba(255,255,255,0.4)";
+        c.fillStyle = open ? "#ddd6fe" : "rgba(255,255,255,0.62)";
         c.fillText(open ? `โหมดไม่รู้จบ · สถิติ ${this.endlessBest}` : `โหมดไม่รู้จบ (ผ่านด่าน ${ENDLESS_AT - 1})`, nd.x, y + r + 6);
       }
       // Sprout marker on the current map
@@ -912,7 +917,7 @@ class DefenseGame implements GameInstance {
         cc.fillStyle = bg;
         cc.fillRect(0, 0, w, h);
         glow(cc, w / 2, 120, w * 0.7, SEASON_COLOR[season], 0.12);
-      });
+      }, this.loadBg);
     }
     c.drawImage(this.loadBg, 0, 0, w, h);
     const cw = Math.min(w - 20, 440);
@@ -1198,7 +1203,7 @@ class DefenseGame implements GameInstance {
           cc.fillStyle = sg;
           roundRectPath(cc, P, P, cw, sh, sh / 2);
           cc.fill();
-        });
+        }, this.startSpr);
       }
       c.drawImage(this.startSpr, Math.round((x0 - P) * k) / k, Math.round((y - P) * k) / k, this.startSpr.width / k, this.startSpr.height / k);
     }

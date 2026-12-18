@@ -1,3 +1,4 @@
+import { NB } from "@/constants/theme";
 import React, { createContext, useContext, useState, ReactNode, useCallback } from "react";
 import { Modal, View, Text, Pressable, StyleSheet, Dimensions, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -64,10 +65,10 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
 
   const getIcon = () => {
     if (!config) return null;
-    if (config.type === "error" || config.isDanger) return <Feather name="alert-circle" size={24} color="#ef4444" />;
-    if (config.type === "success") return <Feather name="check-circle" size={24} color="#10b981" />;
-    if (config.type === "warning") return <Feather name="alert-triangle" size={24} color="#f59e0b" />;
-    return <Feather name="info" size={24} color="#3b82f6" />;
+    if (config.type === "error" || config.isDanger) return <Feather name="alert-circle" size={24} color={NB.danger} />;
+    if (config.type === "success") return <Feather name="check-circle" size={24} color={NB.primary} />;
+    if (config.type === "warning") return <Feather name="alert-triangle" size={24} color={NB.amber} />;
+    return <Feather name="info" size={24} color={NB.sky} />;
   };
 
   return (
@@ -125,82 +126,19 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
 const { width } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-    ...(Platform.OS === 'web' ? { backdropFilter: "blur(4px)" } : {})
-  },
-  alertBox: {
-    backgroundColor: "white",
-    borderRadius: 20,
-    width: "100%",
-    maxWidth: 360,
-    padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-    gap: 12,
-  },
-  iconContainer: {
-    padding: 8,
-    borderRadius: 50,
-    backgroundColor: "#f8fafc",
-  },
-  title: {
-    fontSize: 18,
-    fontFamily: "NotoSansThai-Bold",
-    color: "#1e293b",
-    flex: 1,
-  },
-  message: {
-    fontSize: 15,
-    fontFamily: "NotoSansThai-Regular",
-    color: "#475569",
-    lineHeight: 22,
-    marginBottom: 24,
-  },
-  actions: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 12,
-  },
-  button: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  cancelButton: {
-    backgroundColor: "#f1f5f9",
-  },
-  confirmButton: {
-    backgroundColor: "#3b82f6",
-  },
-  dangerButton: {
-    backgroundColor: "#ef4444",
-  },
-  successButton: {
-    backgroundColor: "#10b981",
-  },
-  buttonText: {
-    color: "white",
-    fontFamily: "NotoSansThai-Bold",
-    fontSize: 15,
-  },
-  cancelText: {
-    color: "#64748b",
-    fontFamily: "NotoSansThai-Bold",
-    fontSize: 15,
-  }
+  // No backdrop blur on the full-screen scrim: it repaints every frame behind the dialog on slow phones.
+  overlay: { flex: 1, backgroundColor: NB.scrim, justifyContent: "center", alignItems: "center", padding: 20 },
+  alertBox: { backgroundColor: NB.surface, borderRadius: NB.r.xl, width: "100%", maxWidth: 380, padding: 24, ...NB.shadow.lg },
+  header: { flexDirection: "row", alignItems: "center", marginBottom: 12, gap: 14 },
+  iconContainer: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: NB.bg2 },
+  title: { fontSize: 20, lineHeight: 28, fontFamily: NB.font, fontWeight: "800", color: NB.text, flex: 1 },
+  message: { fontSize: 16, fontFamily: NB.body, color: NB.textDim, lineHeight: 25, marginBottom: 24 },
+  actions: { flexDirection: "row", justifyContent: "flex-end", flexWrap: "wrap", gap: 10 },
+  button: { minHeight: 48, paddingHorizontal: 24, borderRadius: NB.r.pill, justifyContent: "center", alignItems: "center" },
+  cancelButton: { backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong },
+  confirmButton: { backgroundColor: NB.primary, ...NB.shadow.sm },
+  dangerButton: { backgroundColor: NB.danger, ...NB.shadow.sm },
+  successButton: { backgroundColor: NB.primary, ...NB.shadow.sm },
+  buttonText: { color: NB.onPrimary, fontFamily: NB.font, fontWeight: "800", fontSize: 16 },
+  cancelText: { color: NB.textDim, fontFamily: NB.font, fontWeight: "700", fontSize: 16 },
 });

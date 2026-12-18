@@ -1121,8 +1121,11 @@ function eye(c: CanvasRenderingContext2D, x: number, y: number, r: number, w: Wo
 const bulletSprites = new Map<string, HTMLCanvasElement>();
 function bulletSprite(key: string, R: number, draw: (c: CanvasRenderingContext2D) => void) {
   let s = bulletSprites.get(key);
-  if (!s) {
-    if (bulletSprites.size > 96) bulletSprites.clear();
+  if (!s?.width) {
+    if (bulletSprites.size > 96) {
+      bulletSprites.forEach((b) => (b.width = b.height = 0)); // free now: iOS frees dropped canvases only at GC
+      bulletSprites.clear();
+    }
     s = makeSprite(R * 2, R * 2, renderScale(), (c) => {
       c.translate(R, R);
       draw(c);

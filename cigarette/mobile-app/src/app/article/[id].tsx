@@ -5,6 +5,8 @@ import { Feather } from "@expo/vector-icons";
 import { ARTICLES, ACTION_STEPS } from "@/utils/planContent";
 import { useGamification } from "@/contexts/GamificationContext";
 import { api } from "@/lib/api";
+import { NB } from "@/constants/theme";
+import { SkyBackground, GlassSurface, Rise } from "@/components/Sky";
 
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,9 +17,8 @@ export default function ArticleScreen() {
   const articleData = ARTICLES.find((a) => a.id === id);
   const stepData = ACTION_STEPS.find((s) => s.id === id);
 
-  const title = articleData ? articleData.title : (stepData ? `Step ${stepData.stepNumber}: ${stepData.title}` : "ไม่พบเนื้อหา");
+  const title = articleData ? articleData.title : (stepData ? `ขั้นที่ ${stepData.stepNumber}: ${stepData.title}` : "ไม่พบเนื้อหา");
   const content = articleData ? articleData.content : (stepData ? stepData.content : "");
-  const color = articleData ? articleData.color : "#38bdf8";
 
   // Grant XP for reading an article
   useEffect(() => {
@@ -52,75 +53,43 @@ export default function ArticleScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.topNav}>
-        <Pressable onPress={() => router.replace('/(tabs)/knowledge')} style={styles.backButton}>
-          <Feather name="arrow-left" size={24} color="#1e293b" />
-        </Pressable>
-      </View>
+      <SkyBackground variant="calm" />
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.headerIconContainer, { backgroundColor: color + '20' }]}>
-          <Feather 
-            name={(articleData?.icon || stepData?.icon || "file-text") as any} 
-            size={40} 
-            color={color} 
-          />
-        </View>
-        <Text style={styles.title}>{title}</Text>
-        <View style={[styles.divider, { backgroundColor: color }]} />
-        <View style={styles.contentContainer}>
-          {renderContent(content)}
-        </View>
+        <Rise i={0}>
+          <View style={styles.hero}>
+            <View style={styles.headerIconContainer}>
+              <Feather name={(articleData?.icon || stepData?.icon || "file-text") as any} size={30} color={NB.onPrimary} />
+            </View>
+            <Text style={styles.title} accessibilityRole="header">{title}</Text>
+          </View>
+        </Rise>
+        {content ? (
+          <Rise i={1}>
+            <View style={styles.contentContainer}>{renderContent(content)}</View>
+          </Rise>
+        ) : null}
       </ScrollView>
+      {/* Floating glass back button: fixed chrome over the scrolling article. */}
+      <GlassSurface style={styles.backGlass}>
+        <Pressable onPress={() => router.replace('/(tabs)/knowledge')} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับไปหน้าความรู้">
+          <Feather name="arrow-left" size={22} color={NB.text} />
+        </Pressable>
+      </GlassSurface>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#f0fdfa" },
-  topNav: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(0,0,0,0.08)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
+  backGlass: { position: "absolute", top: 14, left: 16, width: 48, height: 48, borderRadius: 24, zIndex: 5 },
+  backButton: { width: 48, height: 48, justifyContent: "center", alignItems: "center" },
   scroll: { flex: 1 },
-  scrollContent: { padding: 24, paddingBottom: 60 },
-  headerIconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  title: { fontSize: 28, fontWeight: "800", color: "#1e293b", marginBottom: 16, lineHeight: 36 },
-  divider: { height: 4, width: 40, borderRadius: 2, marginBottom: 24 },
-  contentContainer: {
-    backgroundColor: "#ffffff",
-    padding: 20,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)"
-  },
-  paragraph: {
-    fontSize: 16,
-    color: "rgba(0,0,0,0.6)",
-    lineHeight: 28,
-    marginBottom: 12,
-  },
-  listItem: {
-    paddingLeft: 12,
-    marginLeft: 8,
-  },
-  boldText: {
-    fontWeight: "bold",
-    color: "#1e293b",
-  }
+  scrollContent: { paddingHorizontal: 24, paddingTop: 80, paddingBottom: 80, width: "100%", maxWidth: 680, alignSelf: "center" },
+  hero: { marginBottom: 20 },
+  headerIconContainer: { width: 64, height: 64, borderRadius: 32, backgroundColor: NB.primary, justifyContent: "center", alignItems: "center", marginBottom: 18, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  title: { fontFamily: NB.font, fontSize: 30, fontWeight: "800", color: NB.text, lineHeight: 42 },
+  contentContainer: { backgroundColor: NB.surface, borderRadius: NB.r.lg, paddingHorizontal: 22, paddingTop: 22, paddingBottom: 8, ...NB.shadow.md },
+  paragraph: { fontFamily: NB.body, fontSize: 17, color: NB.textDim, lineHeight: 30, marginBottom: 14 },
+  listItem: { paddingLeft: 12, marginLeft: 8 },
+  boldText: { fontWeight: "700", color: NB.text },
 });

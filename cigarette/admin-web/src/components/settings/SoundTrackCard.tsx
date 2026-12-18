@@ -98,7 +98,7 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
   }
 
   return (
-    <div className="glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="rounded-2xl bg-cs-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <audio 
         ref={audioRef} 
         src={displayUrl} 
@@ -113,10 +113,10 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
         <button
           onClick={togglePlay}
           disabled={isLoading}
-          className="w-12 h-12 shrink-0 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center hover:bg-indigo-500/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-12 h-12 shrink-0 rounded-full bg-cs-primary/20 text-cs-primary flex items-center justify-center hover:bg-cs-primary/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isLoading ? (
-            <div className="w-5 h-5 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+            <div className="w-5 h-5 border-2 border-cs-primary border-t-transparent rounded-full animate-spin" />
           ) : isPlaying ? (
             <LuPause size={20} className="fill-current" />
           ) : (
@@ -131,50 +131,50 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
                 type="text" 
                 value={editName} 
                 onChange={e => setEditName(e.target.value)} 
-                className="w-full bg-black/20 border border-white/10 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" 
+                className="w-full bg-cs-surface border border-cs-line rounded px-2 py-1.5 text-sm text-cs-text focus:outline-none focus:border-cs-primary" 
                 placeholder="ชื่อเสียง"
               />
               <input 
                 type="text" 
                 value={editDesc} 
                 onChange={e => setEditDesc(e.target.value)} 
-                className="w-full bg-black/20 border border-white/10 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" 
+                className="w-full bg-cs-surface border border-cs-line rounded px-2 py-1.5 text-sm text-cs-text focus:outline-none focus:border-cs-primary" 
                 placeholder="รายละเอียด"
               />
             </div>
           ) : (
             <>
               <div className="flex items-center gap-2">
-                <h4 className="font-semibold text-white">{sound.name}</h4>
+                <h4 className="font-semibold text-cs-text">{sound.name}</h4>
                 {sound.isSystem && (
-                  <span className="text-[10px] bg-white/10 text-white/60 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-xs bg-cs-bg2 text-cs-dim px-2 py-0.5 rounded-full">
                     System
                   </span>
                 )}
                 {isCustomizedSystem && (
-                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-xs bg-cs-primary/20 text-cs-primary px-2 py-0.5 rounded-full">
                     Customized
                   </span>
                 )}
               </div>
               {sound.description && (
-                <p className="text-sm text-white/70 mt-1">{sound.description}</p>
+                <p className="text-sm text-cs-dim mt-1">{sound.description}</p>
               )}
             </>
           )}
-          <p className="text-xs text-white/40 mt-1">
+          <p className="text-xs text-cs-mute mt-1">
             ความยาว {formatTime(sound.duration)} • อัปโหลดเมื่อ {new Date(sound.createdAt).toLocaleDateString("th-TH")}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-white/5 pt-4 sm:border-0 sm:pt-0 shrink-0 flex-wrap sm:flex-nowrap justify-end">
+      <div className="flex items-center gap-2 border-t border-cs-line pt-4 sm:border-0 sm:pt-0 shrink-0 flex-wrap sm:flex-nowrap justify-end">
         {isEditing ? (
           <>
             <button
               onClick={handleSaveEdit}
               disabled={isSaving}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10 rounded-lg transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-cs-aqua hover:text-cs-aqua hover:bg-cs-aqua/10 rounded-lg transition-colors disabled:opacity-50"
               title="บันทึก"
             >
               <LuCheck size={16} /> บันทึก
@@ -186,7 +186,7 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
                 setIsEditing(false);
               }}
               disabled={isSaving}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white/50 hover:text-white/80 hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-cs-mute hover:text-cs-text hover:bg-cs-bg2 rounded-lg transition-colors disabled:opacity-50"
               title="ยกเลิก"
             >
               <LuX size={16} /> ยกเลิก
@@ -196,7 +196,7 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
           <>
             <button
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-indigo-400 hover:text-indigo-300 hover:bg-indigo-400/10 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-cs-primary hover:text-cs-primary-deep hover:bg-cs-primary/10 rounded-lg transition-colors"
               title="แก้ไขรายละเอียด"
             >
               <LuPencil size={16} /> แก้ไข
@@ -215,7 +215,7 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
                       onDelete(sound.id, true);
                     }
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 rounded-lg transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-cs-amber hover:text-cs-amber hover:bg-cs-amber/10 rounded-lg transition-colors"
                   title="คืนค่าเริ่มต้น"
                 >
                   <LuRotateCcw size={16} /> รีเซ็ต
@@ -234,7 +234,7 @@ export default function SoundTrackCard({ sound, onDelete, onUpdate }: Props) {
                     onDelete(sound.id, false);
                   }
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-lg transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-cs-danger hover:text-cs-danger hover:bg-cs-danger/10 rounded-lg transition-colors"
                 title="ลบเสียง"
               >
                 <LuTrash2 size={16} /> ลบ

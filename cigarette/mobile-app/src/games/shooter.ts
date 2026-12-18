@@ -176,7 +176,7 @@ class ShooterGame implements GameInstance {
     this.shipSprite = makeSprite(size * 1.6, size * 1.6, dpr, (c) => {
       c.translate(size * 0.8, size * 0.8);
       drawShip(c, size, this.skin, 0);
-    });
+    }, this.shipSprite);
   }
 
   private ensureBg() {
@@ -620,7 +620,7 @@ class ShooterGame implements GameInstance {
           g.addColorStop(1, "rgba(255,40,80,0.35)");
           cc.fillStyle = g;
           cc.fillRect(0, 0, w, h);
-        });
+        }, this.hurtSprite);
       }
       c.globalAlpha = Math.min(1, this.hurtFlash);
       c.drawImage(this.hurtSprite, 0, 0, w, h);
@@ -844,7 +844,12 @@ class ShooterGame implements GameInstance {
       c.textAlign = right ? "left" : "right";
       const tx = n.x + (right ? 1 : -1) * (r + 14);
       c.font = `700 ${selected ? 15 : 13}px ${FONT_DISPLAY}`;
-      c.strokeText(locked ? "ยังล็อกอยู่" : mapSpec(m).name, tx, n.y - 7);
+      if (!locked) {
+        c.lineJoin = "round";
+        c.lineWidth = 3;
+        c.strokeStyle = "rgba(4,8,24,0.55)";
+        c.strokeText(mapSpec(m).name, tx, n.y - 7);
+      }
       c.fillStyle = locked ? "rgba(255,255,255,0.55)" : selected ? "#ffffff" : "rgba(255,255,255,0.85)";
       c.fillText(locked ? "ยังล็อกอยู่" : mapSpec(m).name, tx, n.y - 7);
       c.font = `500 11px ${FONT_BODY}`;

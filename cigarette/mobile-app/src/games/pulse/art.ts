@@ -66,6 +66,7 @@ function blit1(c: CanvasRenderingContext2D, k: number, img: HTMLCanvasElement, x
 }
 
 const glowCache = new Map<string, HTMLCanvasElement>();
+let glowPx = 0;
 /** fx glow() from a cached sprite of the exact on-screen size (alpha via globalAlpha). */
 function glowFast(c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha = 1) {
   const k = plainScale(c);
@@ -77,10 +78,12 @@ function glowFast(c: CanvasRenderingContext2D, x: number, y: number, r: number, 
   if (R > 48) R = Math.round(R / 3) * 3;
   const key = color + "|" + R;
   let img = glowCache.get(key);
-  if (!img) {
-    if (glowCache.size > 60) glowCache.clear();
+  if (!img?.width) {
+    // Full: draw the shared scaled glow instead of dropping and re-making sprites every frame.
+    if (glowCache.size >= 60 || glowPx + 4 * R * R > 3e6) return glow(c, x, y, r, color, alpha);
     img = makeSprite(R * 2, R * 2, 1, (g) => glow(g, R, R, R, color, 1));
     glowCache.set(key, img);
+    glowPx += 4 * R * R;
   }
   const prev = c.globalAlpha;
   c.globalAlpha = prev * Math.min(1, alpha);
@@ -103,7 +106,8 @@ export class Backdrop {
   private flash = 0;
   private bolt: { x: number; pts: number[] } | null = null;
   // Cached pieces (see "Cheap drawing helpers")
-  private sun: { key: string; img: HTMLCanvasElement; cx: number; cy: number } | null = null;
+  private suns = new Map<number, HTMLCanvasElement>();
+  private sunBase = "";
   private ray: { key: string; img: HTMLCanvasElement } | null = null;
   private ground: { key: string; img: HTMLCanvasElement } | null = null;
   private edges = new Map<string, HTMLCanvasElement>();
@@ -144,7 +148,7 @@ export class Backdrop {
             for (let wy = fh - bh + 6; wy < fh - 6; wy += 9) for (let wx = x + 4; wx < x + bw - 4; wx += 8) if (r() < 0.3) c.fillRect(wx, wy, 3, 4);
             x += bw + r() * 6;
           }
-        });
+        }, this.far);
         this.near = makeSprite(sw, nh, dpr, (c) => {
           // palm silhouettes
           for (let x = 30; x < sw; x += 140 + r() * 120) {
@@ -165,7 +169,7 @@ export class Backdrop {
               c.fill();
             }
           }
-        });
+        }, this.near);
         break;
       case 1: // crystal cave
         this.far = makeSprite(sw, fh, dpr, (c) => {
@@ -190,7 +194,7 @@ export class Backdrop {
             c.lineTo(x + cw * 0.45, fh);
             c.stroke();
           }
-        });
+        }, this.far);
         this.near = makeSprite(sw, nh, dpr, (c) => {
           // stalactites hanging from the top edge of this layer
           for (let x = 0; x < sw; x += 18 + r() * 40) {
@@ -209,7 +213,7 @@ export class Backdrop {
               c.fill();
             }
           }
-        });
+        }, this.near);
         break;
       case 2: // sky garden
         this.far = makeSprite(sw, fh, dpr, (c) => {
@@ -224,7 +228,7 @@ export class Backdrop {
               c.fill();
             }
           }
-        });
+        }, this.far);
         this.near = makeSprite(sw, nh, dpr, (c) => {
           for (let x = 40; x < sw; x += 170 + r() * 140) {
             const y = nh * (0.25 + r() * 0.35);
@@ -246,7 +250,7 @@ export class Backdrop {
             c.arc(x, y - 30, 14, 0, TAU);
             c.fill();
           }
-        });
+        }, this.near);
         break;
       case 3: // factory
         this.far = makeSprite(sw, fh, dpr, (c) => {
@@ -272,7 +276,7 @@ export class Backdrop {
             for (let wy = fh - bh + 10; wy < fh - 8; wy += 14) for (let wx = x + 6; wx < x + bw - 8; wx += 14) if (r() < 0.25) c.fillRect(wx, wy, 6, 4);
             x += bw + 4;
           }
-        });
+        }, this.far);
         this.near = makeSprite(sw, nh, dpr, (c) => {
           // pipes along the top with valves
           c.strokeStyle = hsl(H + 190, 20, 16);
@@ -291,7 +295,7 @@ export class Backdrop {
             c.arc(x, nh * 0.2, 6, 0, TAU);
             c.fill();
           }
-        });
+        }, this.near);
         break;
       case 4: // abyss
         this.far = makeSprite(sw, fh, dpr, (c) => {
@@ -305,7 +309,7 @@ export class Backdrop {
             c.bezierCurveTo(x - sway, fh - kh * 0.35, x + sway, fh - kh * 0.7, x - sway * 0.4, fh - kh);
             c.stroke();
           }
-        });
+        }, this.far);
         this.near = makeSprite(sw, nh, dpr, (c) => {
           for (let x = 20; x < sw; x += 60 + r() * 90) {
             const cr = 10 + r() * 20;
@@ -322,7 +326,7 @@ export class Backdrop {
               c.fill();
             }
           }
-        });
+        }, this.near);
         break;
       case 5: // storm citadel
         this.far = makeSprite(sw, fh, dpr, (c) => {
@@ -345,7 +349,7 @@ export class Backdrop {
           }
           c.fillStyle = hsl(A, 100, 65, 0.45);
           for (let i = 0; i < 40; i++) c.fillRect(r() * sw, fh * (0.3 + r() * 0.6), 3, 5);
-        });
+        }, this.far);
         this.near = makeSprite(sw, nh, dpr, (c) => {
           c.fillStyle = hsl(H, 30, 6);
           for (let x = 0; x < sw; x += 120 + r() * 100) {
@@ -353,7 +357,7 @@ export class Backdrop {
             c.fillRect(x, nh * 0.45, bw, nh * 0.55);
             for (let k = 0; k < bw; k += 10) c.fillRect(x + k, nh * 0.45 - 7, 6, 7);
           }
-        });
+        }, this.near);
         break;
     }
   }
@@ -392,6 +396,7 @@ export class Backdrop {
       const base = `${th.style}|${H}|${A}|${w}|${gyd}|${k}`;
       if (base !== this.skyBase) {
         this.skyBase = base;
+        this.skyImgs.forEach((c) => (c.width = c.height = 0)); // free GPU memory now, not at the next GC
         this.skyImgs.clear();
       }
       let img = this.skyImgs.get(q);
@@ -498,12 +503,20 @@ export class Backdrop {
       if (k) {
         // The beat swells the sun by up to 2%: one sprite per whole device pixel of radius.
         const rr = Math.round(R * (1 + pulse * 0.02) * k) / k;
-        const key = `${H}|${R}|${rr}|${k}`;
-        if (!this.sun || this.sun.key !== key) {
-          const half = R * 1.03 + 3;
-          this.sun = { key, img: makeSprite(half * 2, half * 2, k, (g) => drawSun(g, half, half, rr)), cx: half, cy: half };
+        const base = `${H}|${R}|${k}`;
+        if (this.sunBase !== base) {
+          this.sunBase = base;
+          this.suns.forEach((c) => (c.width = c.height = 0)); // free now, not at the next GC
+          this.suns.clear();
         }
-        blit1(c, k, this.sun.img, w * 0.68 - this.sun.cx, sy - this.sun.cy);
+        // Kept per radius (a handful of sizes), so the beat does not make a new canvas every frame.
+        const half = R * 1.03 + 3;
+        let img = this.suns.get(rr);
+        if (!img) {
+          img = makeSprite(half * 2, half * 2, k, (g) => drawSun(g, half, half, rr));
+          this.suns.set(rr, img);
+        }
+        blit1(c, k, img, w * 0.68 - half, sy - half);
       } else drawSun(c, w * 0.68, sy, R * (1 + pulse * 0.02));
     } else if (th.style === 2) {
       if (!glowDone) skyGlow(c, true);
@@ -537,7 +550,7 @@ export class Backdrop {
         c.fill();
       };
       const rkey = `${A}|${Math.round(gy * k)}|${k}`;
-      if (k && gy > 0 && (!this.ray || this.ray.key !== rkey)) this.ray = { key: rkey, img: makeSprite(112, gy, k, (g) => shaft(g, 21, 1)) };
+      if (k && gy > 0 && (!this.ray || this.ray.key !== rkey)) this.ray = { key: rkey, img: makeSprite(112, gy, k, (g) => shaft(g, 21, 1), this.ray?.img) };
       for (let i = 0; i < 4; i++) {
         const x = w * (0.15 + i * 0.25) + Math.sin(time * 0.3 + i) * 20;
         const a = 0.12 + 0.05 * Math.sin(time + i * 2);
@@ -821,7 +834,10 @@ export class Backdrop {
       const key = `${th.style}|${H}|${A}|${w}|${k}|${blur}`;
       let img = this.edges.get(key);
       if (!img) {
-        if (this.edges.size > 24) this.edges.clear();
+        if (this.edges.size > 24) {
+          this.edges.forEach((e) => (e.width = e.height = 0));
+          this.edges.clear();
+        }
         img = makeSprite(w, M * 2, k, (g) => edge(g, M, blur));
         this.edges.set(key, img);
       }

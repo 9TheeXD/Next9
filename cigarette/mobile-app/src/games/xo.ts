@@ -108,7 +108,7 @@ class XoGame implements GameInstance {
   private layout() {
     const top = 70;
     const bottom = 130;
-    this.bs = Math.floor(Math.min(this.w - 24, this.h - top - bottom));
+    this.bs = Math.floor(Math.min(this.w - 24, this.h - top - bottom) / this.n) * this.n; // whole-pixel cells keep grid lines straight
     this.bx = Math.round((this.w - this.bs) / 2);
     this.by = Math.round(top + (this.h - top - bottom - this.bs) / 2);
   }
@@ -507,26 +507,28 @@ class XoGame implements GameInstance {
     c.globalAlpha = alpha;
     c.lineCap = "round";
     c.lineWidth = Math.max(3, s * 0.12);
-    c.shadowColor = COL[who];
-    c.shadowBlur = s * 0.25;
     c.strokeStyle = COL[who];
     const r = s * 0.3;
+    c.beginPath();
     if (who === X) {
       const k1 = clamp(k * 2, 0, 1);
       const k2 = clamp(k * 2 - 1, 0, 1);
-      c.beginPath();
       c.moveTo(x - r, y - r);
       c.lineTo(x - r + 2 * r * k1, y - r + 2 * r * k1);
       if (k2 > 0) {
         c.moveTo(x + r, y - r);
         c.lineTo(x + r - 2 * r * k2, y - r + 2 * r * k2);
       }
-      c.stroke();
-    } else {
-      c.beginPath();
-      c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(k, 0, 1));
-      c.stroke();
-    }
+    } else c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(k, 0, 1));
+    // Glow from a wide faint stroke under the crisp one: no shadowBlur, which re-blurs every mark
+    // on every frame (up to 121 of them on the big boards).
+    const lw = c.lineWidth;
+    c.globalAlpha = alpha * 0.22;
+    c.lineWidth = lw * 2.6;
+    c.stroke();
+    c.globalAlpha = alpha;
+    c.lineWidth = lw;
+    c.stroke();
     c.restore();
   }
 
@@ -564,7 +566,7 @@ class XoGame implements GameInstance {
           c.lineTo(bx + bs - 6, by + i * cs);
           c.stroke();
         }
-      });
+      }, this.bgSpr);
     }
     ctx.drawImage(this.bgSpr, 0, 0, w, h);
 
@@ -595,11 +597,14 @@ class XoGame implements GameInstance {
         ctx.strokeStyle = COL[this.winner];
         ctx.lineCap = "round";
         ctx.lineWidth = Math.max(4, cs * 0.12);
-        ctx.shadowColor = COL[this.winner];
-        ctx.shadowBlur = 20;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
+        ctx.globalAlpha = 0.3;
+        ctx.lineWidth *= 3;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth /= 3;
         ctx.stroke();
         ctx.restore();
         glow(ctx, (a.x + b.x) / 2, (a.y + b.y) / 2, cs * 2, COL[this.winner], 0.25);

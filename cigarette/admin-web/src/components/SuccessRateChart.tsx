@@ -17,7 +17,7 @@ interface SuccessRateChartProps {
   data: SuccessRateData[];
 }
 
-const BAR_COLORS = ["#6c63ff", "#a78bfa", "#c4b5fd"];
+const BAR_COLORS = ["#5EE0C1", "#8FD3FF", "#BFE6FF"];
 
 interface TooltipPayloadItem {
   payload: SuccessRateData;

@@ -1,4 +1,7 @@
 import React, { useCallback, useState } from "react";
+import { NB } from "@/constants/theme";
+import { LinearGradient } from "expo-linear-gradient";
+import { Rise } from "@/components/Sky";
 import { View, Text, Pressable, StyleSheet, TextInput, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
@@ -52,19 +55,22 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
 
   return (
     <View style={styles.wrap}>
-      {/* What the craving log shows */}
-      <View style={styles.card}>
+      {/* What the craving log shows: the screen's one blue lead card */}
+      <Rise i={0} style={styles.lead}>
+        {/* The light end stays off-card so white body text keeps 4.5:1 */}
+        <LinearGradient colors={[NB.primaryDeep, NB.primary, NB.primarySoft]} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 1.6, y: 1.6 }} style={StyleSheet.absoluteFill} />
+        <View style={styles.leadSun} pointerEvents="none" />
         <View style={styles.cardHead}>
-          <Feather name="bar-chart-2" size={18} color="#7c3aed" />
-          <Text style={styles.cardTitle}>สิ่งที่เรียนรู้จากความอยากของคุณ</Text>
+          <Feather name="bar-chart-2" size={20} color={NB.onPrimary} />
+          <Text style={[styles.cardTitle, styles.onLead]}>สิ่งที่เรียนรู้จากความอยากของคุณ</Text>
         </View>
         {ins.total === 0 ? (
           <>
-            <Text style={styles.muted}>ทุกครั้งที่อยากสูบ กดปุ่ม "ฉันอยากสูบตอนนี้" แอปจะช่วยรับมือ แล้วสรุปให้ว่าอะไรกระตุ้นคุณบ่อย และวิธีไหนได้ผลกับคุณที่สุด</Text>
+            <Text style={styles.leadText}>ทุกครั้งที่อยากสูบ กดปุ่ม "ฉันอยากสูบตอนนี้" แอปจะช่วยรับมือ แล้วสรุปให้ว่าอะไรกระตุ้นคุณบ่อย และวิธีไหนได้ผลกับคุณที่สุด</Text>
             {onStartRescue ? (
-              <Pressable style={styles.inlineBtn} onPress={onStartRescue} accessibilityRole="button">
-                <Feather name="life-buoy" size={16} color="#fff" />
-                <Text style={styles.inlineBtnText}>ลองตอนนี้</Text>
+              <Pressable style={({ pressed }) => [styles.leadBtn, pressed && styles.pressed]} onPress={onStartRescue} accessibilityRole="button">
+                <Feather name="life-buoy" size={18} color={NB.primary} />
+                <Text style={styles.leadBtnText}>ลองตอนนี้</Text>
               </Pressable>
             ) : null}
           </>
@@ -76,28 +82,28 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
               <Stat n={`${ins.thisWeek}`} label="ครั้งในสัปดาห์นี้" />
             </View>
             {ins.topTriggers.length ? (
-              <Text style={styles.line}>
-                ตัวกระตุ้นบ่อยที่สุด: <Text style={styles.bold}>{ins.topTriggers.map((t) => triggerLabel(t.id)).join(", ")}</Text>
+              <Text style={styles.leadLine}>
+                ตัวกระตุ้นบ่อยที่สุด: <Text style={styles.leadBold}>{ins.topTriggers.map((t) => triggerLabel(t.id)).join(", ")}</Text>
               </Text>
             ) : null}
             {ins.busiestHour !== null ? (
-              <Text style={styles.line}>
-                ช่วงเวลาเสี่ยง: <Text style={styles.bold}>{ins.busiestHour}:00–{ins.busiestHour + 1}:00 น.</Text> ลองวางแผนกิจกรรมอื่นไว้ช่วงนี้
+              <Text style={styles.leadLine}>
+                ช่วงเวลาเสี่ยง: <Text style={styles.leadBold}>{ins.busiestHour}:00–{ins.busiestHour + 1}:00 น.</Text> ลองวางแผนกิจกรรมอื่นไว้ช่วงนี้
               </Text>
             ) : null}
             {ins.bestTool ? (
-              <Text style={styles.line}>
-                วิธีที่ได้ผลกับคุณที่สุด: <Text style={styles.bold}>{actionLabel(ins.bestTool) || ins.bestTool}</Text>
+              <Text style={styles.leadLine}>
+                วิธีที่ได้ผลกับคุณที่สุด: <Text style={styles.leadBold}>{actionLabel(ins.bestTool) || ins.bestTool}</Text>
               </Text>
             ) : null}
           </>
         )}
-      </View>
+      </Rise>
 
       {/* Reasons */}
-      <View style={styles.card}>
+      <Rise i={1} style={styles.card}>
         <View style={styles.cardHead}>
-          <Feather name="heart" size={18} color="#e11d48" />
+          <Feather name="heart" size={18} color={NB.danger} />
           <Text style={styles.cardTitle}>เหตุผลที่ฉันอยากเลิก</Text>
         </View>
         <Text style={styles.muted}>แอปจะยกเหตุผลเหล่านี้ขึ้นมาให้อ่านตอนที่คุณอยากสูบ</Text>
@@ -106,11 +112,11 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
             <Text style={styles.reasonText}>{r}</Text>
             <Pressable
               onPress={() => change((p) => ({ ...p, reasons: p.reasons.filter((x) => x !== r) }))}
-              hitSlop={10}
+              style={styles.iconBtn}
               accessibilityRole="button"
               accessibilityLabel={`ลบ ${r}`}
             >
-              <Feather name="x" size={16} color="#94a3b8" />
+              <Feather name="x" size={16} color={NB.textMute} />
             </Pressable>
           </View>
         ))}
@@ -119,13 +125,13 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
             value={reasonText}
             onChangeText={setReasonText}
             placeholder="เพิ่มเหตุผลของคุณ"
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={NB.textMute}
             style={styles.input}
             onSubmitEditing={() => addReason(reasonText)}
             maxLength={80}
           />
           <Pressable style={styles.addBtn} onPress={() => addReason(reasonText)} accessibilityRole="button" accessibilityLabel="เพิ่ม">
-            <Feather name="plus" size={18} color="#fff" />
+            <Feather name="plus" size={18} color={NB.onPrimary} />
           </Pressable>
         </View>
         <View style={styles.chips}>
@@ -133,17 +139,17 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
             .slice(0, 5)
             .map((r) => (
               <Pressable key={r} style={styles.chip} onPress={() => addReason(r)} accessibilityRole="button">
-                <Feather name="plus" size={11} color="#475569" />
+                <Feather name="plus" size={13} color={NB.primary} />
                 <Text style={styles.chipText}>{r}</Text>
               </Pressable>
             ))}
         </View>
-      </View>
+      </Rise>
 
       {/* If-then plans */}
-      <View style={styles.card}>
+      <Rise i={2} style={styles.card}>
         <View style={styles.cardHead}>
-          <Feather name="git-branch" size={18} color="#0f766e" />
+          <Feather name="git-branch" size={18} color={NB.primary} />
           <Text style={styles.cardTitle}>แผน "ถ้า…ฉันจะ…"</Text>
         </View>
         <Text style={styles.muted}>คิดคำตอบไว้ก่อนเจอสถานการณ์เสี่ยง พอเจอจริงจะทำได้ทันทีโดยไม่ต้องสู้กับความอยาก งานวิจัยพบว่าแผนแบบนี้ช่วยให้เลิกได้มากขึ้น</Text>
@@ -155,8 +161,8 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
               </Text>
               <Text style={styles.planThen}>→ ฉันจะ{actionLabel(p.action)}</Text>
             </View>
-            <Pressable onPress={() => change((x) => ({ ...x, plans: x.plans.filter((y) => y.id !== p.id) }))} hitSlop={10} accessibilityRole="button" accessibilityLabel="ลบแผน">
-              <Feather name="trash-2" size={16} color="#94a3b8" />
+            <Pressable onPress={() => change((x) => ({ ...x, plans: x.plans.filter((y) => y.id !== p.id) }))} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="ลบแผน">
+              <Feather name="trash-2" size={16} color={NB.textMute} />
             </Pressable>
           </View>
         ))}
@@ -204,16 +210,16 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
           </View>
         ) : (
           <Pressable style={styles.addPlan} onPress={() => setAdding(true)} accessibilityRole="button">
-            <Feather name="plus-circle" size={18} color="#0f766e" />
+            <Feather name="plus-circle" size={18} color={NB.primary} />
             <Text style={styles.addPlanText}>เพิ่มแผน</Text>
           </Pressable>
         )}
-      </View>
+      </Rise>
 
       {/* Withdrawal timeline */}
-      <View style={styles.card}>
+      <Rise i={3} style={styles.card}>
         <View style={styles.cardHead}>
-          <Feather name="trending-down" size={18} color="#ea580c" />
+          <Feather name="trending-down" size={18} color={NB.amber} />
           <Text style={styles.cardTitle}>อาการถอนนิโคตินที่ควรรู้</Text>
         </View>
         <Text style={styles.muted}>อาการเหล่านี้เป็นสัญญาณว่าร่างกายกำลังปรับตัว ไม่อันตราย และจะค่อยๆ ดีขึ้น</Text>
@@ -222,28 +228,28 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
         <Phase when="สัปดาห์แรก" what="อาการทางกายเริ่มลดลง แต่ความอยากตามสถานการณ์ยังมา ช่วงสองสัปดาห์แรกคือช่วงที่คนกลับไปสูบมากที่สุด" />
         <Phase when="สัปดาห์ที่ 2–4" what="อาการส่วนใหญ่หายไป หายใจโล่งขึ้น รับรสและกลิ่นได้ดีขึ้น" />
         <Phase when="หลังจากนั้น" what="ความอยากยังโผล่มาเป็นครั้งคราว สั้นและเบากว่าเดิมมาก" last />
-      </View>
+      </Rise>
 
       {/* Proven help */}
-      <View style={[styles.card, { borderColor: "rgba(220,38,38,0.25)" }]}>
+      <Rise i={4} style={styles.card}>
         <View style={styles.cardHead}>
-          <Feather name="shield" size={18} color="#dc2626" />
+          <Feather name="shield" size={18} color={NB.danger} />
           <Text style={styles.cardTitle}>ตัวช่วยที่ได้ผลจริง</Text>
         </View>
         <Text style={styles.muted}>แอปช่วยได้มากที่สุดเมื่อใช้ร่วมกับการปรึกษาผู้เชี่ยวชาญหรือยาช่วยเลิก</Text>
-        <Pressable style={styles.help} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
-          <View style={[styles.helpIcon, { backgroundColor: "#dc2626" }]}>
-            <Feather name="phone-call" size={18} color="#fff" />
+        <Pressable style={({ pressed }) => [styles.help, pressed && { opacity: 0.7 }]} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
+          <View style={[styles.helpIcon, { backgroundColor: NB.danger }]}>
+            <Feather name="phone-call" size={18} color={NB.onPrimary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.helpTitle}>สายเลิกบุหรี่ 1600</Text>
             <Text style={styles.helpText}>โทรฟรี ผู้ให้คำปรึกษาช่วยวางแผนเลิก และโทรติดตามให้ ใช้สิทธิบัตรทองได้</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#94a3b8" />
+          <Feather name="chevron-right" size={18} color={NB.textMute} />
         </Pressable>
         <View style={styles.help}>
-          <View style={[styles.helpIcon, { backgroundColor: "#0ea5e9" }]}>
-            <Feather name="plus-square" size={18} color="#fff" />
+          <View style={[styles.helpIcon, { backgroundColor: NB.primary }]}>
+            <Feather name="plus-square" size={18} color={NB.onPrimary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.helpTitle}>ยาช่วยเลิก ปรึกษาเภสัชกรหรือแพทย์</Text>
@@ -253,23 +259,23 @@ export default function QuitToolkit({ onStartRescue }: { onStartRescue?: () => v
             <Text style={styles.helpNote}>ยาแต่ละตัวมีข้อห้ามต่างกัน เช่น ตั้งครรภ์ โรคหัวใจ ควรถามเภสัชกรหรือแพทย์ก่อนใช้</Text>
           </View>
         </View>
-        <Pressable style={styles.help} onPress={() => Linking.openURL("tel:1323")} accessibilityRole="button">
-          <View style={[styles.helpIcon, { backgroundColor: "#8b5cf6" }]}>
-            <Feather name="heart" size={18} color="#fff" />
+        <Pressable style={({ pressed }) => [styles.help, pressed && { opacity: 0.7 }]} onPress={() => Linking.openURL("tel:1323")} accessibilityRole="button">
+          <View style={[styles.helpIcon, { backgroundColor: NB.sky }]}>
+            <Feather name="heart" size={18} color={NB.onPrimary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.helpTitle}>สายด่วนสุขภาพจิต 1323</Text>
             <Text style={styles.helpText}>ถ้าช่วงเลิกทำให้เครียด เศร้า หรือรู้สึกไม่ไหว โทรคุยได้ฟรี</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#94a3b8" />
+          <Feather name="chevron-right" size={18} color={NB.textMute} />
         </Pressable>
         {isPod ? (
           <View style={styles.podNote}>
-            <Feather name="alert-triangle" size={16} color="#b45309" />
+            <Feather name="alert-triangle" size={16} color={NB.amber} />
             <Text style={styles.podText}>บุหรี่ไฟฟ้าก็มีนิโคตินและทำให้ติดเหมือนกัน แผนและเครื่องมือทั้งหมดในแอปใช้กับการเลิกพอตได้เช่นเดียวกัน</Text>
           </View>
         ) : null}
-      </View>
+      </Rise>
     </View>
   );
 }
@@ -287,11 +293,11 @@ function Phase({ when, what, strong, last }: { when: string; what: string; stron
   return (
     <View style={styles.phase}>
       <View style={styles.phaseRail}>
-        <View style={[styles.phaseDot, strong && { backgroundColor: "#ea580c", width: 14, height: 14, borderRadius: 7 }]} />
+        <View style={[styles.phaseDot, strong && { backgroundColor: NB.amber, width: 14, height: 14, borderRadius: 7 }]} />
         {!last ? <View style={styles.phaseLine} /> : null}
       </View>
       <View style={{ flex: 1, paddingBottom: last ? 0 : 14 }}>
-        <Text style={[styles.phaseWhen, strong && { color: "#ea580c" }]}>{when}</Text>
+        <Text style={[styles.phaseWhen, strong && { color: NB.amber }]}>{when}</Text>
         <Text style={styles.phaseWhat}>{what}</Text>
       </View>
     </View>
@@ -299,49 +305,59 @@ function Phase({ when, what, strong, last }: { when: string; what: string; stron
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 20, gap: 14 },
-  card: { backgroundColor: "#fff", borderRadius: 20, padding: 16, borderWidth: 1, borderColor: "rgba(0,0,0,0.06)" },
-  cardHead: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
-  cardTitle: { fontSize: 17, fontWeight: "800", color: "#1e293b" },
-  muted: { fontSize: 13, color: "#64748b", lineHeight: 20, marginBottom: 10 },
-  line: { fontSize: 14, color: "#334155", lineHeight: 22, marginTop: 6 },
-  bold: { fontWeight: "800", color: "#1e293b" },
-  statRow: { flexDirection: "row", gap: 8, marginVertical: 4 },
-  stat: { flex: 1, backgroundColor: "#f5f3ff", borderRadius: 14, padding: 10 },
-  statN: { fontSize: 22, fontWeight: "900", color: "#6d28d9" },
-  statL: { fontSize: 11, color: "#6b7280", marginTop: 2 },
-  inlineBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#7c3aed", paddingHorizontal: 16, paddingVertical: 11, borderRadius: 999, alignSelf: "flex-start" },
-  inlineBtnText: { color: "#fff", fontWeight: "800", fontSize: 14 },
-  ghostBtn: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: 999, borderWidth: 1, borderColor: "#cbd5e1", justifyContent: "center" },
-  ghostBtnText: { color: "#475569", fontWeight: "700" },
-  reason: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff1f2", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 },
-  reasonText: { flex: 1, fontSize: 15, color: "#1e293b", fontWeight: "600" },
-  addRow: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 2 },
-  input: { flex: 1, backgroundColor: "#f8fafc", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderWidth: 1, borderColor: "#e2e8f0", color: "#1e293b" },
-  addBtn: { width: 42, height: 42, borderRadius: 12, backgroundColor: "#e11d48", alignItems: "center", justifyContent: "center" },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: "#f1f5f9", borderWidth: 1, borderColor: "#e2e8f0" },
-  chipOn: { backgroundColor: "#0f766e", borderColor: "#0f766e" },
-  chipText: { fontSize: 12, color: "#475569", fontWeight: "600" },
-  chipTextOn: { color: "#fff" },
-  planRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#f0fdfa", borderRadius: 12, padding: 12, marginBottom: 8 },
-  planText: { fontSize: 14, color: "#334155" },
-  planThen: { fontSize: 14, color: "#0f766e", fontWeight: "700", marginTop: 2 },
-  builder: { backgroundColor: "#f8fafc", borderRadius: 14, padding: 12, marginTop: 4 },
-  builderLabel: { fontSize: 14, fontWeight: "800", color: "#1e293b" },
-  addPlan: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10 },
-  addPlanText: { color: "#0f766e", fontWeight: "800", fontSize: 14 },
+  wrap: { paddingHorizontal: 24, paddingTop: 22, gap: 16 },
+  pressed: { transform: [{ scale: 0.96 }] },
+  lead: { borderRadius: NB.r.xl, padding: 22, overflow: "hidden", ...NB.shadow.lg, shadowColor: NB.primary, shadowOpacity: 0.32 },
+  leadSun: { position: "absolute", width: 180, height: 180, borderRadius: 90, right: -70, top: -70, backgroundColor: NB.glass, opacity: 0.25 },
+  onLead: { color: NB.onPrimary },
+  leadText: { fontFamily: NB.body, fontSize: 16, color: NB.onPrimary, lineHeight: 25, marginBottom: 14 },
+  leadLine: { fontFamily: NB.body, fontSize: 15, color: NB.onPrimary, lineHeight: 23, marginTop: 8 },
+  leadBold: { fontFamily: NB.font, fontWeight: "800", color: NB.onPrimary },
+  leadBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: NB.surface, paddingHorizontal: 20, minHeight: 48, borderRadius: NB.r.pill, alignSelf: "flex-start", ...NB.shadow.sm },
+  leadBtnText: { fontFamily: NB.font, color: NB.primary, fontWeight: "800", fontSize: 16 },
+  card: { backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 20, ...NB.shadow.md },
+  cardHead: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 },
+  cardTitle: { fontFamily: NB.font, flex: 1, fontSize: 18, lineHeight: 26, fontWeight: "800", color: NB.text },
+  muted: { fontFamily: NB.body, fontSize: 15, color: NB.textMute, lineHeight: 22, marginBottom: 12 },
+  line: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, lineHeight: 23, marginTop: 6 },
+  bold: { fontFamily: NB.font, fontWeight: "800", color: NB.text },
+  statRow: { flexDirection: "row", gap: 8, marginVertical: 6 },
+  stat: { flex: 1, paddingVertical: 6 },
+  statN: { fontFamily: NB.font, fontSize: 26, lineHeight: 34, fontWeight: "800", color: NB.onPrimary },
+  statL: { fontFamily: NB.body, fontSize: 14, color: NB.onPrimary, marginTop: 2, lineHeight: 18 },
+  inlineBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: NB.primary, paddingHorizontal: 20, minHeight: 48, borderRadius: NB.r.pill, alignSelf: "flex-start" },
+  inlineBtnText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
+  ghostBtn: { paddingHorizontal: 20, minHeight: 48, borderRadius: NB.r.pill, borderWidth: 1, borderColor: NB.lineStrong, justifyContent: "center", backgroundColor: NB.surface },
+  ghostBtnText: { fontFamily: NB.font, color: NB.textDim, fontWeight: "700", fontSize: 16 },
+  iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: -8 },
+  reason: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: NB.dangerDim, borderRadius: NB.r.sm, paddingLeft: 14, paddingRight: 8, minHeight: 52, marginBottom: 8 },
+  reasonText: { fontFamily: NB.font, flex: 1, fontSize: 16, lineHeight: 23, color: NB.text, fontWeight: "600", paddingVertical: 8 },
+  addRow: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 4 },
+  input: { fontFamily: NB.body, flex: 1, backgroundColor: NB.bg, borderRadius: NB.r.sm, paddingHorizontal: 14, minHeight: 48, fontSize: 16, borderWidth: 1, borderColor: NB.line, color: NB.text },
+  addBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.primary, alignItems: "center", justifyContent: "center", ...NB.shadow.sm, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: NB.r.pill, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line },
+  chipOn: { backgroundColor: NB.primary, borderColor: NB.primary },
+  chipText: { fontFamily: NB.font, fontSize: 14, color: NB.textDim, fontWeight: "600" },
+  chipTextOn: { color: NB.onPrimary },
+  planRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: NB.primaryDim, borderRadius: NB.r.sm, paddingLeft: 14, paddingRight: 8, paddingVertical: 10, marginBottom: 8 },
+  planText: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, lineHeight: 22 },
+  planThen: { fontFamily: NB.font, fontSize: 15, color: NB.primary, fontWeight: "700", marginTop: 2 },
+  builder: { borderTopWidth: 1, borderTopColor: NB.line, paddingTop: 14, marginTop: 6 },
+  builderLabel: { fontFamily: NB.font, fontSize: 15, fontWeight: "800", color: NB.text },
+  addPlan: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, alignSelf: "flex-start" },
+  addPlanText: { fontFamily: NB.font, color: NB.primary, fontWeight: "800", fontSize: 16 },
   phase: { flexDirection: "row", gap: 12 },
   phaseRail: { width: 14, alignItems: "center" },
-  phaseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#fdba74", marginTop: 5 },
-  phaseLine: { flex: 1, width: 2, backgroundColor: "#fed7aa", marginTop: 4 },
-  phaseWhen: { fontSize: 14, fontWeight: "800", color: "#1e293b" },
-  phaseWhat: { fontSize: 13, color: "#475569", lineHeight: 20, marginTop: 2 },
-  help: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#f1f5f9" },
-  helpIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  helpTitle: { fontSize: 15, fontWeight: "800", color: "#1e293b" },
-  helpText: { fontSize: 13, color: "#475569", lineHeight: 20, marginTop: 2 },
-  helpNote: { fontSize: 12, color: "#94a3b8", lineHeight: 18, marginTop: 6 },
-  podNote: { flexDirection: "row", gap: 8, backgroundColor: "#fffbeb", padding: 12, borderRadius: 12, marginTop: 6 },
-  podText: { flex: 1, fontSize: 13, color: "#92400e", lineHeight: 19 },
+  phaseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: NB.sun, marginTop: 6 },
+  phaseLine: { flex: 1, width: 2, backgroundColor: NB.amberDim, marginTop: 4 },
+  phaseWhen: { fontFamily: NB.font, fontSize: 15, fontWeight: "800", color: NB.text },
+  phaseWhat: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, lineHeight: 22, marginTop: 2 },
+  help: { flexDirection: "row", alignItems: "flex-start", gap: 14, paddingVertical: 14, borderTopWidth: 1, borderTopColor: NB.line },
+  helpIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  helpTitle: { fontFamily: NB.font, fontSize: 16, lineHeight: 24, fontWeight: "800", color: NB.text },
+  helpText: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, lineHeight: 22, marginTop: 2 },
+  helpNote: { fontFamily: NB.body, fontSize: 14, color: NB.textMute, lineHeight: 20, marginTop: 6 },
+  podNote: { flexDirection: "row", gap: 10, backgroundColor: NB.amberDim, padding: 14, borderRadius: NB.r.sm, marginTop: 6 },
+  podText: { fontFamily: NB.body, flex: 1, fontSize: 14, color: NB.amber, lineHeight: 21 },
 });

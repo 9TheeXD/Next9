@@ -127,8 +127,8 @@ export default function ImpactAnalytics({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#34d399" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#5EE0C1" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#5EE0C1" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient
                     id="gradientMoney"
@@ -137,8 +137,8 @@ export default function ImpactAnalytics({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.2} />
-                    <stop offset="100%" stopColor="#fbbf24" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#FFB347" stopOpacity={0.2} />
+                    <stop offset="100%" stopColor="#FFB347" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -161,28 +161,28 @@ export default function ImpactAnalytics({
                 <Area
                   type="monotone"
                   dataKey="cigarettesAvoided"
-                  stroke="#34d399"
+                  stroke="#5EE0C1"
                   strokeWidth={2.5}
                   fill="url(#gradientAvoided)"
                   dot={false}
                   activeDot={{
                     r: 5,
-                    fill: "#34d399",
-                    stroke: "#0b0f1a",
+                    fill: "#5EE0C1",
+                    stroke: "#0A1A22",
                     strokeWidth: 2,
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="moneySaved"
-                  stroke="#fbbf24"
+                  stroke="#FFB347"
                   strokeWidth={2}
                   fill="url(#gradientMoney)"
                   dot={false}
                   activeDot={{
                     r: 4,
-                    fill: "#fbbf24",
-                    stroke: "#0b0f1a",
+                    fill: "#FFB347",
+                    stroke: "#0A1A22",
                     strokeWidth: 2,
                   }}
                 />

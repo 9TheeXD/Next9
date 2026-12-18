@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useGamification } from '@/contexts/GamificationContext';
 import CircularProgress from '@/components/CircularProgress';
+import { NB } from "@/constants/theme";
 
 export default function WeeklyQuests() {
   const { 
@@ -40,13 +41,13 @@ export default function WeeklyQuests() {
       </View>
       
       {isClaimed ? (
-        <Feather name="check-circle" size={28} color="#34d399" />
+        <Feather name="check-circle" size={28} color={NB.primary} />
       ) : isMet ? (
         <Pressable style={styles.claimButton} onPress={onClaim}>
           <Text style={styles.claimButtonText}>รับรางวัล</Text>
         </Pressable>
       ) : (
-        <CircularProgress size={28} strokeWidth={3} progress={progressPercent} color="#7dd3fc" unfilledColor="rgba(0,0,0,0.1)" />
+        <CircularProgress size={28} strokeWidth={3} progress={progressPercent} color={NB.primary} unfilledColor={NB.line} />
       )}
     </View>
   );
@@ -113,60 +114,59 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 22,
+    fontFamily: NB.font,
+    fontSize: 24,
     fontWeight: '800',
-    color: '#1e293b',
+    color: NB.text,
   },
   missionCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#ffffff',
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-  },
+    backgroundColor: NB.surface,
+    padding: 18,
+    borderRadius: NB.r.md,
+    marginBottom: 12, ...NB.shadow.md },
   missionInfo: {
     flex: 1,
     paddingRight: 16,
   },
-  missionName: {
+  missionName: { fontFamily: NB.font,
     fontSize: 16,
     fontWeight: '600',
-    color: '#1e293b',
+    color: NB.text,
     marginBottom: 4,
   },
-  missionDesc: {
+  missionDesc: { fontFamily: NB.body,
     fontSize: 13,
-    color: '#64748b',
+    color: NB.textMute,
     marginBottom: 6,
   },
-  missionReward: {
+  missionReward: { fontFamily: NB.font,
     fontSize: 13,
     fontWeight: '700',
-    color: '#fbbf24',
+    color: NB.amber,
   },
   rewardRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  progressTextInline: {
-    fontSize: 12,
-    color: '#94a3b8',
+  progressTextInline: { fontFamily: NB.font,
+    fontSize: 14,
+    color: NB.textMute,
     fontWeight: '600',
   },
   claimButton: {
-    backgroundColor: '#34d399',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    backgroundColor: NB.primary,
+    paddingHorizontal: 18,
+    minHeight: 48,
+    justifyContent: 'center',
+    borderRadius: NB.r.pill,
   },
-  claimButtonText: {
-    color: '#ffffff',
+  claimButtonText: { fontFamily: NB.font,
+    color: NB.onPrimary,
     fontWeight: '700',
-    fontSize: 12,
+    fontSize: 14,
   },
 });

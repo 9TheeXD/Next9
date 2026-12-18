@@ -153,6 +153,7 @@ class SliceGame implements GameInstance {
 
   private start() {
     this.things = [];
+    for (const hf of this.halves) if (hf.spr) hf.spr.c.width = hf.spr.c.height = 0;
     this.halves = [];
     this.splats = [];
     this.score = 0;
@@ -279,7 +280,7 @@ class SliceGame implements GameInstance {
     this.bg = makeSprite(w, h, dpr, (c) => {
       // Wooden planks
       const r = rng(12);
-      const pw = Math.max(60, w / 6);
+      const pw = Math.round(Math.max(60, w / 6)); // whole pixels: crisp plank seams
       for (let x = 0; x < w; x += pw) {
         const base = 0.85 + r() * 0.3;
         const g = c.createLinearGradient(x, 0, x + pw, 0);
@@ -305,7 +306,7 @@ class SliceGame implements GameInstance {
       vg.addColorStop(1, "rgba(0,0,0,0.55)");
       c.fillStyle = vg;
       c.fillRect(0, 0, w, h);
-    });
+    }, this.bg);
   }
 
   pointer(p: PointerInfo) {
@@ -378,7 +379,11 @@ class SliceGame implements GameInstance {
       hf.rot += hf.vr * dt;
       hf.life -= dt;
     }
-    this.halves = this.halves.filter((hf) => hf.life > 0 && hf.y < this.h + 100);
+    this.halves = this.halves.filter((hf) => {
+      const keep = hf.life > 0 && hf.y < this.h + 100;
+      if (!keep && hf.spr) hf.spr.c.width = hf.spr.c.height = 0; // free now: iOS frees dropped canvases only at GC
+      return keep;
+    });
     for (const s of this.splats) s.life -= dt;
     this.splats = this.splats.filter((s) => s.life > 0);
     if (this.state !== "play") {
@@ -482,22 +487,27 @@ class SliceGame implements GameInstance {
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      for (let i = 1; i < this.trail.length; i++) {
-        const a = this.trail[i - 1];
-        const b = this.trail[i];
-        const k = i / this.trail.length;
-        const col = bladeColors(this.blade, this.time, k);
-        ctx.strokeStyle = col.outer;
-        ctx.lineWidth = 14 * k;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-        ctx.strokeStyle = col.core;
-        ctx.lineWidth = 5 * k;
-        ctx.stroke();
-        if (col.spark && i === this.trail.length - 1 && Math.random() < 0.5) this.particles.burst(b.x, b.y, col.spark, 1, { speed: 60, size: 2, life: 0.3, gravity: 120 });
+      // The trail tapers in a few bands, each one stroked as a single path: separate translucent segments
+      // overlapped at every joint (bright beads) and each glow covered the core drawn before it.
+      const n = this.trail.length;
+      const bands = Math.min(6, n - 1);
+      for (const pass of ["outer", "core"] as const) {
+        for (let bi = 0; bi < bands; bi++) {
+          const i0 = Math.floor((bi * (n - 1)) / bands);
+          const i1 = Math.floor(((bi + 1) * (n - 1)) / bands);
+          const k = (i0 + i1) / 2 / (n - 1) + 0.5 / bands;
+          const col = bladeColors(this.blade, this.time, k);
+          ctx.strokeStyle = pass === "outer" ? col.outer : col.core;
+          ctx.lineWidth = (pass === "outer" ? 14 : 5) * k;
+          ctx.beginPath();
+          ctx.moveTo(this.trail[i0].x, this.trail[i0].y);
+          for (let i = i0 + 1; i <= i1; i++) ctx.lineTo(this.trail[i].x, this.trail[i].y);
+          ctx.stroke();
+        }
       }
+      const tip = this.trail[n - 1];
+      const tipCol = bladeColors(this.blade, this.time, 1);
+      if (tipCol.spark && Math.random() < 0.5) this.particles.burst(tip.x, tip.y, tipCol.spark, 1, { speed: 60, size: 2, life: 0.3, gravity: 120 });
       ctx.restore();
     }
     this.floaters.render(ctx);
@@ -507,16 +517,18 @@ class SliceGame implements GameInstance {
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
       ctx.font = `800 34px ${FONT_DISPLAY}`;
-      ctx.fillStyle = "#ffe8b0";
-      ctx.shadowColor = "rgba(0,0,0,0.5)";
-      ctx.shadowBlur = 8;
-      ctx.fillText(`${this.score}`, 16, 12);
+      // A dark copy under the text instead of shadowBlur, which re-blurs the glyphs every frame.
+      const shadowed = (t: string, x: number, y: number, col: string) => {
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.fillText(t, x, y + 2);
+        ctx.fillStyle = col;
+        ctx.fillText(t, x, y);
+      };
+      shadowed(`${this.score}`, 16, 12, "#ffe8b0");
       ctx.textAlign = "right";
       const s = Math.ceil(this.timeLeft);
       ctx.font = `700 22px ${FONT_DISPLAY}`;
-      ctx.fillStyle = s <= 10 ? "#ff9b9b" : "#ffffff";
-      ctx.fillText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, w - 16, 16);
-      ctx.shadowBlur = 0;
+      shadowed(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, w - 16, 16, s <= 10 ? "#ff9b9b" : "#ffffff");
       ctx.font = `500 12px ${FONT_BODY}`;
       ctx.fillStyle = "rgba(255,255,255,0.6)";
       ctx.fillText(`สถิติ ${this.best}`, w - 16, 44);

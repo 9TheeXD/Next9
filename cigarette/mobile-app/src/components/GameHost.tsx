@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { NB_DARK as NB } from "@/constants/theme";
 import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -7,8 +8,11 @@ import { mountGame, type GameHandle } from "@/games/engine/runtime";
 import { wallet } from "@/games/engine/economy";
 import { useGamification } from "@/contexts/GamificationContext";
 import { api } from "@/lib/api";
+import GameGuide from "@/components/GameGuide";
+import { guideFor } from "@/games/engine/guides";
 
 const MUTE_KEY = "@nb_games_muted";
+const GUIDE_KEY = "@nb_guide_seen_";
 
 interface Props {
   game: GameDefinition;
@@ -31,6 +35,8 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [coins, setCoins] = useState(0);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideWasPaused = useRef(false);
 
   useEffect(() => {
     if (Platform.OS !== "web") return;
@@ -108,6 +114,32 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, handleEvent]);
 
+  // First visit to a game shows its guide; the "?" button reopens it. The game is frozen behind it.
+  const showGuide = () => {
+    const h = handleRef.current;
+    guideWasPaused.current = !!h?.paused;
+    h?.pause();
+    setGuideOpen(true);
+  };
+  const closeGuide = () => {
+    setGuideOpen(false);
+    AsyncStorage.setItem(GUIDE_KEY + game.id, "1").catch(() => {});
+    if (!guideWasPaused.current) handleRef.current?.resume();
+  };
+  useEffect(() => {
+    if (Platform.OS !== "web" || !guideFor(game.id)) return;
+    let cancelled = false;
+    AsyncStorage.getItem(GUIDE_KEY + game.id)
+      .then((v) => {
+        if (!cancelled && v !== "1") showGuide();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.id]);
+
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -131,7 +163,7 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
     <View style={[styles.root, { backgroundColor: game.palette[0] }]}>
       <View style={styles.bar}>
         <Pressable onPress={onExit} style={styles.barBtn} accessibilityRole="button" accessibilityLabel="ออกจากเกม">
-          <Feather name="chevron-left" size={22} color="#fff" />
+          <Feather name="chevron-left" size={22} color={NB.text} />
           <Text style={styles.barBtnText}>{exitLabel || "ออก"}</Text>
         </Pressable>
         <Text style={styles.title} numberOfLines={1}>
@@ -142,11 +174,16 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
             <View style={styles.coinDot} />
             <Text style={styles.coinText}>{coins.toLocaleString()}</Text>
           </View>
+          {guideFor(game.id) && (
+            <Pressable onPress={showGuide} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="วิธีเล่น">
+              <Feather name="help-circle" size={19} color={NB.text} />
+            </Pressable>
+          )}
           <Pressable onPress={toggleMute} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={muted ? "เปิดเสียง" : "ปิดเสียง"}>
-            <Feather name={muted ? "volume-x" : "volume-2"} size={19} color="#fff" />
+            <Feather name={muted ? "volume-x" : "volume-2"} size={19} color={NB.text} />
           </Pressable>
           <Pressable onPress={togglePause} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="พักเกม">
-            <Feather name={paused ? "play" : "pause"} size={19} color="#fff" />
+            <Feather name={paused ? "play" : "pause"} size={19} color={NB.text} />
           </Pressable>
         </View>
       </View>
@@ -159,17 +196,19 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
           })
         ) : (
           <View style={styles.native}>
-            <Feather name="monitor" size={40} color="rgba(255,255,255,0.6)" />
+            <Feather name="monitor" size={40} color={NB.textDim} />
             <Text style={styles.nativeText}>เกมนี้เล่นได้ในแอปเวอร์ชันเว็บ (ติดตั้งจากเบราว์เซอร์)</Text>
           </View>
         )}
 
-        {paused && (
+        {guideOpen && <GameGuide gameId={game.id} title={game.title} onClose={closeGuide} />}
+
+        {paused && !guideOpen && (
           <View style={styles.pauseOverlay}>
             <Text style={styles.pauseTitle}>พักเกมไว้</Text>
             <Text style={styles.pauseText}>หายใจลึกๆ สักครั้ง แล้วกลับมาเล่นต่อ</Text>
             <Pressable style={styles.pausePrimary} onPress={togglePause} accessibilityRole="button">
-              <Feather name="play" size={18} color="#fff" />
+              <Feather name="play" size={18} color={NB.onPrimary} />
               <Text style={styles.pausePrimaryText}>เล่นต่อ</Text>
             </Pressable>
             <Pressable style={styles.pauseSecondary} onPress={onExit} accessibilityRole="button">
@@ -185,49 +224,49 @@ export default function GameHost({ game, onExit, onEvent, exitLabel }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   bar: {
-    height: 52,
+    height: 56,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 8,
-    backgroundColor: "rgba(0,0,0,0.25)",
+    backgroundColor: "rgba(10,26,34,0.78)",
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.08)",
+    borderBottomColor: NB.line,
   },
   barBtn: { flexDirection: "row", alignItems: "center", paddingVertical: 8, paddingRight: 10, minWidth: 64 },
-  barBtnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  title: { flex: 1, textAlign: "center", color: "#fff", fontSize: 16, fontWeight: "700" },
+  barBtnText: { color: NB.text, fontSize: 15, fontWeight: "600" },
+  title: { flex: 1, textAlign: "center", color: NB.text, fontSize: 16, fontWeight: "700" },
   barRight: { flexDirection: "row", minWidth: 64, justifyContent: "flex-end" },
-  coinPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(0,0,0,0.3)", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, marginRight: 4 },
-  coinDot: { width: 13, height: 13, borderRadius: 7, backgroundColor: "#ffc93c", borderWidth: 2, borderColor: "#c98a0b" },
-  coinText: { color: "#ffe08a", fontWeight: "800", fontSize: 13 },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  coinPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: NB.amberDim, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, marginRight: 4 },
+  coinDot: { width: 13, height: 13, borderRadius: 7, backgroundColor: NB.amber, borderWidth: 2, borderColor: NB.amber },
+  coinText: { color: NB.amber, fontWeight: "800", fontSize: 13 },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   stage: { flex: 1, position: "relative", overflow: "hidden" },
   native: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
-  nativeText: { color: "rgba(255,255,255,0.8)", textAlign: "center", fontSize: 15 },
+  nativeText: { color: NB.textDim, textAlign: "center", fontSize: 15 },
   pauseOverlay: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(5,7,28,0.82)",
+    backgroundColor: NB.scrim,
     alignItems: "center",
     justifyContent: "center",
     padding: 32,
   },
-  pauseTitle: { color: "#fff", fontSize: 26, fontWeight: "800", marginBottom: 6 },
-  pauseText: { color: "rgba(255,255,255,0.75)", fontSize: 15, marginBottom: 28, textAlign: "center" },
+  pauseTitle: { color: NB.text, fontSize: 26, fontWeight: "800", marginBottom: 6 },
+  pauseText: { color: NB.textDim, fontSize: 15, marginBottom: 28, textAlign: "center" },
   pausePrimary: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#7c5cff",
+    backgroundColor: NB.primary,
     paddingHorizontal: 36,
-    paddingVertical: 14,
+    minHeight: 52,
     borderRadius: 999,
     marginBottom: 12,
   },
-  pausePrimaryText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  pausePrimaryText: { color: NB.onPrimary, fontSize: 17, fontWeight: "700" },
   pauseSecondary: { paddingVertical: 12, paddingHorizontal: 24 },
-  pauseSecondaryText: { color: "rgba(255,255,255,0.8)", fontSize: 15, fontWeight: "600" },
+  pauseSecondaryText: { color: NB.textDim, fontSize: 15, fontWeight: "600" },
 });

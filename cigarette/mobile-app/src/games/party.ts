@@ -1195,7 +1195,7 @@ class PartyGame implements GameInstance {
   resize(w: number, h: number) {
     this.w = w;
     this.h = h;
-    this.layers.clear();
+    this.dropLayers();
   }
 
   // Cached layers by key; cleared when the size, the resolution or the fonts change
@@ -1203,11 +1203,17 @@ class PartyGame implements GameInstance {
   private layerScale = 0;
   private layerFonts = 0;
 
+  /** Empties the cached layers now: iOS frees dropped canvases only at GC and past its limit draws garbage. */
+  private dropLayers() {
+    this.layers.forEach((l) => (l.c.width = l.c.height = 0));
+    this.layers.clear();
+  }
+
   /** A cached layer, built by draw() (in screen coordinates) the first time the key is seen. */
   layer(key: string, x: number, y: number, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void): Layer {
     let l = this.layers.get(key);
     if (!l) {
-      if (this.layers.size > 120) this.layers.clear();
+      if (this.layers.size > 120) this.dropLayers();
       l = makeLayer(x, y, w, h, renderScale(), draw);
       this.layers.set(key, l);
     }
@@ -1771,7 +1777,7 @@ class PartyGame implements GameInstance {
     if (this.layerScale !== renderScale() || this.layerFonts !== fontGen) {
       this.layerScale = renderScale();
       this.layerFonts = fontGen;
-      this.layers.clear();
+      this.dropLayers();
     }
 
     if (this.phase === "pick" || this.phase === "final" || this.phase === "menu" || !this.mini) {

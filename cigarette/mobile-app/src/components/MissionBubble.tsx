@@ -1,25 +1,29 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Pressable, Animated, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { NB } from '@/constants/theme';
+import { useReducedMotion } from '@/components/BreathRing';
 import { AdaptiveMission } from '@/utils/AdaptiveMissionEngine';
 import { useIsFocused } from '@react-navigation/native';
 
 interface MissionBubbleProps {
   mission: AdaptiveMission | null;
   onPress: () => void;
+  /** In the page flow (home): no floating, no absolute position. */
+  inline?: boolean;
 }
 
-export default function MissionBubble({ mission, onPress }: MissionBubbleProps) {
+export default function MissionBubble({ mission, onPress, inline = false }: MissionBubbleProps) {
   const floatAnim = useRef(new Animated.Value(0)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   // Tabs stay mounted in the background; on the web these loops run on the main thread every frame,
   // so they only run while the home tab is on screen (otherwise they steal frames from the games).
   const focused = useIsFocused();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!focused) return;
+    if (!focused || reduced || inline) return;
     // Smooth floating animation
     const floatLoop = Animated.loop(
       Animated.sequence([
@@ -61,18 +65,26 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
     }
 
     return () => floatLoop.stop();
-  }, [mission?.status, focused]);
+  }, [mission?.status, focused, reduced, inline]);
 
   if (!mission) return null;
 
   const isCompleted = mission.status === 'completed';
   const isFailed = mission.status === 'failed';
   const isSurvey = mission.type === 'micro_survey';
+  // mint = done, amber = missed, sky = survey, mint-dim = a live challenge
+  const tone = isCompleted
+    ? { fg: NB.primary, bg: NB.primaryDim, line: NB.primaryLine }
+    : isFailed
+    ? { fg: NB.amber, bg: NB.amberDim, line: NB.amber }
+    : isSurvey
+    ? { fg: NB.sky, bg: NB.skyDim, line: NB.sky }
+    : { fg: NB.primary, bg: NB.surface, line: NB.primaryLine };
 
   return (
     <Animated.View
       style={[
-        styles.container,
+        inline ? styles.inline : styles.container,
         {
           transform: [
             { translateY: floatAnim },
@@ -87,111 +99,48 @@ export default function MissionBubble({ mission, onPress }: MissionBubbleProps) 
           pressed && { opacity: 0.88, transform: [{ scale: 0.95 }] },
         ]}
         onPress={onPress}
+        accessibilityRole="button"
       >
-        <LinearGradient
-          colors={
-            isCompleted
-              ? ['#10b981', '#059669']
-              : isFailed
-              ? ['#f59e0b', '#d97706']
-              : isSurvey
-              ? ['#8b5cf6', '#6d28d9']
-              : ['#38bdf8', '#0284c7']
-          }
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.bubbleGradient}
-        >
-          {/* Top Indicator / Icon */}
-          <View style={styles.iconContainer}>
+        <View style={[styles.bubble, { borderColor: tone.line, backgroundColor: tone.bg }]}>
+          {/* Top indicator / icon */}
+          <View style={[styles.iconContainer, { backgroundColor: tone.fg }]}>
             {isCompleted ? (
-              <Feather name="check" size={16} color="#ffffff" />
+              <Feather name="check" size={16} color={NB.onPrimary} />
             ) : isSurvey ? (
-              <Feather name="edit-3" size={15} color="#ffffff" />
+              <Feather name="edit-3" size={15} color={NB.onPrimary} />
             ) : (
-              <Feather name="zap" size={16} color="#ffffff" />
+              <Feather name="zap" size={16} color={NB.onPrimary} />
             )}
           </View>
-
-          {/* Bubble Text */}
-          <Text style={styles.bubbleTitle}>
-            {isSurvey ? 'อัปเดต\nสภาวะ' : 'ภารกิจเลิก\nวันนี้'}
-          </Text>
-
-          {/* Status Dot / Ribbon */}
-          <View
-            style={[
-              styles.statusBadge,
-              {
-                backgroundColor: isCompleted
-                  ? '#064e3b'
-                  : isFailed
-                  ? '#78350f'
-                  : '#0369a1',
-              },
-            ]}
-          >
-            <Text style={styles.statusBadgeText}>
+          {/* Bubble text */}
+          <View>
+            <Text style={styles.bubbleTitle}>{isSurvey ? 'อัปเดตสภาวะ' : 'ภารกิจเลิกวันนี้'}</Text>
+            <Text style={[styles.statusText, { color: tone.fg }]}>
               {isCompleted ? 'สำเร็จ' : isFailed ? 'พลาด' : 'ท้าทาย'}
             </Text>
           </View>
-        </LinearGradient>
+        </View>
       </Pressable>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    top: 175,
-    left: 14,
-    zIndex: 90,
-    borderRadius: 22,
-  },
-  bubblePressable: {
-    width: 72,
-    height: 78,
-    borderRadius: 22,
-    overflow: 'hidden',
-  },
-  bubbleGradient: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 22,
+  container: { position: 'absolute', bottom: 16, left: 16, zIndex: 90, borderRadius: 26, ...NB.shadow.md },
+  inline: { alignSelf: 'flex-start', borderRadius: 26, ...NB.shadow.sm },
+  bubblePressable: { minHeight: 52, borderRadius: 26, overflow: 'hidden' },
+  bubble: {
+    minHeight: 52,
+    borderRadius: 26,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 10,
+    paddingLeft: 8,
+    paddingRight: 16,
     paddingVertical: 6,
-    paddingHorizontal: 4,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.65)',
+    borderWidth: 1,
   },
-  iconContainer: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
-  },
-  bubbleTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#ffffff',
-    textAlign: 'center',
-    lineHeight: 13,
-  },
-  statusBadge: {
-    marginTop: 3,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 6,
-  },
-  statusBadgeText: {
-    fontSize: 8,
-    fontWeight: '800',
-    color: '#ffffff',
-    letterSpacing: 0.2,
-  },
+  iconContainer: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  bubbleTitle: { fontFamily: NB.font, fontSize: 14, fontWeight: '700', color: NB.text, lineHeight: 19 },
+  statusText: { fontFamily: NB.font, fontSize: 12, fontWeight: '700', lineHeight: 16 },
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, ViewStyle, Platform } from "react-native";
+import { useReducedMotion } from "@/components/DuskRings";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -26,6 +27,14 @@ export default function AnimatedSection({
   const translateY = useSharedValue(24);
   const containerRef = useRef<View>(null);
   const [hasAnimated, setHasAnimated] = useState(false);
+  const reduced = useReducedMotion();
+  // Reduced motion: show at once, no slide
+  useEffect(() => {
+    if (reduced) {
+      opacity.value = 1;
+      translateY.value = 0;
+    }
+  }, [reduced]);
 
   useEffect(() => {
     if (Platform.OS !== "web" || hasAnimated) {

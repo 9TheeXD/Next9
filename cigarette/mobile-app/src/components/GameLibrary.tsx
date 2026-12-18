@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet, ImageBackground, ImageSourcePropType, ScrollView, Platform, useWindowDimensions } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { GAMES, type GameDefinition } from "@/games";
 import type { GameCategory } from "@/games/engine/types";
 import { shopScreen } from "@/games/shop";
 import { wallet } from "@/games/engine/economy";
 import XpExchange from "@/components/XpExchange";
+import { NB } from "@/constants/theme";
+import { webData } from "@/components/Sky";
 
 const GRID_GAP = 10; // must match styles.grid columnGap
 
@@ -72,16 +73,16 @@ export default function GameLibrary({ onPlay, showWhy = true, only }: Props) {
           style={({ pressed }) => [styles.shop, pressed && styles.pressed]}
           accessibilityRole="button"
           accessibilityLabel={`ร้านค้าเหรียญ มี ${coins} เหรียญ`}
+          {...webData({ nbPress: "1" })}
         >
-          <LinearGradient colors={["#312e81", "#7c3aed"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
           <View style={styles.shopCoin}>
-            <Feather name="star" size={18} color="#92400e" />
+            <Feather name="star" size={18} color={NB.onAmber} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.shopTitle}>ร้านค้า · {coins.toLocaleString()} เหรียญ</Text>
             <Text style={styles.shopText}>สกิน ตัวช่วย อัปเกรดตัวละครไม่จำกัด · ได้เหรียญจากเกม และได้มากกว่าจากภารกิจกับวันที่ไม่สูบ</Text>
           </View>
-          <Feather name="shopping-bag" size={22} color="#fde68a" />
+          <Feather name="shopping-bag" size={22} color={NB.amber} />
         </Pressable>
       ) : null}
       <XpExchange />
@@ -96,7 +97,7 @@ export default function GameLibrary({ onPlay, showWhy = true, only }: Props) {
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
             >
-              <Feather name={s.icon as any} size={13} color={on ? "#fff" : "#475569"} />
+              <Feather name={s.icon as any} size={13} color={on ? NB.onPrimary : NB.textDim} />
               <Text style={[styles.shelfText, on && styles.shelfTextOn]}>{s.label}</Text>
             </Pressable>
           );
@@ -135,49 +136,46 @@ function GameCard({
     Platform.OS === "web"
       ? `calc(${100 / cols}% - ${((cols - 1) * GRID_GAP) / cols}px)`
       : cols === 4 ? "23.5%" : cols === 3 ? "31.8%" : "48.5%";
-  const coverRatio = big ? (width >= 640 ? 2.4 : 1.5) : 1.5;
+  const coverRatio = big ? (width >= 640 ? 2.6 : 1.9) : 1.5;
   return (
     <Pressable
       onPress={() => onPlay(game)}
       style={({ pressed }) => [styles.card, big ? styles.cardBig : [styles.cardSmall, { width: smallWidth }], pressed && styles.pressed]}
       accessibilityRole="button"
       accessibilityLabel={`เล่น ${game.title}`}
+      {...webData({ nbPress: "1" })}
     >
       <ImageBackground source={COVERS[game.id]} style={[styles.cover, { aspectRatio: coverRatio }]} imageStyle={styles.coverImage} resizeMode="cover">
-        <LinearGradient
-          colors={["rgba(5,7,28,0)", "rgba(5,7,28,0.2)", "rgba(5,7,28,0.85)"]}
-          locations={[0, 0.55, 1]}
-          style={StyleSheet.absoluteFill}
-        />
         {badge ? (
           <View style={styles.badge}>
-            <Feather name="star" size={11} color="#1e1b4b" />
+            <Feather name="star" size={12} color={NB.onAmber} />
             <Text style={styles.badgeText}>{badge}</Text>
           </View>
         ) : null}
         <View style={styles.minutes}>
-          <Feather name="clock" size={11} color="#fff" />
+          <Feather name="clock" size={12} color={NB.text} />
           <Text style={styles.minutesText}>{game.minutes}</Text>
         </View>
-        <View style={styles.info}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.title, big && styles.titleBig]} numberOfLines={big ? 1 : 2}>
-              {game.title}
-            </Text>
-            {big ? (
-              <Text style={styles.tagline} numberOfLines={2}>
-                {game.tagline}
-              </Text>
-            ) : null}
-          </View>
-          <View style={[styles.play, !big && styles.playSmall, { backgroundColor: game.palette[1] }]}>
-            <Feather name="play" size={big ? 20 : 14} color="#fff" style={{ marginLeft: 2 }} />
-          </View>
-        </View>
       </ImageBackground>
+      {/* Caption on white under the art: dark ink stays readable on every cover */}
+      <View style={[styles.info, big && styles.infoBig]}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.title, big && styles.titleBig]} numberOfLines={big ? 1 : 2}>
+            {game.title}
+          </Text>
+          {big ? (
+            <Text style={styles.tagline} numberOfLines={2}>
+              {game.tagline}
+            </Text>
+          ) : null}
+        </View>
+        <View style={[styles.play, !big && styles.playSmall]}>
+          <Feather name="play" size={big ? 20 : 15} color={NB.onPrimary} style={{ marginLeft: 2 }} />
+        </View>
+      </View>
       {showWhy ? (
         <View style={styles.why}>
-          <Feather name="info" size={13} color="#64748b" style={{ marginTop: 2 }} />
+          <Feather name="info" size={13} color={NB.textMute} style={{ marginTop: 3 }} />
           <Text style={styles.whyText}>{game.why}</Text>
         </View>
       ) : null}
@@ -186,72 +184,35 @@ function GameCard({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 12 },
-  shop: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 18, overflow: "hidden" },
-  shopCoin: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#fbbf24", alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "#fde68a" },
-  shopTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
-  shopText: { color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2, lineHeight: 16 },
-  shelves: { gap: 8, paddingRight: 8 },
-  shelf: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "rgba(0,0,0,0.08)" },
-  shelfOn: { backgroundColor: "#4f46e5", borderColor: "#4f46e5" },
-  shelfText: { fontSize: 13, fontWeight: "700", color: "#475569" },
-  shelfTextOn: { color: "#ffffff" },
+  wrap: { gap: 14 },
+  shop: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: NB.r.lg, backgroundColor: NB.surface, ...NB.shadow.md },
+  shopCoin: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.amber, alignItems: "center", justifyContent: "center" },
+  shopTitle: { fontFamily: NB.font, color: NB.text, fontSize: 17, lineHeight: 25, fontWeight: "800" },
+  shopText: { fontFamily: NB.body, color: NB.textDim, fontSize: 14, marginTop: 2, lineHeight: 20 },
+  shelves: { gap: 8, paddingVertical: 6, paddingHorizontal: 2 },
+  shelf: { flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 16, minHeight: 44, borderRadius: NB.r.pill, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, ...NB.shadow.sm },
+  shelfOn: { backgroundColor: NB.primary, borderColor: NB.primary },
+  shelfText: { fontFamily: NB.font, fontSize: 15, fontWeight: "700", color: NB.textDim },
+  shelfTextOn: { color: NB.onPrimary },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", rowGap: 12, columnGap: 10 },
-  card: {
-    borderRadius: 20,
-    overflow: "hidden",
-    backgroundColor: "#0b0f2e",
-    shadowColor: "#1e1b4b",
-    shadowOpacity: 0.25,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
-  },
+  card: { borderRadius: NB.r.lg, overflow: "hidden", backgroundColor: NB.surface, ...NB.shadow.md },
   cardBig: { width: "100%" },
   cardSmall: { width: "48.5%" },
-  pressed: { transform: [{ scale: 0.98 }], opacity: 0.95 },
-  cover: { width: "100%", aspectRatio: 1.5, justifyContent: "flex-end" },
-  coverImage: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
-  info: { flexDirection: "row", alignItems: "flex-end", padding: 12, gap: 10 },
-  title: { color: "#fff", fontSize: 15, fontWeight: "800" },
-  titleBig: { fontSize: 21 },
-  tagline: { color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2, lineHeight: 16 },
-  play: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.6)",
-  },
-  playSmall: { width: 32, height: 32, borderRadius: 16 },
-  badge: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#fde68a",
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  badgeText: { fontSize: 11, fontWeight: "800", color: "#1e1b4b" },
-  minutes: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  minutesText: { color: "#fff", fontSize: 11, fontWeight: "600" },
-  why: { flexDirection: "row", gap: 8, padding: 12, backgroundColor: "#ffffff" },
-  whyText: { flex: 1, fontSize: 12, lineHeight: 18, color: "#475569" },
+  pressed: { transform: [{ scale: 0.97 }] },
+  cover: { width: "100%", aspectRatio: 1.5, backgroundColor: NB.surfaceHi, overflow: "hidden" },
+  // RN-web sizes the inner image from the file unless height is set: pin it to the cover box
+  coverImage: { width: "100%", height: "100%" },
+  info: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 12, gap: 8 },
+  infoBig: { paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
+  title: { fontFamily: NB.font, color: NB.text, fontSize: 15, lineHeight: 21, fontWeight: "700" },
+  titleBig: { fontSize: 22, lineHeight: 30, fontWeight: "800" },
+  tagline: { fontFamily: NB.body, color: NB.textDim, fontSize: 14, marginTop: 2, lineHeight: 20 },
+  play: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: NB.primary, ...NB.shadow.sm, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  playSmall: { width: 36, height: 36, borderRadius: 18 },
+  badge: { position: "absolute", top: 12, left: 12, flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: NB.amber, paddingHorizontal: 11, paddingVertical: 5, borderRadius: NB.r.pill },
+  badgeText: { fontFamily: NB.font, fontSize: 13, fontWeight: "800", color: NB.onAmber },
+  minutes: { position: "absolute", top: 12, right: 12, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: NB.surface, paddingHorizontal: 9, paddingVertical: 4, borderRadius: NB.r.pill },
+  minutesText: { fontFamily: NB.font, color: NB.text, fontSize: 12, fontWeight: "700" },
+  why: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingBottom: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: NB.line },
+  whyText: { fontFamily: NB.body, flex: 1, fontSize: 14, lineHeight: 21, color: NB.textDim },
 });

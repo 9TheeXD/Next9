@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { NB } from '@/constants/theme';
 import { AdaptiveMission } from '@/utils/AdaptiveMissionEngine';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useAppSounds } from '@/hooks/useAppSounds';
@@ -43,6 +43,7 @@ export default function DailyMissionModal({
   const isSurvey = mission.type === 'micro_survey';
   const isCompleted = mission.status === 'completed';
   const isFailed = mission.status === 'failed';
+  const tone = isCompleted ? NB.primary : isFailed ? NB.amber : isSurvey ? NB.sky : NB.primary;
 
   const handleSuccess = async () => {
     playClick();
@@ -107,39 +108,31 @@ export default function DailyMissionModal({
       <View style={styles.modalOverlay}>
         <View style={styles.modalCard}>
           {/* Header Banner */}
-          <LinearGradient
-            colors={
-              isCompleted
-                ? ['#10b981', '#059669']
-                : isFailed
-                ? ['#f59e0b', '#d97706']
-                : isSurvey
-                ? ['#8b5cf6', '#6d28d9']
-                : ['#0284c7', '#38bdf8']
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.modalHeader}
-          >
+          <View style={styles.modalHeader}>
+            <View style={[styles.headerIcon, { backgroundColor: tone }]}>
+              <Feather name={isSurvey ? 'edit-3' : isCompleted ? 'check' : 'target'} size={22} color={NB.onPrimary} />
+            </View>
             <View style={{ flex: 1 }}>
               <View style={styles.trackBadge}>
                 <Text style={styles.trackBadgeText}>{mission.trackName}</Text>
               </View>
-              <Text style={styles.modalHeaderTitle}>
+              <Text style={styles.modalHeaderTitle} accessibilityRole="header">
                 {isSurvey ? 'อัปเดตสภาวะปัจจุบัน' : 'ภารกิจวันนี้'}
               </Text>
             </View>
 
             <Pressable
               style={styles.closeButton}
+              accessibilityRole="button"
+              accessibilityLabel="ปิด"
               onPress={() => {
                 playClick();
                 onClose();
               }}
             >
-              <Feather name="x" size={20} color="#ffffff" />
+              <Feather name="x" size={20} color={NB.text} />
             </Pressable>
-          </LinearGradient>
+          </View>
 
           {/* Scrollable Content */}
           <ScrollView
@@ -151,7 +144,7 @@ export default function DailyMissionModal({
             {!isSurvey ? (
               <View style={styles.mainDirectiveCard}>
                 <View style={styles.timeBadge}>
-                  <Feather name="clock" size={13} color="#0284c7" style={{ marginRight: 5 }} />
+                  <Feather name="clock" size={14} color={NB.primary} style={{ marginRight: 5 }} />
                   <Text style={styles.timeBadgeText}>{mission.timeWindow}</Text>
                 </View>
                 
@@ -176,6 +169,8 @@ export default function DailyMissionModal({
                         return (
                           <Pressable
                             key={opt.value}
+                            accessibilityRole="radio"
+                            accessibilityState={{ checked: isSelected }}
                             style={[
                               styles.surveyOptionBtn,
                               isSelected && styles.surveyOptionBtnSelected,
@@ -213,8 +208,10 @@ export default function DailyMissionModal({
 
             {/* Expandable Details Toggle Link */}
             {!isSurvey && (
-              <Pressable 
-                style={styles.toggleDetailsBtn} 
+              <Pressable
+                style={styles.toggleDetailsBtn}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showDetails }}
                 onPress={() => {
                   playClick();
                   setShowDetails(prev => !prev);
@@ -223,7 +220,7 @@ export default function DailyMissionModal({
                 <Feather 
                   name={showDetails ? "chevron-up" : "chevron-down"} 
                   size={16} 
-                  color="#0284c7" 
+                  color={NB.primary} 
                   style={{ marginRight: 6 }} 
                 />
                 <Text style={styles.toggleDetailsText}>
@@ -238,7 +235,7 @@ export default function DailyMissionModal({
                 {/* Calculated Reason Card */}
                 <View style={styles.reasonCard}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                    <Feather name="cpu" size={14} color="#0284c7" style={{ marginRight: 6 }} />
+                    <Feather name="cpu" size={14} color={NB.primary} style={{ marginRight: 6 }} />
                     <Text style={styles.reasonHeader}>ที่มาของการคำนวณภารกิจนี้</Text>
                   </View>
                   <Text style={styles.reasonText}>{mission.calculatedReason}</Text>
@@ -247,7 +244,7 @@ export default function DailyMissionModal({
                 {/* Scientific Tip */}
                 <View style={styles.tipCard}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                    <Feather name="shield" size={14} color="#059669" style={{ marginRight: 6 }} />
+                    <Feather name="shield" size={14} color={NB.primary} style={{ marginRight: 6 }} />
                     <Text style={styles.tipHeader}>หลักการทางวิทยาศาสตร์</Text>
                   </View>
                   <Text style={styles.tipText}>{mission.scientificTip}</Text>
@@ -257,7 +254,7 @@ export default function DailyMissionModal({
 
             {/* Reward Preview */}
             <View style={styles.rewardRow}>
-              <Feather name="award" size={16} color="#d97706" style={{ marginRight: 6 }} />
+              <Feather name="award" size={16} color={NB.amber} style={{ marginRight: 6 }} />
               <Text style={styles.rewardText}>
                 รางวัลภารกิจ: +{mission.xpReward} XP
               </Text>
@@ -266,19 +263,20 @@ export default function DailyMissionModal({
             {/* Action Buttons */}
             {isSurvey ? (
               <Pressable
-                style={[styles.actionBtn, styles.completeBtn]}
+                style={({ pressed }) => [styles.actionBtn, styles.completeBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
                 onPress={handleSurveySubmit}
                 disabled={loading}
               >
                 {loading ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={NB.onPrimary} />
                 ) : (
                   <Text style={styles.completeBtnText}>บันทึกและคำนวณภารกิจใหม่</Text>
                 )}
               </Pressable>
             ) : isCompleted ? (
               <View style={styles.completedAlert}>
-                <Feather name="check-circle" size={18} color="#065f46" style={{ marginRight: 8 }} />
+                <Feather name="check-circle" size={18} color={NB.primary} style={{ marginRight: 8 }} />
                 <Text style={styles.completedAlertText}>
                   คุณทำภารกิจนี้สำเร็จแล้วในวันนี้
                 </Text>
@@ -286,24 +284,26 @@ export default function DailyMissionModal({
             ) : (
               <View style={styles.buttonGroup}>
                 <Pressable
-                  style={[styles.actionBtn, styles.completeBtn]}
+                  style={({ pressed }) => [styles.actionBtn, styles.completeBtn, pressed && styles.pressed]}
+                  accessibilityRole="button"
                   onPress={handleSuccess}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator color={NB.onPrimary} />
                   ) : (
                     <Text style={styles.completeBtnText}>สำเร็จแล้ว</Text>
                   )}
                 </Pressable>
 
                 <Pressable
-                  style={[styles.actionBtn, styles.failBtn]}
+                  style={({ pressed }) => [styles.actionBtn, styles.failBtn, pressed && styles.pressed]}
+                  accessibilityRole="button"
                   onPress={handleFail}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#991b1b" />
+                    <ActivityIndicator color={NB.danger} />
                   ) : (
                     <Text style={styles.failBtnText}>ยังทำไม่สำเร็จ</Text>
                   )}
@@ -317,275 +317,52 @@ export default function DailyMissionModal({
   );
 }
 
+const B = NB.body;
 const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 20,
-    width: '100%',
-    maxWidth: 460,
-    maxHeight: '85%',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.25,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
-  trackBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    marginBottom: 4,
-  },
-  trackBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#ffffff',
-  },
-  modalHeaderTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  closeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalBody: {
-    padding: 20,
-  },
-  mainDirectiveCard: {
-    backgroundColor: '#f8fafc',
-    padding: 20,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#e2e8f0',
-    marginBottom: 16,
-    alignItems: 'center',
-  },
-  timeBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#e0f2fe',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  timeBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#0284c7',
-  },
-  mainHeadlineText: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#0f172a',
-    lineHeight: 30,
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  subDirectiveText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#475569',
-    lineHeight: 22,
-    textAlign: 'center',
-  },
-  toggleDetailsBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    marginBottom: 16,
-  },
-  toggleDetailsText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0284c7',
-  },
-  expandedSection: {
-    marginBottom: 14,
-  },
-  reasonCard: {
-    backgroundColor: '#f0f9ff',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#bae6fd',
-    marginBottom: 12,
-  },
-  reasonHeader: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0369a1',
-  },
-  reasonText: {
-    fontSize: 13,
-    color: '#0369a1',
-    lineHeight: 19,
-  },
-  tipCard: {
-    backgroundColor: '#ecfdf5',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#a7f3d0',
-  },
-  tipHeader: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#047857',
-  },
-  tipText: {
-    fontSize: 13,
-    color: '#065f46',
-    lineHeight: 19,
-  },
-  surveyContainer: {
-    marginBottom: 16,
-  },
-  surveyIntroText: {
-    fontSize: 14,
-    color: '#475569',
-    marginBottom: 14,
-    lineHeight: 20,
-  },
-  surveyQuestionBox: {
-    backgroundColor: '#f8fafc',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    marginBottom: 12,
-  },
-  surveyQuestionText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 10,
-  },
-  surveyOptionsGrid: {
-    gap: 8,
-  },
-  surveyOptionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ffffff',
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#cbd5e1',
-  },
-  surveyOptionBtnSelected: {
-    borderColor: '#8b5cf6',
-    backgroundColor: '#f5f3ff',
-  },
-  radioCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
-    borderColor: '#94a3b8',
-    marginRight: 10,
-  },
-  radioCircleSelected: {
-    borderColor: '#8b5cf6',
-    borderWidth: 5,
-  },
-  surveyOptionText: {
-    fontSize: 13,
-    color: '#334155',
-    flex: 1,
-  },
-  surveyOptionTextSelected: {
-    color: '#6d28d9',
-    fontWeight: '700',
-  },
-  rewardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fffbeb',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#fde68a',
-    marginBottom: 16,
-    alignSelf: 'center',
-  },
-  rewardText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#b45309',
-  },
-  buttonGroup: {
-    gap: 10,
-  },
-  actionBtn: {
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completeBtn: {
-    backgroundColor: '#38bdf8',
-    shadowColor: '#0284c7',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  completeBtnText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  failBtn: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#fca5a5',
-  },
-  failBtnText: {
-    color: '#b91c1c',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  completedAlert: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#d1fae5',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#6ee7b7',
-  },
-  completedAlertText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#065f46',
-  },
+  modalOverlay: { flex: 1, backgroundColor: NB.scrim, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalCard: { backgroundColor: NB.surface, borderRadius: NB.r.xl, width: '100%', maxWidth: 460, maxHeight: '88%', overflow: 'hidden', ...NB.shadow.lg },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 22, paddingTop: 22, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: NB.line },
+  headerIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', ...NB.shadow.sm },
+  trackBadge: { alignSelf: 'flex-start', backgroundColor: NB.primaryDim, paddingHorizontal: 10, paddingVertical: 2, borderRadius: NB.r.pill, marginBottom: 4 },
+  trackBadgeText: { fontFamily: B, fontSize: 14, lineHeight: 21, fontWeight: '700', color: NB.primary },
+  modalHeaderTitle: { fontFamily: NB.font, fontSize: 22, lineHeight: 30, fontWeight: '800', color: NB.text },
+  closeButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.surfaceHi, alignItems: 'center', justifyContent: 'center' },
+  modalBody: { padding: 22 },
+  // Inner blocks are flat wells (no border, no shadow): cards never nest in cards.
+  mainDirectiveCard: { backgroundColor: NB.bg2, padding: 20, borderRadius: NB.r.md, marginBottom: 14, alignItems: 'flex-start' },
+  timeBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: NB.surface, paddingHorizontal: 12, paddingVertical: 5, borderRadius: NB.r.pill, marginBottom: 14 },
+  timeBadgeText: { fontFamily: B, fontSize: 14, lineHeight: 21, fontWeight: '700', color: NB.primary },
+  mainHeadlineText: { fontFamily: NB.font, fontSize: 26, fontWeight: '800', color: NB.text, lineHeight: 36, marginBottom: 8 },
+  subDirectiveText: { fontFamily: B, fontSize: 16, color: NB.textDim, lineHeight: 25 },
+  toggleDetailsBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 48, marginBottom: 8 },
+  toggleDetailsText: { fontFamily: NB.font, fontSize: 15, fontWeight: '600', color: NB.primary },
+  expandedSection: { marginBottom: 14, gap: 12 },
+  reasonCard: { backgroundColor: NB.bg2, padding: 16, borderRadius: NB.r.md },
+  reasonHeader: { fontFamily: NB.font, fontSize: 15, fontWeight: '700', color: NB.text },
+  reasonText: { fontFamily: B, fontSize: 15, color: NB.textDim, lineHeight: 22 },
+  tipCard: { backgroundColor: NB.primaryDim, padding: 16, borderRadius: NB.r.md },
+  tipHeader: { fontFamily: NB.font, fontSize: 15, fontWeight: '700', color: NB.primary },
+  tipText: { fontFamily: B, fontSize: 15, color: NB.textDim, lineHeight: 22 },
+  surveyContainer: { marginBottom: 16 },
+  surveyIntroText: { fontFamily: B, fontSize: 16, color: NB.textDim, marginBottom: 16, lineHeight: 25 },
+  surveyQuestionBox: { backgroundColor: NB.bg2, padding: 16, borderRadius: NB.r.md, marginBottom: 12 },
+  surveyQuestionText: { fontFamily: NB.font, fontSize: 16, fontWeight: '700', color: NB.text, marginBottom: 12, lineHeight: 24 },
+  surveyOptionsGrid: { gap: 8 },
+  surveyOptionBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: NB.surface, minHeight: 48, paddingVertical: 10, paddingHorizontal: 14, borderRadius: NB.r.md, borderWidth: 1, borderColor: NB.line },
+  surveyOptionBtnSelected: { borderColor: NB.primary, backgroundColor: NB.primaryDim },
+  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: NB.textMute, marginRight: 12 },
+  radioCircleSelected: { borderColor: NB.primary, borderWidth: 6 },
+  surveyOptionText: { fontFamily: B, fontSize: 16, color: NB.textDim, flex: 1, lineHeight: 24 },
+  surveyOptionTextSelected: { color: NB.text, fontWeight: '700' },
+  rewardRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: NB.amberDim, paddingVertical: 8, paddingHorizontal: 16, borderRadius: NB.r.pill, marginBottom: 18, alignSelf: 'flex-start' },
+  rewardText: { fontFamily: NB.font, fontSize: 15, fontWeight: '700', color: NB.amber },
+  buttonGroup: { gap: 10 },
+  actionBtn: { minHeight: 56, borderRadius: NB.r.pill, alignItems: 'center', justifyContent: 'center' },
+  pressed: { transform: [{ scale: 0.96 }] },
+  completeBtn: { backgroundColor: NB.primary, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  completeBtnText: { fontFamily: NB.font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
+  failBtn: { backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong },
+  failBtnText: { fontFamily: NB.font, color: NB.textDim, fontSize: 16, fontWeight: '600' },
+  completedAlert: { flexDirection: 'row', alignItems: 'center', backgroundColor: NB.primaryDim, padding: 16, borderRadius: NB.r.md },
+  completedAlertText: { fontFamily: NB.font, fontSize: 15, fontWeight: '700', color: NB.primary },
 });

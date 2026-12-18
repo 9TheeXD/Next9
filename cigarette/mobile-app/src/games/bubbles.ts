@@ -105,6 +105,8 @@ export const bubblesGame: GameDefinition = {
 
 type State = "intro" | "play" | "win" | "over";
 
+const AIM_GAIN = 0.6;
+
 class BubblesGame implements GameInstance {
   private earned = 0;
   private w = 0;
@@ -445,23 +447,33 @@ class BubblesGame implements GameInstance {
         c.fill();
       }
       c.restore();
-      // Sea floor with weeds
+      // Sea floor: a soft dune line, then smooth tapered kelp fronds spread evenly across the width
+      const floorY = (x: number) => h - 30 - Math.sin(x * 0.012) * 8 - Math.sin(x * 0.031 + 1) * 3;
       c.fillStyle = "#0b2a3d";
       c.beginPath();
       c.moveTo(0, h);
-      for (let x = 0; x <= w; x += 8) c.lineTo(x, h - 26 - Math.sin(x * 0.03) * 8);
+      for (let x = 0; x <= w + 4; x += 4) c.lineTo(x, floorY(x));
       c.lineTo(w, h);
       c.fill();
-      for (let i = 0; i < 9; i++) {
-        const x = r() * w;
-        c.strokeStyle = `rgba(40,${140 + r() * 60},${100 + r() * 40},0.6)`;
-        c.lineWidth = 4;
-        c.beginPath();
-        c.moveTo(x, h - 20);
-        for (let k = 1; k < 6; k++) c.lineTo(x + Math.sin(k + i) * 8, h - 20 - k * 14);
-        c.stroke();
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      const fronds = Math.max(6, Math.round(w / 58));
+      for (let i = 0; i < fronds; i++) {
+        const x = ((i + 0.5) / fronds) * w + (r() - 0.5) * 18;
+        const len = 46 + r() * 40;
+        const sway = (i % 2 ? 1 : -1) * (9 + r() * 7);
+        const hue = 150 + r() * 30;
+        // Two passes: a wide dim blade, then a narrower lighter one on top, for a tapered look
+        for (const [lw, a] of [[7, 0.42], [3.5, 0.55]] as const) {
+          c.strokeStyle = `hsla(${hue},55%,${lw > 5 ? 32 : 46}%,${a})`;
+          c.lineWidth = lw;
+          c.beginPath();
+          c.moveTo(x, floorY(x) + 2);
+          c.bezierCurveTo(x + sway, floorY(x) - len * 0.35, x - sway, floorY(x) - len * 0.7, x + sway * 0.4, floorY(x) - len);
+          c.stroke();
+        }
       }
-    });
+    }, this.bg);
   }
 
   pointer(p: PointerInfo) {
@@ -495,15 +507,17 @@ class BubblesGame implements GameInstance {
       this.env.sfx.tone({ freq: 700, dur: 0.06, vol: 0.05 });
       return;
     }
-    const a = Math.atan2(p.y - s.y, p.x - s.x);
+    // Aim is the finger's angle pulled toward straight up (AIM_GAIN), then eased: a thumb near the
+    // shooter swings the angle a lot, so the raw angle was far too twitchy.
+    const a = -Math.PI / 2 + (Math.atan2(p.y - s.y, p.x - s.x) + Math.PI / 2) * AIM_GAIN;
     if (p.type === "down") {
       this.aiming = true;
       this.aim = a;
     } else if (p.type === "move" && this.aiming) {
-      this.aim = a;
+      this.aim += (a - this.aim) * 0.35;
     } else if (p.type === "up" && this.aiming) {
       this.aiming = false;
-      this.aim = a;
+      this.aim += (a - this.aim) * 0.35;
       if (p.y < s.y - this.R) this.fire();
     } else if (p.type === "cancel") this.aiming = false;
   }

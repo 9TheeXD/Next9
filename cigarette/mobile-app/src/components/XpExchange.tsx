@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGamification, XP_BUY_COST, XP_SELL_PER_COIN } from "@/contexts/GamificationContext";
+import { NB } from "@/constants/theme";
 import { wallet } from "@/games/engine/economy";
 
 const PACKS = [10, 50, 100];
@@ -34,14 +35,14 @@ export default function XpExchange() {
   return (
     <View style={styles.card}>
       <Pressable style={styles.head} onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
-        <Feather name="repeat" size={18} color="#4338ca" />
+        <Feather name="repeat" size={18} color={NB.primary} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>แลกเหรียญ ⇄ XP</Text>
+          <Text style={styles.title}>แลกเหรียญกับ XP</Text>
           <Text style={styles.sub}>
             มี {coins.toLocaleString()} เหรียญ · {xp.toLocaleString()} XP
           </Text>
         </View>
-        <Feather name={open ? "chevron-up" : "chevron-down"} size={20} color="#64748b" />
+        <Feather name={open ? "chevron-up" : "chevron-down"} size={20} color={NB.textMute} />
       </Pressable>
       {open ? (
         <View style={{ marginTop: 10, gap: 10 }}>
@@ -59,8 +60,8 @@ export default function XpExchange() {
           <View style={styles.row}>
             {PACKS.map((n) => (
               <Pressable key={`s${n * 2}`} style={[styles.btn, styles.sell]} onPress={() => sell(n * 2)} accessibilityRole="button">
-                <Text style={[styles.btnTop, { color: "#92400e" }]}>+{n} เหรียญ</Text>
-                <Text style={[styles.btnSub, { color: "#b45309" }]}>ใช้ {(n * XP_SELL_PER_COIN).toLocaleString()} XP</Text>
+                <Text style={[styles.btnTop, { color: NB.amber }]}>+{n} เหรียญ</Text>
+                <Text style={[styles.btnSub, { color: NB.textDim }]}>ใช้ {(n * XP_SELL_PER_COIN).toLocaleString()} XP</Text>
               </Pressable>
             ))}
           </View>
@@ -73,17 +74,17 @@ export default function XpExchange() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#eef2ff", borderRadius: 16, padding: 12, borderWidth: 1, borderColor: "#c7d2fe" },
-  head: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontSize: 15, fontWeight: "800", color: "#312e81" },
-  sub: { fontSize: 12, color: "#64748b", marginTop: 1 },
-  rate: { fontSize: 12, color: "#475569" },
+  card: { backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 16, ...NB.shadow.md },
+  head: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+  title: { fontFamily: NB.font, fontSize: 17, fontWeight: "800", color: NB.text },
+  sub: { fontFamily: NB.body, fontSize: 14, color: NB.textDim, marginTop: 2 },
+  rate: { fontFamily: NB.body, fontSize: 14, color: NB.textDim },
   row: { flexDirection: "row", gap: 8 },
-  btn: { flex: 1, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
-  buy: { backgroundColor: "#e0e7ff" },
-  sell: { backgroundColor: "#fef3c7" },
-  btnTop: { fontSize: 14, fontWeight: "800", color: "#3730a3" },
-  btnSub: { fontSize: 11, color: "#4f46e5", marginTop: 2 },
-  note: { fontSize: 13, fontWeight: "700", color: "#0f766e", textAlign: "center" },
-  hint: { fontSize: 11, color: "#94a3b8", textAlign: "center" },
+  btn: { flex: 1, borderRadius: NB.r.md, paddingVertical: 12, alignItems: "center", minHeight: 52 },
+  buy: { backgroundColor: NB.primaryDim },
+  sell: { backgroundColor: NB.amberDim },
+  btnTop: { fontFamily: NB.font, fontSize: 15, fontWeight: "800", color: NB.primary },
+  btnSub: { fontFamily: NB.font, fontSize: 12, color: NB.textDim, marginTop: 2 },
+  note: { fontFamily: NB.font, fontSize: 14, fontWeight: "700", color: NB.primary, textAlign: "center" },
+  hint: { fontFamily: NB.body, fontSize: 13, color: NB.textMute, textAlign: "center" },
 });

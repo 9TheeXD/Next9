@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { LuX, LuFileSpreadsheet, LuFileText, LuFileJson, LuFile } from "react-icons/lu";
+import { LuX, LuDownload, LuFileSpreadsheet, LuFileText, LuFileJson, LuFile } from "react-icons/lu";
 
 interface Props {
   isOpen: boolean;
@@ -71,21 +71,21 @@ export default function ExportModal({ isOpen, onClose, role }: Props) {
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-lg font-semibold text-white">ส่งออกข้อมูล</h3>
-            <p className="text-sm text-white/50 mt-1">
+            <h3 className="text-lg font-semibold text-cs-text">ส่งออกข้อมูล</h3>
+            <p className="text-sm text-cs-mute mt-1">
               {role === "FAMILY" ? "ข้อมูลผู้ติดตาม" : "ข้อมูลผู้สูบบุหรี่"}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition"
+            className="p-2 rounded-lg hover:bg-cs-bg2 text-cs-mute hover:text-cs-text transition"
           >
             <LuX size={20} />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
+          <div className="mb-4 rounded-lg border border-cs-danger/30 bg-cs-danger/10 p-3 text-sm text-cs-danger">
             {error}
           </div>
         )}
@@ -96,16 +96,16 @@ export default function ExportModal({ isOpen, onClose, role }: Props) {
               key={fmt.value}
               onClick={() => handleExport(fmt.value)}
               disabled={loading}
-              className="w-full flex items-center gap-4 p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/[0.12] transition-all disabled:opacity-50"
+              className="w-full flex items-center gap-4 p-4 rounded-xl border border-cs-line bg-cs-surface hover:bg-cs-bg hover:border-cs-primary/30 transition disabled:opacity-50"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cs-primary/15 text-cs-primary">
                 {fmt.icon}
               </div>
               <div className="text-left flex-1">
-                <p className="text-sm font-semibold text-white">{fmt.label}</p>
-                <p className="text-xs text-white/40">{fmt.desc}</p>
+                <p className="text-sm font-semibold text-cs-text">{fmt.label}</p>
+                <p className="text-xs text-cs-mute">{fmt.desc}</p>
               </div>
-              <span className="text-xs text-white/30">⬇</span>
+              <LuDownload size={18} className="text-cs-mute" />
             </button>
           ))}
         </div>

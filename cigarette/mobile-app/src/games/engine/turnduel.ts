@@ -184,8 +184,8 @@ export abstract class TurnDuel<S> implements GameInstance {
 
   protected layout() {
     const top = 64;
-    const bottom = 126;
-    this.layoutBoard(10, top, this.w - 20, Math.max(100, this.h - top - bottom));
+    const bottom = 146;
+    this.layoutBoard(22, top, this.w - 44, Math.max(100, this.h - top - bottom)); // room for the board frame inside the screen
   }
 
   pointer(p: PointerInfo) {
@@ -285,8 +285,8 @@ export abstract class TurnDuel<S> implements GameInstance {
       c.textBaseline = "top";
       c.fillStyle = "rgba(255,255,255,0.55)";
       const tally = `${this.cfg.sideNames[0]} ${this.score[1]} – ${this.score[2]} ${this.cfg.sideNames[1]}${this.score[3] ? ` · เสมอ ${this.score[3]}` : ""}`;
-      c.fillText(tally, w / 2, b.y + b.h + 10);
-      const ty = Math.min(b.y + b.h + 62, h - 36);
+      c.fillText(tally, w / 2, b.y + b.h + 24);
+      const ty = Math.min(b.y + b.h + 90, h - 36);
       [this.btnUndo, this.btnRestart, this.btnMenu].forEach((bt, i) => {
         bt.place(w / 2 + (i - 1) * 84, ty, 20);
         bt.render(c, bt !== this.btnUndo || this.undoStack.length > 0);

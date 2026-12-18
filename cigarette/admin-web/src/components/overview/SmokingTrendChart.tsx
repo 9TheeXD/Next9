@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { LuCigaretteOff, LuActivity } from "react-icons/lu";
+import { LuCigaretteOff, LuActivity, LuUsers } from "react-icons/lu";
 
 interface TrendPoint {
   date: string;
@@ -35,19 +35,20 @@ function TrendTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="glass-card px-4 py-3 !bg-[#1a1f2e]/95 border border-white/10">
-      <p className="text-xs font-semibold text-white/70 mb-2">{d.date}</p>
+    <div className="chart-tip">
+      <p className="text-xs font-semibold text-cs-dim mb-2">{d.date}</p>
       <div className="space-y-1.5">
-        <div className="flex items-center gap-1.5 text-sm text-emerald-400">
+        <div className="flex items-center gap-1.5 text-sm text-cs-primary">
           <LuCigaretteOff size={13} />
           <span>{d.cigarettesAvoided.toLocaleString()} ลดได้</span>
         </div>
-        <div className="flex items-center gap-1.5 text-sm text-rose-400">
+        <div className="flex items-center gap-1.5 text-sm text-cs-amber">
           <LuActivity size={13} />
           <span>{d.cigarettesSmoked.toLocaleString()} ที่ยังสูบ</span>
         </div>
-        <div className="flex items-center gap-1.5 text-sm text-violet-400">
-          <span>👥 {d.activeUsers} คน</span>
+        <div className="flex items-center gap-1.5 text-sm text-cs-aqua">
+          <LuUsers size={13} />
+          <span>{d.activeUsers} คน</span>
         </div>
       </div>
     </div>
@@ -71,10 +72,10 @@ export default function SmokingTrendChart({ data }: Props) {
   return (
     <div className="glass-card p-6">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-white">
+        <h3 className="text-lg font-semibold text-cs-text">
           แนวโน้มการสูบบุหรี่
         </h3>
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-cs-mute">
           จำนวนที่สูบจริง vs จำนวนที่ลดได้ ตามช่วงเวลา
         </p>
       </div>
@@ -84,25 +85,26 @@ export default function SmokingTrendChart({ data }: Props) {
           <AreaChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="gradAvoided" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#34d399" stopOpacity={0.3} />
-                <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
+                <stop offset="0%" stopColor="#1767D2" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="#1767D2" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="gradSmoked" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f87171" stopOpacity={0.2} />
-                <stop offset="100%" stopColor="#f87171" stopOpacity={0} />
+                <stop offset="0%" stopColor="#AD5408" stopOpacity={0.2} />
+                <stop offset="100%" stopColor="#AD5408" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.06)"
+              stroke="rgba(13,34,64,0.08)"
               vertical={false}
             />
             <XAxis
               dataKey="date"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+              tick={{ fill: "#5E728D", fontSize: 11 }}
               interval={tickInterval}
+              minTickGap={12}
               angle={data.length > 60 ? -45 : 0}
               textAnchor={data.length > 60 ? "end" : "middle"}
               height={data.length > 60 ? 60 : 30}
@@ -110,7 +112,7 @@ export default function SmokingTrendChart({ data }: Props) {
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+              tick={{ fill: "#5E728D", fontSize: 11 }}
               width={45}
             />
             <Tooltip content={<TrendTooltip />} />
@@ -118,14 +120,14 @@ export default function SmokingTrendChart({ data }: Props) {
               type="monotone"
               dataKey="cigarettesAvoided"
               name="ลดได้"
-              stroke="#34d399"
+              stroke="#1767D2"
               strokeWidth={2.5}
               fill="url(#gradAvoided)"
               dot={false}
               activeDot={{
                 r: 5,
-                fill: "#34d399",
-                stroke: "#0b0f1a",
+                fill: "#1767D2",
+                stroke: "#FFFFFF",
                 strokeWidth: 2,
               }}
             />
@@ -133,14 +135,14 @@ export default function SmokingTrendChart({ data }: Props) {
               type="monotone"
               dataKey="cigarettesSmoked"
               name="สูบจริง"
-              stroke="#f87171"
+              stroke="#AD5408"
               strokeWidth={2}
               fill="url(#gradSmoked)"
               dot={false}
               activeDot={{
                 r: 4,
-                fill: "#f87171",
-                stroke: "#0b0f1a",
+                fill: "#AD5408",
+                stroke: "#FFFFFF",
                 strokeWidth: 2,
               }}
             />
@@ -150,12 +152,12 @@ export default function SmokingTrendChart({ data }: Props) {
 
       <div className="mt-4 flex items-center gap-6">
         <div className="flex items-center gap-2">
-          <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          <span className="text-xs text-white/50">บุหรี่ที่ลดได้</span>
+          <div className="h-2.5 w-2.5 rounded-full bg-cs-primary" />
+          <span className="text-xs text-cs-mute">บุหรี่ที่ลดได้</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-          <span className="text-xs text-white/50">ที่ยังสูบ</span>
+          <div className="h-2.5 w-2.5 rounded-full bg-cs-amber" />
+          <span className="text-xs text-cs-mute">ที่ยังสูบ</span>
         </div>
       </div>
     </div>

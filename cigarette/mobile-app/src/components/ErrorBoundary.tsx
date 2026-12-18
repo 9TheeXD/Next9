@@ -46,7 +46,7 @@ export default class ErrorBoundary extends Component<Props, State> {
         <View style={styles.container}>
           <View style={styles.card}>
             <View style={styles.iconCircle}>
-              <Feather name="refresh-cw" size={32} color="#0284c7" />
+              <Feather name="refresh-cw" size={32} color="#B33A20" />
             </View>
             <Text style={styles.title}>กำลังเตรียมข้อมูลใหม่อีกครั้ง</Text>
             <Text style={styles.desc}>
@@ -68,7 +68,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f0fdfa",
+    backgroundColor: "#F6F0E4",
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "#e0f2fe",
+    backgroundColor: "#FBE3DA",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 20,
@@ -102,14 +102,14 @@ const styles = StyleSheet.create({
     fontFamily: "Kanit",
     fontSize: 20,
     fontWeight: "700",
-    color: "#0f172a",
+    color: "#10201B",
     marginBottom: 8,
     textAlign: "center",
   },
   desc: {
     fontFamily: "Sarabun",
     fontSize: 14,
-    color: "#64748b",
+    color: "#6B776F",
     textAlign: "center",
     lineHeight: 22,
     marginBottom: 24,
@@ -118,12 +118,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#0284c7",
+    backgroundColor: "#B33A20",
     paddingVertical: 14,
     paddingHorizontal: 28,
     borderRadius: 14,
     width: "100%",
-    shadowColor: "#0284c7",
+    shadowColor: "#B33A20",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,

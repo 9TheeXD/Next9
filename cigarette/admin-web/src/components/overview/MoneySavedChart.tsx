@@ -37,13 +37,13 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="glass-card px-4 py-3 !bg-[#1a1f2e]/95 border border-white/10">
-      <p className="text-xs font-semibold text-white/70 mb-2">{d.month}</p>
+    <div className="chart-tip">
+      <p className="text-xs font-semibold text-cs-dim mb-2">{d.month}</p>
       <div className="space-y-1">
-        <p className="text-sm text-amber-400">
+        <p className="text-sm text-cs-amber">
           เดือนนี้: ฿{d.amount.toLocaleString()}
         </p>
-        <p className="text-sm text-emerald-400">
+        <p className="text-sm text-cs-primary">
           สะสม: ฿{d.cumulative.toLocaleString()}
         </p>
       </div>
@@ -61,10 +61,10 @@ export default function MoneySavedChart({ data }: Props) {
   return (
     <div className="glass-card p-6">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-white">
+        <h3 className="text-lg font-semibold text-cs-text">
           เงินที่ประหยัดได้
         </h3>
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-cs-mute">
           จำนวนเงินที่ไม่ต้องเสียไปเพราะซื้อบุหรี่ (รายเดือน + สะสม)
         </p>
       </div>
@@ -74,27 +74,28 @@ export default function MoneySavedChart({ data }: Props) {
           <ComposedChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="gradBar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.8} />
-                <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.3} />
+                <stop offset="0%" stopColor="#FFB547" stopOpacity={1} />
+                <stop offset="100%" stopColor="#FFB547" stopOpacity={0.55} />
               </linearGradient>
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.06)"
+              stroke="rgba(13,34,64,0.08)"
               vertical={false}
             />
             <XAxis
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+              tick={{ fill: "#5E728D", fontSize: 11 }}
               interval={tickInterval}
+              minTickGap={12}
             />
             <YAxis
               yAxisId="bar"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+              tick={{ fill: "#5E728D", fontSize: 11 }}
               tickFormatter={(val: number) => `฿${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`}
               width={50}
             />
@@ -103,11 +104,11 @@ export default function MoneySavedChart({ data }: Props) {
               orientation="right"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }}
+              tick={{ fill: "#5E728D", fontSize: 10 }}
               tickFormatter={(val: number) => `฿${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`}
               width={50}
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(23,103,210,0.06)" }} />
             <Bar
               yAxisId="bar"
               dataKey="amount"
@@ -119,10 +120,10 @@ export default function MoneySavedChart({ data }: Props) {
               yAxisId="line"
               type="monotone"
               dataKey="cumulative"
-              stroke="#34d399"
+              stroke="#1767D2"
               strokeWidth={2.5}
               dot={false}
-              activeDot={{ r: 4, fill: "#34d399", stroke: "#0b0f1a", strokeWidth: 2 }}
+              activeDot={{ r: 4, fill: "#1767D2", stroke: "#FFFFFF", strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -130,12 +131,12 @@ export default function MoneySavedChart({ data }: Props) {
 
       <div className="mt-4 flex items-center gap-6">
         <div className="flex items-center gap-2">
-          <div className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-          <span className="text-xs text-white/50">รายเดือน (฿)</span>
+          <div className="h-2.5 w-2.5 rounded-full bg-cs-sun" />
+          <span className="text-xs text-cs-mute">รายเดือน (฿)</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          <span className="text-xs text-white/50">สะสม (฿)</span>
+          <div className="h-2.5 w-2.5 rounded-full bg-cs-primary" />
+          <span className="text-xs text-cs-mute">สะสม (฿)</span>
         </div>
       </div>
     </div>
