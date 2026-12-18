@@ -7,6 +7,7 @@ import { Pressable } from "react-native";
 import type { DailyLog } from "@/types";
 import { SkeletonCard, Skeleton } from "@/components/Skeleton";
 import { NB } from "@/constants/theme";
+import { SkyBackground } from "@/components/Sky";
 
 interface FamilySummary {
   smokerName: string;
@@ -86,6 +87,7 @@ export default function FamilyDashboard() {
     const isNotLinked = error.includes("No linked smoker found") || error.includes("404");
     return (
       <View style={styles.center}>
+        <SkyBackground />
         <Feather name={isNotLinked ? "link" : "alert-circle"} size={48} color={isNotLinked ? NB.primary : NB.danger} style={{ marginBottom: 16 }} />
         <Text style={[styles.errorText, isNotLinked && { color: NB.text, fontSize: 18, fontWeight: "600", marginBottom: 8 }]}>
           {isNotLinked ? "คุณยังไม่ได้เชื่อมต่อกับผู้สูบ" : error}
@@ -99,7 +101,7 @@ export default function FamilyDashboard() {
               style={{ backgroundColor: NB.primary, paddingHorizontal: 28, minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill }}
               onPress={() => router.push("/(auth)/follow" as any)}
             >
-              <Text style={{ color: NB.onPrimary, fontWeight: "700", fontSize: 16 }}>ไปที่หน้าเชื่อมต่อ</Text>
+              <Text style={{ fontFamily: NB.font, color: NB.onPrimary, fontWeight: "700", fontSize: 16 }}>ไปที่หน้าเชื่อมต่อ</Text>
             </Pressable>
           </>
         )}
@@ -110,6 +112,8 @@ export default function FamilyDashboard() {
   if (!summary) return null;
 
   return (
+    <View style={styles.root}>
+    <SkyBackground />
     <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.container}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchSummary} tintColor={NB.primary} />}
@@ -205,26 +209,31 @@ export default function FamilyDashboard() {
         </View>
       )}
 
-      {/* Floating Chat Icon (Bottom Right) */}
-      <Pressable 
-        style={styles.chatFloatingButton}
-        onPress={() => router.push('/chat' as any)}
-      >
-        <Feather name="message-circle" size={24} color={NB.text} />
-      </Pressable>
     </ScrollView>
+      {/* Floating chat: fixed chrome over the list, so it lives outside the ScrollView */}
+      <Pressable
+        style={({ pressed }) => [styles.chatFloatingButton, pressed && { transform: [{ scale: 0.95 }] }]}
+        onPress={() => router.push('/chat' as any)}
+        accessibilityRole="button"
+        accessibilityLabel="แชท"
+      >
+        <Feather name="message-circle" size={24} color={NB.onPrimary} />
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: NB.bg,
+    overflow: "hidden",
     padding: 24,
   },
-  errorText: {
+  errorText: { fontFamily: NB.body,
     color: NB.danger,
     fontSize: 16,
     textAlign: "center",
@@ -246,7 +255,7 @@ const styles = StyleSheet.create({
     backgroundColor: NB.primary,
     borderColor: NB.primary,
   },
-  smokerChipText: {
+  smokerChipText: { fontFamily: NB.font,
     color: NB.primary,
     fontWeight: '600',
     fontSize: 14,
@@ -256,19 +265,21 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
-    padding: 20,
-    backgroundColor: NB.bg,
+    paddingHorizontal: 24,
+    paddingTop: 28,
+    paddingBottom: 140, // clears the tab bar's raised orb and the floating chat button
   },
   header: {
     marginBottom: 24,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
+  title: { fontFamily: NB.font,
+    fontSize: 32,
+    lineHeight: 42,
+    fontWeight: "800",
     color: NB.text,
     marginBottom: 4,
   },
-  subtitle: {
+  subtitle: { fontFamily: NB.body,
     fontSize: 14,
     color: NB.textDim,
   },
@@ -276,27 +287,24 @@ const styles = StyleSheet.create({
     backgroundColor: NB.surface,
     borderRadius: NB.r.lg,
     padding: 20,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
+    marginBottom: 16, ...NB.shadow.md },
   cardHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     marginBottom: 12,
   },
-  cardTitle: {
+  cardTitle: { fontFamily: NB.body,
     fontSize: 15,
     color: NB.textDim,
     fontWeight: "500",
   },
-  bigValue: {
+  bigValue: { fontFamily: NB.font,
     fontSize: 48,
     fontWeight: "800",
     color: NB.text,
   },
-  targetText: {
+  targetText: { fontFamily: NB.font,
     fontSize: 20,
     color: NB.textDim,
     fontWeight: "600",
@@ -310,12 +318,12 @@ const styles = StyleSheet.create({
     flex: 1,
     marginBottom: 0,
   },
-  cardValue: {
+  cardValue: { fontFamily: NB.font,
     fontSize: 24,
     fontWeight: "700",
     color: NB.text,
   },
-  noteText: {
+  noteText: { fontFamily: NB.body,
     fontSize: 16,
     color: NB.textDim,
     lineHeight: 24,
@@ -364,12 +372,12 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 10,
   },
-  barValue: {
+  barValue: { fontFamily: NB.font,
     fontSize: 14,
     fontWeight: '700',
     color: NB.textDim,
   },
-  barDate: {
+  barDate: { fontFamily: NB.body,
     fontSize: 13,
     color: NB.textMute,
     fontWeight: '500',
@@ -386,7 +394,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 4,
   },
-  barLabel: {
+  barLabel: { fontFamily: NB.body,
     fontSize: 13,
     color: NB.textMute,
     marginTop: 4,

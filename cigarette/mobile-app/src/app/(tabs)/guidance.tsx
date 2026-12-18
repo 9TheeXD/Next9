@@ -1,8 +1,10 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView, SafeAreaView, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { NB } from "@/constants/theme";
+import { SkyBackground, Rise } from "@/components/Sky";
 
 export default function GuidanceScreen() {
   const router = useRouter();
@@ -42,31 +44,33 @@ export default function GuidanceScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SkyBackground />
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <View pointerEvents="none" style={styles.glow} />
-        <View style={styles.header}>
+        <View style={styles.column}>
+        <Rise i={0} style={styles.header}>
           <Text style={styles.title}>คำแนะนำสำหรับผู้ติดตาม</Text>
           <Text style={styles.subtitle}>แนวทางในการดูแลและช่วยเหลือผู้ที่กำลังเลิกบุหรี่</Text>
-        </View>
+        </Rise>
 
-        <View style={styles.contentContainer}>
+        <Rise i={1} style={styles.contentContainer}>
           {guidanceItems.map((item, index) => (
-            <View key={index} style={styles.card}>
-              <View style={[styles.iconContainer, { backgroundColor: NB.surfaceHi }]}>
-                <Feather name={item.icon as any} size={28} color={item.color} />
-              </View>
+            <View key={index} style={[styles.card, index < guidanceItems.length - 1 && styles.cardLine]}>
+              <Feather name={item.icon as any} size={24} color={item.color} style={styles.icon} />
               <View style={styles.cardContent}>
                 <Text style={styles.cardTitle}>{item.title}</Text>
                 <Text style={styles.cardDesc}>{item.desc}</Text>
               </View>
             </View>
           ))}
-        </View>
+        </Rise>
 
-        <View style={styles.bottomSection}>
+        <Rise i={2} style={styles.bottomSection}>
+          <LinearGradient colors={[NB.primaryDeep, NB.primary, NB.primarySoft]} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 1.6, y: 1.6 }} style={StyleSheet.absoluteFill} />
+          <Feather name="heart" size={22} color={NB.onPrimary} />
           <Text style={styles.bottomText}>
-            ความอดทนและความเข้าใจจากคนรอบข้าง คือพลังสำคัญที่จะช่วยให้เขาเลิกบุหรี่ได้สำเร็จ!
+            ความอดทนและความเข้าใจจากคนรอบข้าง คือพลังสำคัญที่จะช่วยให้เขาเลิกบุหรี่ได้สำเร็จ
           </Text>
+        </Rise>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -74,34 +78,20 @@ export default function GuidanceScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: NB.bg },
-  glow: { position: "absolute", top: -140, right: -120, width: 360, height: 360, borderRadius: 180, backgroundColor: NB.primaryDim, opacity: 0.45 },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
   scroll: { flex: 1 },
-  scrollContent: { padding: 24, paddingBottom: 120 },
-  header: { marginBottom: 28, marginTop: 8 },
-  title: { fontSize: 34, fontWeight: "800", color: NB.text, marginBottom: 8, lineHeight: 44 },
-  subtitle: { fontSize: 16, color: NB.textDim, lineHeight: 24 },
-  contentContainer: { gap: 12 },
-  card: {
-    backgroundColor: NB.surface,
-    borderRadius: NB.r.xl,
-    borderWidth: 1,
-    borderColor: NB.line,
-    padding: 20,
-    flexDirection: "row",
-    gap: 16,
-  },
-  iconContainer: { width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: NB.line },
+  scrollContent: { paddingHorizontal: 24, paddingBottom: 140, alignItems: "center" },
+  column: { width: "100%", maxWidth: 560 },
+  header: { paddingTop: 28, marginBottom: 22 },
+  title: { fontFamily: NB.font, fontSize: 32, fontWeight: "800", color: NB.text, lineHeight: 42 },
+  subtitle: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, lineHeight: 25, marginTop: 6 },
+  contentContainer: { backgroundColor: NB.surface, borderRadius: NB.r.lg, paddingHorizontal: 20, ...NB.shadow.md },
+  card: { flexDirection: "row", gap: 16, paddingVertical: 20 },
+  cardLine: { borderBottomWidth: 1, borderBottomColor: NB.line },
+  icon: { marginTop: 3, width: 26 },
   cardContent: { flex: 1 },
-  cardTitle: { fontSize: 19, fontWeight: "800", color: NB.text, marginBottom: 6, lineHeight: 26 },
-  cardDesc: { fontSize: 16, color: NB.textDim, lineHeight: 25 },
-  bottomSection: {
-    marginTop: 28,
-    padding: 24,
-    backgroundColor: NB.primaryDim,
-    borderRadius: NB.r.xl,
-    borderWidth: 1,
-    borderColor: NB.primaryLine,
-  },
-  bottomText: { fontSize: 18, fontWeight: "700", color: NB.primary, lineHeight: 28 },
+  cardTitle: { fontFamily: NB.font, fontSize: 18, fontWeight: "800", color: NB.text, marginBottom: 4, lineHeight: 26 },
+  cardDesc: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, lineHeight: 25 },
+  bottomSection: { marginTop: 20, padding: 24, borderRadius: NB.r.xl, overflow: "hidden", gap: 10, ...NB.shadow.lg, shadowColor: NB.primary, shadowOpacity: 0.32 },
+  bottomText: { fontFamily: NB.font, fontSize: 18, fontWeight: "700", color: NB.onPrimary, lineHeight: 28 },
 });

@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import type { DailyLog } from "@/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { NB } from "@/constants/theme";
+import { SkyBackground } from "@/components/Sky";
 
 interface TrendPoint {
   date: string;
@@ -399,6 +400,7 @@ export default function HistoryScreen() {
   if (user?.role === "FAMILY") {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <SkyBackground />
         <FamilyHistoryView />
       </SafeAreaView>
     );
@@ -407,6 +409,7 @@ export default function HistoryScreen() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <SkyBackground />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={NB.primary} />
         </View>
@@ -416,6 +419,7 @@ export default function HistoryScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+        <SkyBackground />
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <Text style={styles.title}>ประวัติ</Text>
@@ -484,15 +488,15 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: NB.bg },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
   scroll: { flex: 1 },
   scrollContent: { padding: 24, paddingTop: 44, paddingBottom: 140 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   header: { marginBottom: 28 },
-  title: { fontFamily: NB.font, fontSize: 38, lineHeight: 46, fontWeight: "800", color: NB.text },
+  title: { fontFamily: NB.font, fontSize: 32, lineHeight: 42, fontWeight: "800", color: NB.text },
   subtitle: { fontFamily: NB.font, fontSize: 16, color: NB.textDim, marginTop: 6, lineHeight: 24 },
   
-  statsCard: { paddingVertical: 24, paddingHorizontal: 14, borderRadius: NB.r.xl, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, marginBottom: 24 },
+  statsCard: { paddingVertical: 24, paddingHorizontal: 14, borderRadius: NB.r.xl, backgroundColor: NB.surface, marginBottom: 24, ...NB.shadow.md },
   statRow: { flexDirection: "row", alignItems: "center" },
   statItem: { flex: 1, alignItems: "center" },
   statValue: { fontFamily: NB.font, fontSize: 36, lineHeight: 44, fontWeight: "800", color: NB.primary },
@@ -500,30 +504,30 @@ const styles = StyleSheet.create({
   statDivider: { width: 1, height: 44, backgroundColor: NB.line },
 
   sectionHeader: { fontFamily: NB.font, fontSize: 24, fontWeight: "800", color: NB.text, marginBottom: 16 },
-  logCard: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.md, borderWidth: 1, borderColor: NB.line, marginBottom: 12 },
+  logCard: { backgroundColor: NB.surface, padding: 18, borderRadius: NB.r.md, marginBottom: 12, ...NB.shadow.md },
   logHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
   logDate: { fontFamily: NB.font, fontSize: 16, fontWeight: "700", color: NB.text },
-  logMood: { fontSize: 14 },
+  logMood: { fontFamily: NB.body, fontSize: 14 },
   logBody: { flexDirection: "row", gap: 16, marginBottom: 8 },
   logStat: { flexDirection: "row", alignItems: "center", gap: 6 },
   logStatText: { fontFamily: NB.font, fontSize: 15, color: NB.textDim },
   logNotes: { fontFamily: NB.font, fontSize: 14, color: NB.textMute, fontStyle: "italic", marginTop: 8 },
   
   nextButton: { minHeight: 52, justifyContent: "center", backgroundColor: NB.primaryDim, borderRadius: NB.r.pill, alignItems: "center", marginTop: 12, borderWidth: 1, borderColor: NB.primaryLine },
-  nextButtonText: { color: NB.primary, fontWeight: "700", fontSize: 16 },
+  nextButtonText: { fontFamily: NB.font, color: NB.primary, fontWeight: "700", fontSize: 16 },
   
   // Family view specific styles
   summaryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   summaryItem: { width: "30%", alignItems: "center", marginBottom: 16 },
-  summaryValue: { fontSize: 22, fontWeight: "800", color: NB.text, marginTop: 4 },
-  summaryLabel: { fontSize: 13, color: NB.textMute, textAlign: "center", marginTop: 2 },
-  pageText: { fontSize: 13, color: NB.textMute, fontWeight: "600" },
+  summaryValue: { fontFamily: NB.font, fontSize: 22, fontWeight: "800", color: NB.text, marginTop: 4 },
+  summaryLabel: { fontFamily: NB.body, fontSize: 13, color: NB.textMute, textAlign: "center", marginTop: 2 },
+  pageText: { fontFamily: NB.font, fontSize: 13, color: NB.textMute, fontWeight: "600" },
   paginationControls: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 16, paddingHorizontal: 16 },
   pageButton: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 48, paddingHorizontal: 14, backgroundColor: NB.primaryDim, borderRadius: NB.r.pill },
   pageButtonDisabled: { backgroundColor: NB.bg2 },
   pageButtonText: { color: NB.primary, fontWeight: "600" },
   activityBadges: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: NB.line },
-  activityBadge: { backgroundColor: NB.bg2, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, fontSize: 13, color: NB.textDim, fontWeight: "500", overflow: "hidden" },
+  activityBadge: { fontFamily: NB.body, backgroundColor: NB.bg2, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, fontSize: 13, color: NB.textDim, fontWeight: "500", overflow: "hidden" },
 });
 
 const familyStyles = StyleSheet.create({
@@ -533,10 +537,7 @@ const familyStyles = StyleSheet.create({
     backgroundColor: NB.surface,
     borderRadius: NB.r.pill,
     padding: 4,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
+    marginBottom: 24, ...NB.shadow.md },
   tab: {
     flex: 1,
     flexDirection: 'row',
@@ -551,7 +552,7 @@ const familyStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: NB.primaryLine,
   },
-  tabText: {
+  tabText: { fontFamily: NB.font,
     fontSize: 15,
     fontWeight: '600',
     color: NB.textMute,
@@ -574,12 +575,12 @@ const familyStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  xpLabel: {
+  xpLabel: { fontFamily: NB.body,
     fontSize: 12,
     color: NB.textMute,
     fontWeight: '500',
   },
-  xpValue: {
+  xpValue: { fontFamily: NB.font,
     fontSize: 22,
     fontWeight: '800',
     color: NB.amber,
@@ -590,7 +591,7 @@ const familyStyles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 12,
   },
-  xpBadgeText: {
+  xpBadgeText: { fontFamily: NB.font,
     color: NB.amber,
     fontWeight: '800',
     fontSize: 14,
@@ -616,13 +617,13 @@ const familyStyles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  summaryBoxValue: {
+  summaryBoxValue: { fontFamily: NB.font,
     fontSize: 24,
     fontWeight: '800',
     color: NB.text,
     marginBottom: 2,
   },
-  summaryBoxLabel: {
+  summaryBoxLabel: { fontFamily: NB.body,
     fontSize: 12,
     color: NB.textDim,
     fontWeight: '500',
@@ -634,7 +635,7 @@ const familyStyles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 40,
   },
-  emptyText: {
+  emptyText: { fontFamily: NB.body,
     marginTop: 12,
     color: NB.textMute,
     fontSize: 14,
@@ -646,21 +647,18 @@ const familyStyles = StyleSheet.create({
     borderRadius: NB.r.lg,
     padding: 20,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: NB.line,
-    alignItems: 'center',
-  },
+    alignItems: 'center', ...NB.shadow.md },
   trendHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginBottom: 6,
   },
-  trendStatus: {
+  trendStatus: { fontFamily: NB.font,
     fontSize: 20,
     fontWeight: '800',
   },
-  trendSubtext: {
+  trendSubtext: { fontFamily: NB.body,
     fontSize: 12,
     color: NB.textMute,
   },
@@ -670,11 +668,8 @@ const familyStyles = StyleSheet.create({
     backgroundColor: NB.surface,
     borderRadius: NB.r.lg,
     padding: 20,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  chartTitle: {
+    marginBottom: 16, ...NB.shadow.md },
+  chartTitle: { fontFamily: NB.font,
     fontSize: 15,
     fontWeight: '700',
     color: NB.text,
@@ -689,7 +684,7 @@ const familyStyles = StyleSheet.create({
     justifyContent: 'space-between',
     zIndex: 1,
   },
-  yLabel: {
+  yLabel: { fontFamily: NB.body,
     fontSize: 11,
     color: NB.textMute,
     textAlign: 'right',
@@ -710,7 +705,7 @@ const familyStyles = StyleSheet.create({
     width: 28,
     height: '100%',
   },
-  barTopValue: {
+  barTopValue: { fontFamily: NB.font,
     fontSize: 11,
     fontWeight: '700',
     color: NB.textDim,
@@ -721,7 +716,7 @@ const familyStyles = StyleSheet.create({
     borderRadius: 4,
     minHeight: 4,
   },
-  barBottomLabel: {
+  barBottomLabel: { fontFamily: NB.body,
     fontSize: 11,
     color: NB.textMute,
     marginTop: 4,
@@ -738,7 +733,7 @@ const familyStyles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
   },
-  legendText: {
+  legendText: { fontFamily: NB.body,
     fontSize: 12,
     color: NB.textMute,
   },
@@ -755,12 +750,12 @@ const familyStyles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  xpSummaryLabel: {
+  xpSummaryLabel: { fontFamily: NB.body,
     fontSize: 12,
     color: NB.text,
     opacity: 0.9,
   },
-  xpSummaryValue: {
+  xpSummaryValue: { fontFamily: NB.font,
     fontSize: 24,
     fontWeight: '800',
     color: NB.text,
@@ -777,7 +772,7 @@ const familyStyles = StyleSheet.create({
     backgroundColor: NB.surface,
     borderRadius: 4,
   },
-  xpProgressText: {
+  xpProgressText: { fontFamily: NB.body,
     fontSize: 12,
     color: NB.text,
     opacity: 0.9,
@@ -789,20 +784,17 @@ const familyStyles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: NB.surface,
     borderRadius: 20,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
+    padding: 18, ...NB.shadow.md },
   quickStatItem: {
     flex: 1,
     alignItems: 'center',
   },
-  quickStatValue: {
+  quickStatValue: { fontFamily: NB.font,
     fontSize: 20,
     fontWeight: '800',
     color: NB.text,
   },
-  quickStatLabel: {
+  quickStatLabel: { fontFamily: NB.font,
     fontSize: 12,
     color: NB.textMute,
     fontWeight: '600',

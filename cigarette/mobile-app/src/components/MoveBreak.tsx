@@ -4,6 +4,7 @@ import { View, Text, Pressable, StyleSheet, Animated, Easing } from "react-nativ
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 import { Feather } from "@expo/vector-icons";
 import ReadyGate from "@/components/ReadyGate";
+import { useReducedMotion } from "@/components/BreathRing";
 
 /**
  * A guided 4-minute movement break. Even 5 minutes of light or seated isometric exercise lowers
@@ -77,9 +78,10 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
   const [running, setRunning] = useState(true);
   const { idx, left, done, ready } = pos;
   const pulse = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!ready || done) return;
+    if (!ready || done || reduced) return; // reduced motion: the ring stays still, the timer still runs
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
@@ -88,7 +90,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
     );
     loop.start();
     return () => loop.stop();
-  }, [pulse, ready, done]);
+  }, [pulse, ready, done, reduced]);
 
   useEffect(() => {
     if (!running || done || !ready) return;
@@ -121,11 +123,11 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
     return (
       <View style={styles.center}>
         <View style={styles.doneBadge}>
-          <Feather name="check" size={44} color={NB.text} />
+          <Feather name="check" size={44} color={NB.onPrimary} />
         </View>
         <Text style={styles.doneTitle}>ครบทุกท่าแล้ว</Text>
         <Text style={styles.doneText}>ร่างกายได้ขยับ หัวใจเต้นแรงขึ้นเล็กน้อย ความอยากมักเบาลงหลังออกกำลังกายสั้นๆ แบบนี้</Text>
-        <Pressable style={styles.primary} onPress={onDone} accessibilityRole="button">
+        <Pressable style={({ pressed }) => [styles.primary, pressed && { transform: [{ scale: 0.97 }] }]} onPress={onDone} accessibilityRole="button">
           <Text style={styles.primaryText}>ไปดูว่าความอยากเหลือเท่าไหร่</Text>
         </Pressable>
       </View>
@@ -200,7 +202,7 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
           <Text style={styles.ghostText}>ท่าถัดไป</Text>
         </Pressable>
       </View>
-      <Pressable onPress={onDone} style={{ marginTop: 14, padding: 8 }} accessibilityRole="button">
+      <Pressable onPress={onDone} style={{ marginTop: 10, minHeight: 48, justifyContent: "center", paddingHorizontal: 16 }} accessibilityRole="button">
         <Text style={styles.link}>พอแล้ว ไปต่อ</Text>
       </Pressable>
     </View>
@@ -209,12 +211,12 @@ export default function MoveBreak({ onDone }: { onDone: () => void }) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
-  step: { color: NB.textDim, fontSize: 14, fontWeight: "600" },
+  step: { fontFamily: NB.font, color: NB.textDim, fontSize: 14, fontWeight: "600" },
   ringInner: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
-  seconds: { color: NB.text, fontSize: 54, fontWeight: "800", marginTop: 2 },
-  secLabel: { color: NB.textDim, fontSize: 13, marginTop: -6 },
-  moveName: { color: NB.text, fontSize: 24, fontWeight: "800", textAlign: "center" },
-  moveHow: { color: NB.textDim, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 8, maxWidth: 340 },
+  seconds: { fontFamily: NB.font, color: NB.text, fontSize: 54, fontWeight: "800", marginTop: 2 },
+  secLabel: { fontFamily: NB.body, color: NB.textDim, fontSize: 13, marginTop: -6 },
+  moveName: { fontFamily: NB.font, color: NB.text, fontSize: 24, fontWeight: "800", textAlign: "center" },
+  moveHow: { fontFamily: NB.body, color: NB.textDim, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 8, maxWidth: 340 },
   dots: { flexDirection: "row", gap: 8, marginTop: 22 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: NB.surfaceHi },
   dotDone: { backgroundColor: NB.primary },
@@ -224,15 +226,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 18,
-    paddingVertical: 11,
+    paddingHorizontal: 20,
+    minHeight: 48,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: NB.lineStrong,
     backgroundColor: NB.surface,
+    ...NB.shadow.sm,
   },
-  ghostText: { color: NB.text, fontWeight: "700", fontSize: 14 },
-  link: { color: NB.textDim, fontSize: 14, textDecorationLine: "underline" },
+  ghostText: { fontFamily: NB.font, color: NB.text, fontWeight: "700", fontSize: 16 },
+  link: { fontFamily: NB.body, color: NB.textDim, fontSize: 14, textDecorationLine: "underline" },
   doneBadge: {
     width: 88,
     height: 88,
@@ -242,8 +243,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 18,
   },
-  doneTitle: { color: NB.text, fontSize: 26, fontWeight: "800" },
-  doneText: { color: NB.textDim, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 10, marginBottom: 26 },
-  primary: { backgroundColor: NB.primary, paddingHorizontal: 26, paddingVertical: 15, borderRadius: 999 },
-  primaryText: { color: NB.onPrimary, fontSize: 16, fontWeight: "800" },
+  doneTitle: { fontFamily: NB.font, color: NB.text, fontSize: 26, fontWeight: "800" },
+  doneText: { fontFamily: NB.body, color: NB.textDim, fontSize: 15, lineHeight: 22, textAlign: "center", marginTop: 10, marginBottom: 26 },
+  primary: { backgroundColor: NB.primary, paddingHorizontal: 28, minHeight: 56, justifyContent: "center", borderRadius: 999, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.32 },
+  primaryText: { fontFamily: NB.font, color: NB.onPrimary, fontSize: 16, fontWeight: "800" },
 });

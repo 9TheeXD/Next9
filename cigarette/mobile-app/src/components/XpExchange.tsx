@@ -37,7 +37,7 @@ export default function XpExchange() {
       <Pressable style={styles.head} onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
         <Feather name="repeat" size={18} color={NB.primary} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>แลกเหรียญ ⇄ XP</Text>
+          <Text style={styles.title}>แลกเหรียญกับ XP</Text>
           <Text style={styles.sub}>
             มี {coins.toLocaleString()} เหรียญ · {xp.toLocaleString()} XP
           </Text>
@@ -74,17 +74,17 @@ export default function XpExchange() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 16, borderWidth: 1, borderColor: NB.line },
+  card: { backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 16, ...NB.shadow.md },
   head: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
-  title: { fontFamily: NB.font, fontSize: 16, fontWeight: "800", color: NB.text },
-  sub: { fontFamily: NB.font, fontSize: 13, color: NB.textMute, marginTop: 2 },
-  rate: { fontFamily: NB.font, fontSize: 13, color: NB.textDim },
+  title: { fontFamily: NB.font, fontSize: 17, fontWeight: "800", color: NB.text },
+  sub: { fontFamily: NB.body, fontSize: 14, color: NB.textDim, marginTop: 2 },
+  rate: { fontFamily: NB.body, fontSize: 14, color: NB.textDim },
   row: { flexDirection: "row", gap: 8 },
   btn: { flex: 1, borderRadius: NB.r.md, paddingVertical: 12, alignItems: "center", minHeight: 52 },
-  buy: { backgroundColor: NB.primaryDim, borderWidth: 1, borderColor: NB.primaryLine },
-  sell: { backgroundColor: NB.amberDim, borderWidth: 1, borderColor: "rgba(255,179,71,0.35)" },
+  buy: { backgroundColor: NB.primaryDim },
+  sell: { backgroundColor: NB.amberDim },
   btnTop: { fontFamily: NB.font, fontSize: 15, fontWeight: "800", color: NB.primary },
   btnSub: { fontFamily: NB.font, fontSize: 12, color: NB.textDim, marginTop: 2 },
   note: { fontFamily: NB.font, fontSize: 14, fontWeight: "700", color: NB.primary, textAlign: "center" },
-  hint: { fontFamily: NB.font, fontSize: 12, color: NB.textMute, textAlign: "center" },
+  hint: { fontFamily: NB.body, fontSize: 13, color: NB.textMute, textAlign: "center" },
 });

@@ -25,6 +25,10 @@ import type { APIResponse, UserProfile } from "@/types";
 import QRCode from "react-native-qrcode-svg";
 import LineSettings from "@/components/LineSettings";
 import { NB } from "@/constants/theme";
+import { LinearGradient } from "expo-linear-gradient";
+import { SkyBackground, Rise, webData } from "@/components/Sky";
+
+const LINE_GREEN = "#06C755"; // LINE's own brand green, kept so the LINE row is recognisable
 
 interface Badge {
   id: string;
@@ -149,34 +153,34 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SkyBackground />
       <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
-        
       >
-        <View pointerEvents="none" style={styles.glow} />
-        <View style={styles.header}>
+        <View style={styles.column}>
+        <Rise i={0} style={styles.header}>
           <Text style={styles.title}>โปรไฟล์</Text>
-        </View>
+        </Rise>
 
-        {/* User card */}
-        <View style={styles.userCard}>
-          <View style={styles.avatarRing}>
-            <View style={styles.avatar}>
-              <Feather name="wind" size={30} color={NB.primary} />
-            </View>
+        {/* User card: the screen's one blue lead card */}
+        <Rise i={1} style={styles.userCard}>
+          <LinearGradient colors={[NB.primaryDeep, NB.primary, NB.primarySoft]} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 1.6, y: 1.6 }} style={StyleSheet.absoluteFill} />
+          <View style={styles.leadSun} pointerEvents="none" />
+          <View style={styles.avatar}>
+            <Feather name="wind" size={30} color={NB.primary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.userEmail}>{user?.role === "SMOKER" ? "รหัสประจำตัวผู้สูบ" : "รหัสประจำตัว"}</Text>
             <Text style={styles.userName}>{user?.displayId}</Text>
             <Text style={styles.memberSince}>เป็นสมาชิกตั้งแต่ {memberSince}</Text>
           </View>
-        </View>
+        </Rise>
 
         {user?.role === "SMOKER" && (
           <>
             {/* Stats */}
-            <View style={styles.statsCard}>
+            <Rise i={2} style={styles.statsCard}>
               <View style={styles.statRow}>
                 <View style={styles.statItem}>
                   <Text style={styles.statValue}>{currentStreak}</Text>
@@ -193,29 +197,31 @@ export default function ProfileScreen() {
                   <Text style={styles.statLabel}>วันที่บันทึกทั้งหมด</Text>
                 </View>
               </View>
-            </View>
+            </Rise>
 
             {/* Badges Section */}
-            <Pressable 
-              style={[styles.settingsCard, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}
-              onPress={() => { playClick(); router.push('/badges'); }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: NB.amberDim, justifyContent: 'center', alignItems: 'center' }}>
-                  <Feather name="award" size={20} color={NB.amber} />
+            <Rise i={3}>
+              <Pressable
+                style={({ pressed }) => [styles.linkCard, pressed && styles.pressed]}
+                onPress={() => { playClick(); router.push('/badges'); }}
+                accessibilityRole="button"
+                {...webData({ nbPress: "1" })}
+              >
+                <View style={styles.badgeIconCircle}>
+                  <Feather name="award" size={22} color={NB.onAmber} />
                 </View>
-                <View>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: NB.text }}>เหรียญตราและภารกิจ</Text>
-                  <Text style={{ fontSize: 14, color: NB.textMute, marginTop: 2 }}>ดูความสำเร็จและภารกิจของคุณ</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.linkTitle}>เหรียญตราและภารกิจ</Text>
+                  <Text style={styles.linkSub}>ดูความสำเร็จและภารกิจของคุณ</Text>
                 </View>
-              </View>
-              <Feather name="chevron-right" size={20} color={NB.textMute} />
-            </Pressable>
+                <Feather name="chevron-right" size={20} color={NB.textMute} />
+              </Pressable>
+            </Rise>
           </>
         )}
 
         {user?.role === "SMOKER" && (
-          <View style={styles.settingsCard}>
+          <Rise i={4} style={styles.settingsCard}>
             <Text style={styles.settingsTitle}>การตั้งค่าการสูบบุหรี่</Text>
             <View style={styles.settingRow}>
               <Text style={styles.settingLabel}>จำนวนบุหรี่/วัน (พื้นฐาน)</Text>
@@ -231,7 +237,7 @@ export default function ProfileScreen() {
                 <Text style={styles.settingValue}>{user?.cigarettesPerDay ?? "–"}</Text>
               )}
             </View>
-            <View style={styles.settingRow}>
+            <View style={[styles.settingRow, styles.settingRowLine]}>
               <Text style={styles.settingLabel}>ราคา/ซอง (บาท)</Text>
               {editing ? (
                 <TextInput
@@ -247,12 +253,12 @@ export default function ProfileScreen() {
                 </Text>
               )}
             </View>
-          </View>
+          </Rise>
         )}
 
         {/* Emergency Contact setting */}
         {user?.role === "SMOKER" && (
-          <View style={styles.settingsCard}>
+          <Rise i={5} style={styles.settingsCard}>
             <Text style={styles.settingsTitle}>ติดต่อฉุกเฉิน</Text>
             <View style={styles.settingRow}>
               <Text style={styles.settingLabel}>เบอร์คนสนิท</Text>
@@ -263,6 +269,7 @@ export default function ProfileScreen() {
                   onChangeText={setEmergencyContact}
                   keyboardType="phone-pad"
                   placeholder="เช่น 0812345678"
+                  placeholderTextColor={NB.textMute}
                   accessibilityLabel="Emergency contact"
                 />
               ) : (
@@ -271,61 +278,66 @@ export default function ProfileScreen() {
                 </Text>
               )}
             </View>
-          </View>
+          </Rise>
         )}
 
         {/* QR Code Section */}
-        <View style={[styles.settingsCard, user?.role === "EXPLORER" && { display: "none" }]}>
+        <Rise i={6} style={[styles.settingsCard, user?.role === "EXPLORER" && { display: "none" }]}>
           <Text style={styles.settingsTitle}>สแกนเพื่อติดตาม</Text>
-          <Text style={{ fontSize: 13, color: NB.textMute, marginBottom: 16, textAlign: 'center' }}>
+          <Text style={styles.qrNote}>
             {user?.role === "FAMILY" 
               ? "ให้ผู้สูบสแกน QR Code นี้เพื่อเพิ่มคุณเป็นผู้ติดตาม"
               : "ให้ผู้ติดตามสแกน QR Code นี้เพื่อเพิ่มคุณ"}
           </Text>
-          <View style={{ alignItems: 'center', backgroundColor: NB.text, padding: 16, borderRadius: NB.r.md }}>
+          <View style={styles.qrFrame}>
             <QRCode 
               value={`${typeof window !== "undefined" && window.location?.origin?.startsWith("http") ? window.location.origin : process.env.EXPO_PUBLIC_APP_URL || "https://app-ciga-next9.vercel.app"}/?target=${user?.displayId}`}
-              size={150}
+              size={168}
+              color={NB.text}
+              backgroundColor={NB.surface}
             />
           </View>
-        </View>
+        </Rise>
 
+        <Rise i={7}>
         {user?.role !== "EXPLORER" && <LineSettings />}
 
         {/* LINE OA Contact */}
         <Pressable
-          style={styles.lineOaButton}
+          style={({ pressed }) => [styles.linkCard, pressed && styles.pressed]}
           onPress={() => {
             playClick();
             Linking.openURL('https://lin.ee/xwrSHNg');
           }}
+          accessibilityRole="link"
+          {...webData({ nbPress: "1" })}
         >
           <View style={styles.lineIconCircle}>
-            <Feather name="message-circle" size={20} color={NB.text} />
+            <Feather name="message-circle" size={20} color={NB.onPrimary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.lineOaText}>คุยกับเจ้าหน้าที่ช่วยเหลือ</Text>
-            <Text style={styles.lineOaSubText}>ผ่าน LINE Official Account</Text>
+            <Text style={styles.linkTitle}>คุยกับเจ้าหน้าที่ช่วยเหลือ</Text>
+            <Text style={styles.linkSub}>ผ่าน LINE Official Account</Text>
           </View>
-          <Feather name="external-link" size={16} color="#06C755" />
+          <Feather name="external-link" size={18} color={NB.textMute} />
         </Pressable>
 
         {/* Action buttons */}
         {editing ? (
           <View style={styles.editActions}>
             <Pressable
-              style={[styles.actionButton, styles.saveButton]}
+              style={({ pressed }) => [styles.actionButton, styles.saveButton, pressed && styles.pressed]}
               onPress={() => { playClick(); handleSave(); }}
               disabled={saving}
             >
               {saving ? (
-                <ActivityIndicator color="#fff" size="small" />
+                <ActivityIndicator color={NB.onPrimary} size="small" />
               ) : (
                 <Text style={styles.saveButtonText}>บันทึกการเปลี่ยนแปลง</Text>
               )}
             </Pressable>
             <Pressable
-              style={[styles.actionButton, styles.cancelButton]}
+              style={({ pressed }) => [styles.actionButton, styles.cancelButton, pressed && styles.pressed]}
               onPress={() => {
                 playClick();
                 setEditing(false);
@@ -339,7 +351,7 @@ export default function ProfileScreen() {
           </View>
         ) : (
           <Pressable
-            style={[styles.actionButton, styles.editButton, { flexDirection: "row", justifyContent: "center", gap: 8 }]}
+            style={({ pressed }) => [styles.actionButton, styles.editButton, pressed && styles.pressed]}
             onPress={() => {
               playClick();
               setCigarettesPerDay(user?.cigarettesPerDay?.toString() ?? "");
@@ -353,9 +365,12 @@ export default function ProfileScreen() {
           </Pressable>
         )}
 
-        <Pressable style={[styles.actionButton, styles.logoutButton]} onPress={() => { playClick(); handleLogout(); }}>
+        <Pressable style={({ pressed }) => [styles.actionButton, styles.logoutButton, pressed && styles.pressed]} onPress={() => { playClick(); handleLogout(); }} accessibilityRole="button">
+          <Feather name="log-out" size={18} color={NB.danger} />
           <Text style={styles.logoutButtonText}>ออกจากระบบ</Text>
         </Pressable>
+        </Rise>
+        </View>
       </ScrollView>
 
       {/* Badge detail modal */}
@@ -401,12 +416,13 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: NB.bg },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
   scroll: { flex: 1 },
-  scrollContent: { padding: 24, paddingBottom: 40 },
-  glow: { position: "absolute", top: -160, left: -120, width: 380, height: 380, borderRadius: 190, backgroundColor: NB.primaryDim, opacity: 0.45 },
-  header: { marginBottom: 20, marginTop: 8 },
-  title: { fontSize: 36, fontWeight: "800", color: NB.text, letterSpacing: -0.5 },
+  scrollContent: { paddingHorizontal: 24, paddingBottom: 140, alignItems: "center" },
+  column: { width: "100%", maxWidth: 560 },
+  pressed: { transform: [{ scale: 0.97 }] },
+  header: { paddingTop: 28, marginBottom: 18 },
+  title: { fontFamily: NB.font, fontSize: 32, lineHeight: 42, fontWeight: "800", color: NB.text },
 
   userCard: {
     flexDirection: "row",
@@ -414,185 +430,72 @@ const styles = StyleSheet.create({
     gap: 18,
     padding: 22,
     borderRadius: NB.r.xl,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
+    overflow: "hidden",
     marginBottom: 16,
+    ...NB.shadow.lg,
+    shadowColor: NB.primary,
+    shadowOpacity: 0.32,
   },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: NB.surfaceHi,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarRing: { width: 84, height: 84, borderRadius: 42, borderWidth: 1, borderColor: NB.primaryLine, backgroundColor: NB.primaryDim, alignItems: "center", justifyContent: "center" },
-  userName: { fontSize: 34, fontWeight: "800", color: NB.primary, letterSpacing: 2 },
-  userEmail: { fontSize: 14, color: NB.textDim },
-  memberSince: { fontSize: 13, color: NB.textMute, marginTop: 2 },
-  editContainer: { width: "100%", marginTop: 8 },
+  leadSun: { position: "absolute", width: 180, height: 180, borderRadius: 90, right: -60, top: -80, backgroundColor: NB.glass, opacity: 0.22 },
+  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: NB.surface, alignItems: "center", justifyContent: "center", ...NB.shadow.md },
+  userEmail: { fontFamily: NB.body, fontSize: 15, color: NB.onPrimary },
+  userName: { fontFamily: NB.font, fontSize: 36, lineHeight: 46, fontWeight: "800", color: NB.onPrimary },
+  memberSince: { fontFamily: NB.body, fontSize: 14, color: NB.onPrimary },
 
-  statsCard: {
-    padding: 20,
-    borderRadius: NB.r.xl,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-    marginBottom: 16,
-  },
-  statRow: { flexDirection: "row", alignItems: "center" },
-  statItem: { flex: 1, alignItems: "center" },
-  statValue: { fontSize: 34, fontWeight: "800", color: NB.amber },
-  statLabel: { fontSize: 13, color: NB.textDim, marginTop: 2, textAlign: "center" },
-  statDivider: { width: 1, height: 40, backgroundColor: NB.line },
+  statsCard: { paddingVertical: 18, paddingHorizontal: 8, borderRadius: NB.r.lg, backgroundColor: NB.surface, marginBottom: 16, ...NB.shadow.md },
+  statRow: { flexDirection: "row", alignItems: "flex-start" },
+  statItem: { flex: 1, alignItems: "center", paddingHorizontal: 4 },
+  statValue: { fontFamily: NB.font, fontSize: 32, lineHeight: 42, fontWeight: "800", color: NB.amber },
+  statLabel: { fontFamily: NB.body, fontSize: 14, lineHeight: 20, color: NB.textDim, textAlign: "center" },
+  statDivider: { width: 1, alignSelf: "stretch", backgroundColor: NB.line },
 
-  settingsCard: {
-    padding: 20,
-    borderRadius: NB.r.xl,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-    marginBottom: 16,
-  },
-  settingsTitle: { fontSize: 20, fontWeight: "800", color: NB.text, marginBottom: 12 },
-  settingRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 8,
-  },
-  settingLabel: { fontSize: 15, color: NB.textDim, flex: 1, paddingRight: 12 },
-  settingValue: { fontSize: 16, fontWeight: "700", color: NB.text },
+  linkCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 18, minHeight: 80, borderRadius: NB.r.lg, backgroundColor: NB.surface, marginBottom: 16, ...NB.shadow.md },
+  badgeIconCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.amber, justifyContent: "center", alignItems: "center" },
+  linkTitle: { fontFamily: NB.font, fontSize: 17, lineHeight: 25, fontWeight: "700", color: NB.text },
+  linkSub: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, marginTop: 1 },
+
+  settingsCard: { padding: 20, borderRadius: NB.r.lg, backgroundColor: NB.surface, marginBottom: 16, ...NB.shadow.md },
+  settingsTitle: { fontFamily: NB.font, fontSize: 19, lineHeight: 27, fontWeight: "800", color: NB.text, marginBottom: 6 },
+  settingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 52, paddingVertical: 6 },
+  settingRowLine: { borderTopWidth: 1, borderTopColor: NB.line },
+  settingLabel: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, flex: 1, paddingRight: 12 },
+  settingValue: { fontFamily: NB.font, fontSize: 17, fontWeight: "700", color: NB.text },
   settingInput: {
-    borderRadius: 10,
+    fontFamily: NB.body,
+    borderRadius: NB.r.sm,
     backgroundColor: NB.bg,
     borderWidth: 1,
-    borderColor: NB.line,
+    borderColor: NB.lineStrong,
     paddingHorizontal: 12,
-    paddingVertical: 10,
     minHeight: 48,
     fontSize: 16,
     color: NB.text,
-    width: 120,
+    width: 140,
     textAlign: "right",
   },
-
-  input: {
-    borderRadius: 14,
-    backgroundColor: NB.bg,
-    borderWidth: 1,
-    borderColor: NB.line,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: NB.text,
-  },
+  qrNote: { fontFamily: NB.body, fontSize: 15, lineHeight: 22, color: NB.textDim, marginBottom: 16 },
+  qrFrame: { alignSelf: "center", backgroundColor: NB.surface, padding: 14, borderRadius: NB.r.md, borderWidth: 1, borderColor: NB.line },
 
   editActions: { flexDirection: "row", gap: 12, marginBottom: 12 },
-  actionButton: { minHeight: 52, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center" },
-  editButton: { backgroundColor: "rgba(94,224,193,0.15)", borderWidth: 1, borderColor: "rgba(94,224,193,0.3)" },
-  editButtonText: { fontSize: 16, fontWeight: "700", color: NB.primary },
-  saveButton: { flex: 1, backgroundColor: NB.primary },
-  saveButtonText: { fontSize: 16, fontWeight: "800", color: NB.onPrimary },
-  cancelButton: { flex: 1, backgroundColor: NB.bg },
-  cancelButtonText: { fontSize: 16, fontWeight: "700", color: NB.textDim },
-  logoutButton: {
-    backgroundColor: "rgba(255,122,107,0.1)",
-    borderWidth: 1,
-    borderColor: "rgba(255,122,107,0.25)",
-    marginTop: 4,
-  },
+  actionButton: { minHeight: 56, flexDirection: "row", gap: 8, justifyContent: "center", borderRadius: NB.r.pill, alignItems: "center", marginBottom: 12 },
+  editButton: { backgroundColor: NB.surface, ...NB.shadow.sm },
+  editButtonText: { fontFamily: NB.font, fontSize: 17, fontWeight: "700", color: NB.primary },
+  saveButton: { flex: 1, backgroundColor: NB.primary, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  saveButtonText: { fontFamily: NB.font, fontSize: 17, fontWeight: "800", color: NB.onPrimary },
+  cancelButton: { flex: 1, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong },
+  cancelButtonText: { fontFamily: NB.font, fontSize: 17, fontWeight: "700", color: NB.textDim },
+  logoutButton: { backgroundColor: NB.surface, ...NB.shadow.sm },
+  logoutButtonText: { fontFamily: NB.font, fontSize: 17, fontWeight: "700", color: NB.danger },
 
-  logoutButtonText: { fontSize: 16, fontWeight: "700", color: NB.danger },
-
-  progressBar: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: NB.bg,
-    marginBottom: 20,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: 3,
-    backgroundColor: NB.primaryDim,
-  },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-  },
-  badgeCard: {
-    width: "47%",
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-    alignItems: "center",
-    gap: 6,
-  },
-  badgeCardEarned: {
-    backgroundColor: "rgba(143,211,255,0.08)",
-    borderColor: "rgba(143,211,255,0.2)",
-  },
-  badgeIcon: { alignItems: "center", justifyContent: "center" },
-  badgeIconLocked: { opacity: 0.3 },
-  badgeName: { fontSize: 14, fontWeight: "700", color: NB.text, textAlign: "center" },
-  badgeNameLocked: { color: NB.textDim },
-  
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: NB.scrim,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 32,
-  },
-  modalCard: {
-    width: "100%",
-    borderRadius: 24,
-    backgroundColor: NB.surface,
-    padding: 28,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
+  modalOverlay: { flex: 1, backgroundColor: NB.scrim, justifyContent: "center", alignItems: "center", padding: 32 },
+  modalCard: { width: "100%", maxWidth: 420, borderRadius: NB.r.xl, backgroundColor: NB.surface, padding: 28, alignItems: "center", ...NB.shadow.lg },
   modalIcon: { marginBottom: 12 },
-  modalName: { fontSize: 22, fontWeight: "800", color: NB.text, marginBottom: 8 },
-  modalDesc: { fontSize: 16, color: NB.textDim, textAlign: "center", lineHeight: 24 },
-  modalDivider: { height: 1, backgroundColor: "rgba(244,238,226,0.06)", width: "100%", marginVertical: 16 },
-  modalCriteria: { fontSize: 13, color: NB.primary, fontWeight: "600" },
-  modalCategory: { fontSize: 13, color: NB.textMute, marginTop: 4 },
-  modalClose: { marginTop: 20, minHeight: 48, justifyContent: "center", paddingHorizontal: 32, borderRadius: NB.r.pill, backgroundColor: "rgba(244,238,226,0.06)" },
-  modalCloseText: { fontSize: 16, fontWeight: "600", color: NB.text },
-  lineOaButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: "rgba(6, 199, 85, 0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(6, 199, 85, 0.2)",
-    marginBottom: 20,
-  },
-  lineIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#06C755",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  lineOaText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: NB.text,
-  },
-  lineOaSubText: {
-    fontSize: 14,
-    color: NB.textMute,
-    marginTop: 2,
-  },
+  modalName: { fontFamily: NB.font, fontSize: 22, lineHeight: 30, fontWeight: "800", color: NB.text, marginBottom: 8 },
+  modalDesc: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, textAlign: "center", lineHeight: 25 },
+  modalDivider: { height: 1, backgroundColor: NB.line, width: "100%", marginVertical: 16 },
+  modalCriteria: { fontFamily: NB.font, fontSize: 15, color: NB.primary, fontWeight: "600" },
+  modalCategory: { fontFamily: NB.body, fontSize: 14, color: NB.textMute, marginTop: 4 },
+  modalClose: { marginTop: 20, minHeight: 48, justifyContent: "center", paddingHorizontal: 32, borderRadius: NB.r.pill, backgroundColor: NB.primaryDim },
+  modalCloseText: { fontFamily: NB.font, fontSize: 16, fontWeight: "700", color: NB.primary },
+  lineIconCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: LINE_GREEN, justifyContent: "center", alignItems: "center" },
 });

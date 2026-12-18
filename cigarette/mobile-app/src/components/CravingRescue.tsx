@@ -4,6 +4,7 @@ import { View, Text, Pressable, StyleSheet, ScrollView, Linking, TextInput } fro
 import { Feather } from "@expo/vector-icons";
 import Svg, { Path, Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 import { useRouter } from "expo-router";
+import { SkyBackground, Rise } from "@/components/Sky";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGamification } from "@/contexts/GamificationContext";
 import { useAlert } from "@/contexts/AlertContext";
@@ -28,7 +29,8 @@ type Step = "rate" | "tools" | "game" | "move" | "reasons" | "talk" | "after" | 
 const WAVE_SECONDS = 300;
 
 function strengthColor(n: number) {
-  const stops = [NB.primary, "#B5E86A", NB.amber, "#FF9A5C", NB.danger];
+  // All text-safe hues (white text on the filled dot, coloured numerals on white); no red+green pair.
+  const stops = [NB.primary, NB.sky, NB.amber, NB.danger, NB.danger];
   return stops[Math.min(4, Math.floor((n - 1) / 2))];
 }
 
@@ -114,6 +116,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
 
   return (
     <View style={[styles.root, { backgroundColor: NB.bg }]}>
+      <SkyBackground variant="calm" />
       <View style={styles.top}>
         <Pressable onPress={close} style={styles.close} accessibilityRole="button" accessibilityLabel="ปิด">
           <Feather name="x" size={22} color={NB.text} />
@@ -133,8 +136,9 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
         <SlipRecovery presetTrigger={trigger} onDone={onClose} />
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <View style={styles.column}>
           {step === "rate" && (
-            <View>
+            <Rise i={0}>
               <Text style={styles.h1}>ตอนนี้อยากสูบแค่ไหน?</Text>
               <Text style={styles.lead}>ความอยากเหมือนคลื่น มันจะขึ้นสูงสุดแล้วค่อยๆ ลดลงเองภายในไม่กี่นาที เราจะช่วยให้คุณผ่านช่วงนี้ไป</Text>
               <Scale value={before} onChange={setBefore} />
@@ -160,9 +164,9 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
                 accessibilityRole="button"
               >
                 <Text style={styles.primaryText}>ไปต่อ</Text>
-                <Feather name="arrow-right" size={18} color={NB.text} />
+                <Feather name="arrow-right" size={18} color={NB.onPrimary} />
               </Pressable>
-            </View>
+            </Rise>
           )}
 
           {step === "tools" && (
@@ -270,8 +274,8 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
           {step === "talk" && (
             <View>
               <Text style={styles.h1}>ไม่ต้องผ่านมันคนเดียว</Text>
-              <Pressable style={[styles.talkCard, { backgroundColor: NB.dangerDim }]} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
-                <Feather name="phone-call" size={24} color={NB.text} />
+              <Pressable style={[styles.talkCard, styles.talkLead]} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
+                <Feather name="phone-call" size={24} color={NB.danger} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.talkTitle}>โทร 1600 สายเลิกบุหรี่</Text>
                   <Text style={styles.talkSub}>โทรฟรี มีผู้เชี่ยวชาญช่วยวางแผนและให้กำลังใจ</Text>
@@ -361,6 +365,7 @@ export default function CravingRescue({ onClose }: { onClose: () => void }) {
               onDone={onClose}
             />
           )}
+          </View>
         </ScrollView>
       )}
     </View>
@@ -425,8 +430,8 @@ function UrgeWave({ seconds }: { seconds: number }) {
         </Defs>
         <Path d={`${d} L ${W} ${H} L 0 ${H} Z`} fill={NB.primaryDim} />
         <Path d={d} stroke="url(#wv)" strokeWidth={4} fill="none" strokeLinecap="round" />
-        <Circle cx={k * W} cy={f(k)} r={9} fill={NB.text} />
-        <Circle cx={k * W} cy={f(k)} r={15} fill={NB.surfaceHi} />
+        <Circle cx={k * W} cy={f(k)} r={15} fill={NB.primaryLine} />
+        <Circle cx={k * W} cy={f(k)} r={8} fill={NB.primary} />
       </Svg>
       <Text style={styles.waveSub}>
         {left > 0 ? `ความอยากส่วนใหญ่เบาลงภายในไม่กี่นาที · อีกราว ${Math.ceil(left / 60)} นาที` : "เก่งมาก คุณอยู่กับมันได้จนมันผ่านไป"}
@@ -437,16 +442,16 @@ function UrgeWave({ seconds }: { seconds: number }) {
 
 function ToolCard({ icon, color, title, desc, onPress, extra }: { icon: string; color: string; title: string; desc: string; onPress: () => void; extra?: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.tool, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.tool, pressed && { transform: [{ scale: 0.98 }] }]} accessibilityRole="button">
       <View style={styles.toolRow}>
         <View style={[styles.toolIcon, { backgroundColor: color }]}>
-          <Feather name={icon as any} size={22} color={NB.text} />
+          <Feather name={icon as any} size={22} color={NB.onPrimary} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.toolTitle}>{title}</Text>
           <Text style={styles.toolDesc}>{desc}</Text>
         </View>
-        <Feather name="chevron-right" size={20} color={NB.lineStrong} />
+        <Feather name="chevron-right" size={20} color={NB.textMute} />
       </View>
       {extra}
     </Pressable>
@@ -497,7 +502,7 @@ function Reasons({ plan, onChange, onBack }: { plan: QuitPlan | null; onChange: 
           maxLength={80}
         />
         <Pressable style={styles.addBtn} onPress={() => add(text)} accessibilityRole="button" accessibilityLabel="เพิ่มเหตุผล">
-          <Feather name="plus" size={20} color={NB.text} />
+          <Feather name="plus" size={20} color={NB.onDanger} />
         </Pressable>
       </View>
       <View style={[styles.chips, { marginTop: 12 }]}>
@@ -522,7 +527,7 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
   return (
     <View style={{ alignItems: "center" }}>
       <View style={[styles.resultBadge, { backgroundColor: dropped ? NB.primary : NB.primary }]}>
-        <Feather name={dropped ? "trending-down" : "anchor"} size={40} color={NB.text} />
+        <Feather name={dropped ? "trending-down" : "anchor"} size={40} color={NB.onPrimary} />
       </View>
       <Text style={styles.h1c}>{dropped ? "คุณผ่านมันมาได้!" : "คุณยังไม่ได้สูบ และนั่นสำคัญที่สุด"}</Text>
       <View style={styles.compare}>
@@ -550,74 +555,76 @@ function Result({ before, after, seconds, onTryMore, onSlip, onDone }: { before:
         </Pressable>
       ) : null}
       <Pressable style={styles.linkBtn} onPress={onSlip} accessibilityRole="button">
-        <Text style={[styles.link, { color: NB.dangerDim }]}>ฉันเผลอสูบไปแล้ว</Text>
+        <Text style={[styles.link, { color: NB.danger }]}>ฉันเผลอสูบไปแล้ว</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  top: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 },
-  close: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: NB.surface },
-  topTitle: { flex: 1, color: NB.textDim, fontSize: 15, fontWeight: "700", textAlign: "center" },
-  timerPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: NB.skyDim, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, minWidth: 64, justifyContent: "center" },
-  timerText: { color: NB.primary, fontWeight: "700", fontSize: 13 },
-  scroll: { padding: 22, paddingBottom: 60 },
-  h1: { color: NB.text, fontSize: 26, fontWeight: "800", lineHeight: 34, marginTop: 6 },
-  h1c: { color: NB.text, fontSize: 24, fontWeight: "800", lineHeight: 32, textAlign: "center", marginTop: 8 },
-  h2: { color: NB.text, fontSize: 19, fontWeight: "800", marginTop: 18, marginBottom: 12 },
-  h3: { color: NB.text, fontSize: 15, fontWeight: "700", marginTop: 26, marginBottom: 10 },
-  lead: { color: NB.textDim, fontSize: 15, lineHeight: 23, marginTop: 8, marginBottom: 18 },
-  leadC: { color: NB.textDim, fontSize: 15, lineHeight: 23, marginTop: 14, textAlign: "center" },
-  scaleWrap: { marginTop: 6 },
-  scale: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
-  scaleItem: { width: "18%", aspectRatio: 1, maxWidth: 58, borderRadius: 999, borderWidth: 2, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.04)" },
-  scaleText: { color: NB.text, fontSize: 18, fontWeight: "800" },
+  root: { flex: 1, overflow: "hidden" },
+  top: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 },
+  close: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: NB.surface, ...NB.shadow.sm },
+  topTitle: { fontFamily: NB.font, flex: 1, color: NB.text, fontSize: 16, fontWeight: "700", textAlign: "center" },
+  timerPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: NB.surface, paddingHorizontal: 12, minHeight: 36, borderRadius: NB.r.pill, minWidth: 72, justifyContent: "center", ...NB.shadow.sm },
+  timerText: { fontFamily: NB.font, color: NB.primary, fontWeight: "700", fontSize: 14 },
+  scroll: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 60, alignItems: "center" },
+  column: { width: "100%", maxWidth: 560 },
+  h1: { fontFamily: NB.font, color: NB.text, fontSize: 28, fontWeight: "800", lineHeight: 38, marginTop: 6 },
+  h1c: { fontFamily: NB.font, color: NB.text, fontSize: 24, fontWeight: "800", lineHeight: 34, textAlign: "center", marginTop: 12 },
+  h2: { fontFamily: NB.font, color: NB.text, fontSize: 22, lineHeight: 30, fontWeight: "700", marginTop: 26, marginBottom: 12 },
+  h3: { fontFamily: NB.font, color: NB.text, fontSize: 17, lineHeight: 25, fontWeight: "700", marginTop: 28, marginBottom: 12 },
+  lead: { fontFamily: NB.body, color: NB.textDim, fontSize: 16, lineHeight: 25, marginTop: 8, marginBottom: 20 },
+  leadC: { fontFamily: NB.body, color: NB.textDim, fontSize: 16, lineHeight: 25, marginTop: 16, textAlign: "center" },
+  scaleWrap: { marginTop: 6, padding: 16, borderRadius: NB.r.lg, backgroundColor: NB.surface, ...NB.shadow.md },
+  scale: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  scaleItem: { width: "18%", aspectRatio: 1, minWidth: 44, maxWidth: 58, borderRadius: 999, borderWidth: 2, alignItems: "center", justifyContent: "center", backgroundColor: NB.surface },
+  scaleText: { fontFamily: NB.font, color: NB.text, fontSize: 18, fontWeight: "800" },
   scaleTextOn: { color: NB.onPrimary },
-  scaleLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
-  scaleLabel: { color: NB.textMute, fontSize: 12 },
+  scaleLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: 10 },
+  scaleLabel: { fontFamily: NB.body, color: NB.textDim, fontSize: 14 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: NB.surface, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
-  chipOn: { backgroundColor: NB.textDim, borderColor: NB.textDim },
-  chipText: { color: NB.textDim, fontSize: 13, fontWeight: "600" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: NB.r.pill, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, ...NB.shadow.sm },
+  chipOn: { backgroundColor: NB.primary, borderColor: NB.primary },
+  chipText: { fontFamily: NB.font, color: NB.textDim, fontSize: 14, fontWeight: "600" },
   chipTextOn: { color: NB.onPrimary },
-  primary: { flexDirection: "row", gap: 8, backgroundColor: NB.primary, paddingVertical: 16, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: 26 },
-  primaryText: { color: NB.onPrimary, fontSize: 17, fontWeight: "800" },
-  disabled: { opacity: 0.35 },
-  secondary: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", paddingVertical: 15, borderRadius: 999, borderWidth: 1, borderColor: NB.lineStrong, marginTop: 18 },
-  secondaryText: { color: NB.text, fontSize: 16, fontWeight: "700" },
-  linkBtn: { alignSelf: "center", padding: 12, marginTop: 4 },
-  link: { color: NB.textDim, fontSize: 14, textDecorationLine: "underline" },
-  waveCard: { backgroundColor: NB.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: NB.line },
-  waveTitle: { color: NB.text, fontSize: 17, fontWeight: "800", marginBottom: 6 },
-  waveSub: { color: NB.textDim, fontSize: 13, marginTop: 6, lineHeight: 19 },
-  planCard: { backgroundColor: NB.primaryDim, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: NB.primaryDim, marginTop: 14 },
-  planLabel: { color: NB.primary, fontSize: 12, fontWeight: "800", marginBottom: 3 },
-  planText: { color: NB.text, fontSize: 16, lineHeight: 24 },
-  tool: { backgroundColor: NB.surface, borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: NB.line },
+  primary: { flexDirection: "row", gap: 8, backgroundColor: NB.primary, minHeight: 56, borderRadius: NB.r.pill, alignItems: "center", justifyContent: "center", marginTop: 28, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.32 },
+  primaryText: { fontFamily: NB.font, color: NB.onPrimary, fontSize: 17, fontWeight: "800" },
+  disabled: { opacity: 0.4 },
+  secondary: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", minHeight: 52, borderRadius: NB.r.pill, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.lineStrong, marginTop: 18 },
+  secondaryText: { fontFamily: NB.font, color: NB.text, fontSize: 16, fontWeight: "700" },
+  linkBtn: { alignSelf: "center", minHeight: 48, justifyContent: "center", paddingHorizontal: 16, marginTop: 4 },
+  link: { fontFamily: NB.body, color: NB.textDim, fontSize: 15, textDecorationLine: "underline" },
+  waveCard: { backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 18, ...NB.shadow.md },
+  waveTitle: { fontFamily: NB.font, color: NB.text, fontSize: 18, lineHeight: 26, fontWeight: "800", marginBottom: 6 },
+  waveSub: { fontFamily: NB.body, color: NB.textDim, fontSize: 14, marginTop: 6, lineHeight: 21 },
+  planCard: { backgroundColor: NB.primaryDim, borderRadius: NB.r.md, padding: 16, marginTop: 14 },
+  planLabel: { fontFamily: NB.font, color: NB.primary, fontSize: 14, fontWeight: "800", marginBottom: 3 },
+  planText: { fontFamily: NB.body, color: NB.text, fontSize: 16, lineHeight: 24 },
+  tool: { backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 16, marginBottom: 12, ...NB.shadow.md },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 14 },
-  toolIcon: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  toolTitle: { color: NB.text, fontSize: 16, fontWeight: "800" },
-  toolDesc: { color: NB.textDim, fontSize: 13, marginTop: 2, lineHeight: 18 },
-  miniRow: { flexDirection: "row", gap: 8, marginTop: 12, paddingLeft: 60, paddingRight: 8 },
-  mini: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: NB.skyDim },
-  miniText: { color: NB.sky, fontSize: 12, fontWeight: "700" },
+  toolIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  toolTitle: { fontFamily: NB.font, color: NB.text, fontSize: 17, lineHeight: 25, fontWeight: "800" },
+  toolDesc: { fontFamily: NB.body, color: NB.textDim, fontSize: 14, marginTop: 2, lineHeight: 20 },
+  miniRow: { flexDirection: "row", gap: 8, marginTop: 12, paddingLeft: 62, paddingRight: 8 },
+  mini: { paddingHorizontal: 14, minHeight: 44, justifyContent: "center", borderRadius: NB.r.pill, backgroundColor: NB.skyDim },
+  miniText: { fontFamily: NB.font, color: NB.sky, fontSize: 14, fontWeight: "700" },
   quickRow: { flexDirection: "row", gap: 8, marginTop: 4 },
-  quick: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 12, borderRadius: 14, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.surface },
+  quick: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 12, minHeight: 64, borderRadius: NB.r.md, backgroundColor: NB.surface, borderWidth: 1.5, borderColor: NB.surface, ...NB.shadow.sm },
   quickOn: { borderColor: NB.primary, backgroundColor: NB.primaryDim },
-  quickText: { color: NB.textDim, fontSize: 12, fontWeight: "600", textAlign: "center" },
-  talkCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 18, backgroundColor: NB.surface, marginTop: 12 },
-  talkTitle: { color: NB.text, fontSize: 16, fontWeight: "800" },
-  talkSub: { color: NB.textDim, fontSize: 13, marginTop: 2 },
-  reason: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: NB.dangerDim, padding: 14, borderRadius: 14 },
-  reasonText: { flex: 1, color: NB.text, fontSize: 16, fontWeight: "600", lineHeight: 23 },
+  quickText: { fontFamily: NB.font, color: NB.textDim, fontSize: 13, fontWeight: "600", textAlign: "center" },
+  talkCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 18, minHeight: 76, borderRadius: NB.r.lg, backgroundColor: NB.surface, marginTop: 12, ...NB.shadow.md },
+  talkLead: { borderWidth: 1.5, borderColor: NB.dangerDim },
+  talkTitle: { fontFamily: NB.font, color: NB.text, fontSize: 17, lineHeight: 25, fontWeight: "800" },
+  talkSub: { fontFamily: NB.body, color: NB.textDim, fontSize: 14, marginTop: 2 },
+  reason: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: NB.surface, padding: 16, borderRadius: NB.r.md, ...NB.shadow.sm },
+  reasonText: { fontFamily: NB.font, flex: 1, color: NB.text, fontSize: 17, fontWeight: "600", lineHeight: 25 },
   addRow: { flexDirection: "row", gap: 8, alignItems: "center" },
-  input: { flex: 1, backgroundColor: NB.surface, color: NB.text, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 },
-  addBtn: { width: 48, height: 48, borderRadius: 14, backgroundColor: NB.danger, alignItems: "center", justifyContent: "center" },
-  resultBadge: { width: 90, height: 90, borderRadius: 45, alignItems: "center", justifyContent: "center", marginTop: 12 },
-  compare: { flexDirection: "row", alignItems: "center", gap: 26, marginTop: 20, backgroundColor: NB.surface, paddingHorizontal: 28, paddingVertical: 16, borderRadius: 20 },
+  input: { fontFamily: NB.body, flex: 1, backgroundColor: NB.surface, color: NB.text, borderRadius: NB.r.sm, borderWidth: 1, borderColor: NB.lineStrong, paddingHorizontal: 14, minHeight: 48, fontSize: 16 },
+  addBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: NB.danger, alignItems: "center", justifyContent: "center" },
+  resultBadge: { width: 96, height: 96, borderRadius: 48, alignItems: "center", justifyContent: "center", marginTop: 12, ...NB.shadow.lg, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  compare: { flexDirection: "row", alignItems: "center", gap: 28, marginTop: 22, backgroundColor: NB.surface, paddingHorizontal: 32, paddingVertical: 16, borderRadius: NB.r.lg, ...NB.shadow.md },
   compareItem: { alignItems: "center" },
-  compareNum: { fontSize: 48, fontWeight: "900" },
-  compareLabel: { color: NB.textDim, fontSize: 12 },
+  compareNum: { fontFamily: NB.font, fontSize: 52, lineHeight: 64, fontWeight: "800" },
+  compareLabel: { fontFamily: NB.body, color: NB.textDim, fontSize: 14 },
 });

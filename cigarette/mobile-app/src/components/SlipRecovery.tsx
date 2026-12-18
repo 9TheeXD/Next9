@@ -48,7 +48,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
           <View style={styles.hug}>
             <Feather name="heart" size={34} color={NB.danger} />
           </View>
-          <Text style={styles.h1}>เผลอสูบไป ไม่ได้แปลว่าล้มเหลว</Text>
+          <Text style={styles.h1}>{"เผลอสูบไป\nไม่ได้แปลว่าล้มเหลว"}</Text>
           <Text style={styles.p}>
             คนส่วนใหญ่ต้องลองหลายครั้งกว่าจะเลิกได้ การเผลอสูบหนึ่งสองมวนไม่ได้ทำให้คุณกลับไปเริ่มที่ศูนย์ และไม่ได้แปลว่าต้องกลับไปสูบเหมือนเดิม
           </Text>
@@ -139,7 +139,7 @@ export default function SlipRecovery({ onDone, presetTrigger }: { onDone: () => 
             <Tip icon="users" text="บอกคนที่ไว้ใจ ให้ช่วยดูแลในช่วงที่เสี่ยง" />
           </View>
           <Pressable style={styles.callCard} onPress={() => Linking.openURL("tel:1600")} accessibilityRole="button">
-            <Feather name="phone-call" size={20} color={NB.text} />
+            <Feather name="phone-call" size={22} color={NB.danger} />
             <View style={{ flex: 1 }}>
               <Text style={styles.callTitle}>คุยกับผู้เชี่ยวชาญ โทร 1600</Text>
               <Text style={styles.callSub}>สายเลิกบุหรี่ ฟรี ช่วยวางแผนเลิกใหม่ได้</Text>
@@ -164,7 +164,7 @@ function Tip({ icon, text }: { icon: string; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 24, paddingBottom: 48 },
+  wrap: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 48, width: "100%", maxWidth: 608, alignSelf: "center" },
   hug: {
     width: 76,
     height: 76,
@@ -176,49 +176,30 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     marginTop: 8,
   },
-  h1: { color: NB.text, fontSize: 24, fontWeight: "800", textAlign: "center", marginBottom: 14, lineHeight: 32 },
-  h2: { color: NB.text, fontSize: 21, fontWeight: "800", lineHeight: 29 },
-  sub: { color: NB.textDim, fontSize: 14, marginTop: 4, marginBottom: 14, lineHeight: 20 },
-  p: { color: NB.textDim, fontSize: 15, lineHeight: 24, marginBottom: 12, textAlign: "center" },
-  stat: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: NB.amberDim, padding: 14, borderRadius: 14, marginVertical: 8 },
-  statText: { flex: 1, color: NB.amber, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  h1: { fontFamily: NB.font, color: NB.text, fontSize: 26, fontWeight: "800", textAlign: "center", marginBottom: 14, lineHeight: 36 },
+  h2: { fontFamily: NB.font, color: NB.text, fontSize: 24, fontWeight: "800", lineHeight: 34 },
+  sub: { fontFamily: NB.body, color: NB.textDim, fontSize: 16, marginTop: 4, marginBottom: 16, lineHeight: 24 },
+  p: { fontFamily: NB.body, color: NB.textDim, fontSize: 16, lineHeight: 25, marginBottom: 12, textAlign: "center" },
+  stat: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: NB.amberDim, padding: 14, borderRadius: NB.r.md, marginVertical: 8 },
+  statText: { fontFamily: NB.font, flex: 1, color: NB.amber, fontSize: 15, lineHeight: 22, fontWeight: "600" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 999,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  chipOn: { backgroundColor: NB.textDim, borderColor: NB.textDim },
-  chipText: { color: NB.textDim, fontSize: 14, fontWeight: "600" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 999, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, ...NB.shadow.sm },
+  chipOn: { backgroundColor: NB.primary, borderColor: NB.primary },
+  chipText: { fontFamily: NB.font, color: NB.textDim, fontSize: 15, fontWeight: "600" },
   chipTextOn: { color: NB.onPrimary },
-  option: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
+  option: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, minHeight: 56, borderRadius: NB.r.md, backgroundColor: NB.surface, borderWidth: 1.5, borderColor: NB.surface, ...NB.shadow.sm },
   optionOn: { borderColor: NB.primary, backgroundColor: NB.primaryDim },
-  optionText: { flex: 1, color: NB.text, fontSize: 15, fontWeight: "600" },
-  primary: { backgroundColor: NB.primary, paddingVertical: 16, borderRadius: 999, alignItems: "center", marginTop: 22 },
-  primaryText: { color: NB.onPrimary, fontSize: 16, fontWeight: "800" },
+  optionText: { fontFamily: NB.font, flex: 1, color: NB.text, fontSize: 16, fontWeight: "600" },
+  primary: { backgroundColor: NB.primary, minHeight: 56, justifyContent: "center", borderRadius: 999, alignItems: "center", marginTop: 24, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.32 },
+  primaryText: { fontFamily: NB.font, color: NB.onPrimary, fontSize: 17, fontWeight: "800" },
   disabled: { opacity: 0.4 },
-  planCard: { backgroundColor: NB.primaryDim, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: NB.primaryDim, marginBottom: 14 },
-  planLabel: { color: NB.primary, fontSize: 12, fontWeight: "800", marginBottom: 4 },
-  planText: { color: NB.text, fontSize: 17, lineHeight: 26 },
-  bold: { fontWeight: "800" },
+  planCard: { backgroundColor: NB.surface, borderRadius: NB.r.lg, padding: 18, marginBottom: 16, ...NB.shadow.md },
+  planLabel: { fontFamily: NB.font, color: NB.primary, fontSize: 14, fontWeight: "800", marginBottom: 4 },
+  planText: { fontFamily: NB.body, color: NB.text, fontSize: 17, lineHeight: 26 },
+  bold: { fontFamily: NB.font, fontWeight: "800" },
   tip: { flexDirection: "row", gap: 10 },
-  tipText: { flex: 1, color: NB.textDim, fontSize: 14, lineHeight: 21 },
-  callCard: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: NB.dangerDim, padding: 16, borderRadius: 16, marginTop: 18 },
-  callTitle: { color: NB.text, fontSize: 16, fontWeight: "800" },
-  callSub: { color: NB.textDim, fontSize: 13, marginTop: 2 },
+  tipText: { fontFamily: NB.body, flex: 1, color: NB.textDim, fontSize: 15, lineHeight: 22 },
+  callCard: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: NB.surface, padding: 18, minHeight: 76, borderRadius: NB.r.lg, marginTop: 20, borderWidth: 1.5, borderColor: NB.dangerDim, ...NB.shadow.md },
+  callTitle: { fontFamily: NB.font, color: NB.text, fontSize: 17, lineHeight: 25, fontWeight: "800" },
+  callSub: { fontFamily: NB.body, color: NB.textDim, fontSize: 14, marginTop: 2 },
 });

@@ -4,6 +4,7 @@ import { useFocusEffect, useNavigation, useLocalSearchParams, useRouter } from "
 import { Feather } from "@expo/vector-icons";
 import { NB } from "@/constants/theme";
 import BreathRing from "@/components/BreathRing";
+import { SkyBackground, GlassSurface, Rise, Card, SectionHeader, webData } from "@/components/Sky";
 import { TAB_BAR } from "./_layout";
 import { useAlert } from "@/contexts/AlertContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -123,6 +124,7 @@ export default function SOSScreen() {
   };
 
   // ── Full-screen views ─────────────────────────────────────────────────────
+  // Games rule (DESIGN.md): GameHost renders bare, with no sky, Rise or glass around its canvas.
   if (currentView === "RESCUE") {
     return (
       <View style={styles.full}>
@@ -140,14 +142,8 @@ export default function SOSScreen() {
   if (currentView === "MOVE" || currentView === "SLIP") {
     return (
       <View style={[styles.full, { backgroundColor: NB.bg }]}>
-        <View style={styles.darkHeader}>
-          <Pressable onPress={() => changeView("MENU")} style={styles.darkBack} accessibilityRole="button" accessibilityLabel="กลับ">
-            <Feather name="chevron-left" size={22} color={NB.text} />
-            <Text style={styles.darkBackText}>กลับ</Text>
-          </Pressable>
-          <Text style={styles.darkTitle}>{currentView === "MOVE" ? "ขยับร่างกาย 4 นาที" : "เผลอสูบไป"}</Text>
-          <View style={{ width: 70 }} />
-        </View>
+        <SkyBackground variant="calm" />
+        <SubHeader title={currentView === "MOVE" ? "ขยับร่างกาย 4 นาที" : "เผลอสูบไป"} onBack={() => changeView("MENU")} />
         {currentView === "MOVE" ? <MoveBreak onDone={() => changeView("MENU")} /> : <SlipRecovery onDone={() => changeView("MENU")} />}
       </View>
     );
@@ -156,22 +152,19 @@ export default function SOSScreen() {
     const title = currentView === "JOURNAL" ? "บันทึกความอยาก" : currentView === "VOICE_MSG" ? "ข้อความให้กำลังใจ" : "กิจกรรมทดแทน";
     return (
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.subViewHeader}>
-          <Pressable onPress={() => changeView("MENU")} style={styles.backButton} accessibilityRole="button">
-            <Feather name="chevron-left" size={22} color={NB.primary} />
-            <Text style={styles.backButtonText}>กลับ</Text>
-          </Pressable>
-          <Text style={styles.subViewTitle}>{title}</Text>
-        </View>
+        <SkyBackground variant="calm" />
+        <SubHeader title={title} onBack={() => changeView("MENU")} />
         {currentView === "ACTIVITIES" ? (
           <AlternativeActivities onClose={() => changeView("MENU")} />
         ) : (
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {currentView === "JOURNAL" ? (
-              <CravingJournal onLogComplete={() => changeView("MENU")} />
-            ) : (
-              <VoiceMessages onClose={() => changeView("MENU")} />
-            )}
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.subScroll}>
+            <View style={styles.column}>
+              {currentView === "JOURNAL" ? (
+                <CravingJournal onLogComplete={() => changeView("MENU")} />
+              ) : (
+                <VoiceMessages onClose={() => changeView("MENU")} />
+              )}
+            </View>
           </ScrollView>
         )}
       </SafeAreaView>
@@ -181,54 +174,90 @@ export default function SOSScreen() {
   // ── Menu ──────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SkyBackground />
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.title}>ช่วยเหลือ{"\n"}ตอนอยากสูบ</Text>
-        <Text style={styles.subtitle}>ความอยากแต่ละครั้งมักเบาลงภายในไม่กี่นาที เลือกวิธีที่ช่วยให้ผ่านช่วงนี้ไปได้</Text>
+        <View style={styles.column}>
+          <Rise i={0}>
+            <Text style={styles.title}>ช่วยเหลือตอนอยากสูบ</Text>
+            <Text style={styles.subtitle}>ความอยากแต่ละครั้งมักเบาลงภายในไม่กี่นาที เลือกวิธีที่ช่วยให้ผ่านช่วงนี้ไปได้</Text>
+          </Rise>
 
-        <Pressable
-          onPress={() => {
-            playClick();
-            changeView("RESCUE");
-          }}
-          style={({ pressed }) => [styles.hero, pressed && { transform: [{ scale: 0.985 }] }]}
-          accessibilityRole="button"
-          accessibilityLabel="ฉันอยากสูบตอนนี้ เริ่มขั้นตอนรับมือ"
-        >
-          <BreathRing size={210} color={NB.danger} style={styles.heroRing} />
-          <Text style={styles.heroKicker}>กดตอนนี้ได้เลย</Text>
-          <Text style={styles.heroTitle}>ฉันอยากสูบตอนนี้</Text>
-          <Text style={styles.heroSub}>ทำทีละขั้น วัดความอยากก่อน-หลัง ใช้เวลาราว 3–5 นาที</Text>
-          <View style={styles.heroGo}>
-            <Text style={styles.heroGoText}>เริ่มหายใจ</Text>
-            <Feather name="arrow-right" size={20} color={NB.onDanger} />
-          </View>
-        </Pressable>
+          <Rise i={1}>
+            <Pressable
+              onPress={() => {
+                playClick();
+                changeView("RESCUE");
+              }}
+              style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="ฉันอยากสูบตอนนี้ เริ่มขั้นตอนรับมือ"
+              {...webData({ nbPress: "1" })}
+            >
+              <BreathRing size={220} color={NB.danger} style={styles.heroRing} />
+              <View style={styles.heroIcon}>
+                <Feather name="life-buoy" size={24} color={NB.onDanger} />
+              </View>
+              <Text style={styles.heroTitle}>ฉันอยากสูบตอนนี้</Text>
+              <Text style={styles.heroSub}>ทำทีละขั้น วัดความอยากก่อน-หลัง ใช้เวลาราว 3–5 นาที</Text>
+              <View style={styles.heroGo}>
+                <Text style={styles.heroGoText}>เริ่มหายใจ</Text>
+                <Feather name="arrow-right" size={20} color={NB.onDanger} />
+              </View>
+            </Pressable>
+          </Rise>
 
-        {stats && stats.total > 0 ? (
-          <View style={styles.statsRow}>
-            <Stat value={`${stats.resisted}`} label="ครั้งที่ผ่านความอยาก" color={NB.primary} />
-            <Stat value={stats.avgDrop !== null ? `−${stats.avgDrop.toFixed(1)}` : "–"} label="ความอยากลดลงเฉลี่ย" color={NB.sky} />
-            <Stat value={`${stats.thisWeek}`} label="ครั้งในสัปดาห์นี้" color={NB.amber} />
-          </View>
-        ) : null}
+          {stats && stats.total > 0 ? (
+            <Rise i={2} style={styles.statsCard}>
+              <Stat value={`${stats.resisted}`} label="ครั้งที่ผ่านความอยาก" color={NB.primary} />
+              <View style={styles.statDivider} />
+              <Stat value={stats.avgDrop !== null ? `−${stats.avgDrop.toFixed(1)}` : "–"} label="ความอยากลดลงเฉลี่ย" color={NB.sky} />
+              <View style={styles.statDivider} />
+              <Stat value={`${stats.thisWeek}`} label="ครั้งในสัปดาห์นี้" color={NB.amber} />
+            </Rise>
+          ) : null}
 
-        <Text style={styles.sectionHeader}>เกมเบี่ยงความสนใจ</Text>
-        <GameLibrary onPlay={openGame} />
+          <Rise i={3}>
+            <SectionHeader title="เกมเบี่ยงความสนใจ" note="เล่นสั้นๆ 2–5 นาที ให้ความอยากผ่านไป" style={styles.section} />
+            <GameLibrary onPlay={openGame} />
+          </Rise>
 
-        <Text style={styles.sectionHeader}>เครื่องมืออื่นๆ</Text>
-        <Row icon="activity" color={NB.primary} title="ขยับร่างกาย 4 นาที" desc="6 ท่าง่ายๆ ในห้อง ออกกำลังสั้นๆ ช่วยลดความอยาก" onPress={() => { playClick(); changeView("MOVE"); }} />
-        <Row icon="mic" color={NB.sky} title="ข้อความให้กำลังใจ" desc="ฟังเสียงให้กำลังใจเมื่อรู้สึกท้อ" onPress={() => { playClick(); changeView("VOICE_MSG"); }} />
-        <Row icon="edit-3" color={NB.amber} title="บันทึกความอยาก" desc="จดสิ่งกระตุ้นและความรู้สึก เพื่อรู้ทันตัวเอง" onPress={() => { playClick(); changeView("JOURNAL"); }} />
-        <Row icon="coffee" color={NB.amber} title="กิจกรรมทดแทน" desc="ไอเดียสิ่งที่ทำแทนการสูบ" onPress={() => { playClick(); changeView("ACTIVITIES"); }} />
-        <Row icon="refresh-ccw" color={NB.textDim} title="เผลอสูบไป" desc="ไม่ต้องโทษตัวเอง มาวางแผนรับมือครั้งหน้ากัน" onPress={() => { playClick(); changeView("SLIP"); }} />
+          <Rise i={4}>
+            <SectionHeader title="เครื่องมืออื่นๆ" style={styles.section} />
+            <Card style={styles.group}>
+              <Row icon="activity" color={NB.primary} title="ขยับร่างกาย 4 นาที" desc="6 ท่าง่ายๆ ในห้อง ออกกำลังสั้นๆ ช่วยลดความอยาก" onPress={() => { playClick(); changeView("MOVE"); }} />
+              <Row icon="mic" color={NB.sky} title="ข้อความให้กำลังใจ" desc="ฟังเสียงให้กำลังใจเมื่อรู้สึกท้อ" onPress={() => { playClick(); changeView("VOICE_MSG"); }} />
+              <Row icon="edit-3" color={NB.amber} title="บันทึกความอยาก" desc="จดสิ่งกระตุ้นและความรู้สึก เพื่อรู้ทันตัวเอง" onPress={() => { playClick(); changeView("JOURNAL"); }} />
+              <Row icon="coffee" color={NB.amber} title="กิจกรรมทดแทน" desc="ไอเดียสิ่งที่ทำแทนการสูบ" onPress={() => { playClick(); changeView("ACTIVITIES"); }} />
+              <Row icon="refresh-ccw" color={NB.textDim} title="เผลอสูบไป" desc="ไม่ต้องโทษตัวเอง มาวางแผนรับมือครั้งหน้ากัน" onPress={() => { playClick(); changeView("SLIP"); }} last />
+            </Card>
+          </Rise>
 
-        <Text style={styles.sectionHeader}>คุยกับคน</Text>
-        <Row icon="phone-call" color={NB.danger} title="โทร 1600 สายเลิกบุหรี่" desc="โทรฟรี ผู้เชี่ยวชาญช่วยวางแผนเลิกและให้กำลังใจ" onPress={() => Linking.openURL("tel:1600")} />
-        <Row icon="smartphone" color={NB.primary} title="โทรหาคนสนิท" desc="ผู้ติดต่อที่คุณตั้งไว้ในโปรไฟล์" onPress={() => { playClick(); handleQuickCall(); }} />
-        <Row icon="bell" color={NB.amber} title="ขอกำลังใจจากครอบครัว" desc="ส่งแจ้งเตือนไปหาคนที่ติดตามคุณในแอป" onPress={() => { playClick(); handleFamilyAlert(); }} />
-        <Row icon="heart" color={NB.sky} title="สายด่วนสุขภาพจิต 1323" desc="เครียด กังวล หรือรู้สึกไม่ไหว โทรฟรี" onPress={() => Linking.openURL("tel:1323")} />
+          <Rise i={5}>
+            <SectionHeader title="คุยกับคน" note="มีคนพร้อมฟังเสมอ โทรฟรี" style={styles.section} />
+            <Card style={styles.group}>
+              <Row icon="phone-call" color={NB.danger} title="โทร 1600 สายเลิกบุหรี่" desc="โทรฟรี ผู้เชี่ยวชาญช่วยวางแผนเลิกและให้กำลังใจ" onPress={() => Linking.openURL("tel:1600")} />
+              <Row icon="smartphone" color={NB.primary} title="โทรหาคนสนิท" desc="ผู้ติดต่อที่คุณตั้งไว้ในโปรไฟล์" onPress={() => { playClick(); handleQuickCall(); }} />
+              <Row icon="bell" color={NB.amber} title="ขอกำลังใจจากครอบครัว" desc="ส่งแจ้งเตือนไปหาคนที่ติดตามคุณในแอป" onPress={() => { playClick(); handleFamilyAlert(); }} />
+              <Row icon="heart" color={NB.sky} title="สายด่วนสุขภาพจิต 1323" desc="เครียด กังวล หรือรู้สึกไม่ไหว โทรฟรี" onPress={() => Linking.openURL("tel:1323")} last />
+            </Card>
+          </Rise>
+        </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Fixed glass header for the full-screen tools (chrome, not a scrolling list). */
+function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
+  return (
+    <GlassSurface style={styles.subHeader}>
+      <Pressable onPress={onBack} style={({ pressed }) => [styles.backButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="กลับ">
+        <Feather name="chevron-left" size={22} color={NB.primary} />
+        <Text style={styles.backButtonText}>กลับ</Text>
+      </Pressable>
+      <Text style={styles.subTitle} numberOfLines={1}>{title}</Text>
+      <View style={{ width: 76 }} />
+    </GlassSurface>
   );
 }
 
@@ -241,15 +270,13 @@ function Stat({ value, label, color }: { value: string; label: string; color: st
   );
 }
 
-function Row({ icon, color, title, desc, onPress }: { icon: string; color: string; title: string; desc: string; onPress: () => void }) {
+function Row({ icon, color, title, desc, onPress, last }: { icon: string; color: string; title: string; desc: string; onPress: () => void; last?: boolean }) {
   return (
-    <Pressable style={({ pressed }) => [styles.sosCard, pressed && { opacity: 0.8 }]} onPress={onPress} accessibilityRole="button">
-      <View style={[styles.sosIconContainer, { backgroundColor: NB.surfaceHi }]}>
-        <Feather name={icon as any} size={21} color={color} />
-      </View>
-      <View style={styles.sosContent}>
-        <Text style={styles.sosTitle}>{title}</Text>
-        <Text style={styles.sosDesc}>{desc}</Text>
+    <Pressable style={({ pressed }) => [styles.row, !last && styles.rowLine, pressed && { backgroundColor: NB.surfaceHi }]} onPress={onPress} accessibilityRole="button">
+      <Feather name={icon as any} size={22} color={color} style={styles.rowIcon} />
+      <View style={styles.rowContent}>
+        <Text style={styles.rowTitle}>{title}</Text>
+        <Text style={styles.rowDesc}>{desc}</Text>
       </View>
       <Feather name="chevron-right" size={18} color={NB.textMute} />
     </Pressable>
@@ -258,34 +285,45 @@ function Row({ icon, color, title, desc, onPress }: { icon: string; color: strin
 
 const styles = StyleSheet.create({
   full: { flex: 1 },
-  safeArea: { flex: 1, backgroundColor: NB.bg },
+  safeArea: { flex: 1, backgroundColor: NB.bg, overflow: "hidden" },
   scroll: { flex: 1 },
-  scrollContent: { padding: 22, paddingBottom: 130 },
-  title: { fontFamily: NB.font, fontSize: 38, lineHeight: 46, fontWeight: "800", color: NB.text, marginTop: 8 },
-  subtitle: { fontFamily: NB.font, fontSize: 16, color: NB.textDim, marginTop: 10, lineHeight: 24, maxWidth: 340 },
-  hero: { marginTop: 24, borderRadius: NB.r.xl, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, padding: 24, paddingBottom: 22, overflow: "hidden" },
-  heroRing: { position: "absolute", right: -50, top: -40 },
-  heroKicker: { fontFamily: NB.font, fontSize: 14, color: NB.danger, fontWeight: "600" },
-  heroTitle: { fontFamily: NB.font, color: NB.text, fontSize: 28, fontWeight: "800", marginTop: 6 },
-  heroSub: { fontFamily: NB.font, color: NB.textDim, fontSize: 15, marginTop: 6, lineHeight: 22, maxWidth: 260 },
-  heroGo: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: NB.danger, borderRadius: NB.r.pill, paddingHorizontal: 22, minHeight: 52, marginTop: 20 },
+  scrollContent: { paddingHorizontal: 24, paddingTop: 28, paddingBottom: 140, alignItems: "center" },
+  subScroll: { paddingBottom: 48, alignItems: "center" },
+  column: { width: "100%", maxWidth: 560 },
+  pressed: { transform: [{ scale: 0.97 }] },
+  title: { fontFamily: NB.font, fontSize: 32, lineHeight: 42, fontWeight: "800", color: NB.text },
+  subtitle: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, marginTop: 6, lineHeight: 25, maxWidth: 380 },
+  hero: {
+    marginTop: 22,
+    borderRadius: NB.r.xl,
+    backgroundColor: NB.surface,
+    padding: 24,
+    overflow: "hidden",
+    ...NB.shadow.lg,
+    shadowColor: NB.danger,
+    shadowOpacity: 0.18,
+  },
+  heroRing: { position: "absolute", right: -60, top: -50 },
+  heroIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: NB.danger, alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  heroTitle: { fontFamily: NB.font, color: NB.text, fontSize: 28, lineHeight: 38, fontWeight: "800" },
+  heroSub: { fontFamily: NB.body, color: NB.textDim, fontSize: 16, marginTop: 4, lineHeight: 24, maxWidth: 280 },
+  heroGo: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: NB.danger, borderRadius: NB.r.pill, paddingHorizontal: 24, minHeight: 56, marginTop: 20, ...NB.shadow.md, shadowColor: NB.danger, shadowOpacity: 0.3 },
   heroGoText: { fontFamily: NB.font, color: NB.onDanger, fontSize: 17, fontWeight: "800" },
-  statsRow: { flexDirection: "row", gap: 10, marginTop: 14 },
-  stat: { flex: 1, backgroundColor: NB.surface, borderRadius: NB.r.md, padding: 14, borderWidth: 1, borderColor: NB.line },
-  statValue: { fontFamily: NB.font, fontSize: 26, fontWeight: "800" },
-  statLabel: { fontFamily: NB.font, fontSize: 12, color: NB.textMute, marginTop: 3, lineHeight: 16 },
-  sectionHeader: { fontFamily: NB.font, fontSize: 22, fontWeight: "800", color: NB.text, marginTop: 36, marginBottom: 14 },
-  sosCard: { flexDirection: "row", alignItems: "center", minHeight: 76, paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: NB.line, gap: 16 },
-  sosIconContainer: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
-  sosContent: { flex: 1 },
-  sosTitle: { fontFamily: NB.font, fontSize: 17, fontWeight: "700", color: NB.text },
-  sosDesc: { fontFamily: NB.font, fontSize: 14, color: NB.textMute, marginTop: 3, lineHeight: 20 },
-  subViewHeader: { flexDirection: "row", alignItems: "center", padding: 12, borderBottomWidth: 1, borderBottomColor: NB.line },
-  backButton: { flexDirection: "row", alignItems: "center", padding: 8, minHeight: 48 },
+  statsCard: { flexDirection: "row", alignItems: "center", marginTop: 16, paddingVertical: 16, paddingHorizontal: 6, borderRadius: NB.r.lg, backgroundColor: NB.surface, ...NB.shadow.md },
+  stat: { flex: 1, alignItems: "center", paddingHorizontal: 6 },
+  statDivider: { width: 1, alignSelf: "stretch", backgroundColor: NB.line },
+  statValue: { fontFamily: NB.font, fontSize: 26, lineHeight: 34, fontWeight: "800" },
+  statLabel: { fontFamily: NB.body, fontSize: 13, color: NB.textDim, marginTop: 2, lineHeight: 18, textAlign: "center" },
+  section: { marginTop: 36 },
+  group: { paddingVertical: 4, paddingHorizontal: 0, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", minHeight: 76, paddingVertical: 14, paddingHorizontal: 18, gap: 16 },
+  rowLine: { borderBottomWidth: 1, borderBottomColor: NB.line },
+  rowIcon: { width: 26, textAlign: "center" },
+  rowContent: { flex: 1 },
+  rowTitle: { fontFamily: NB.font, fontSize: 17, lineHeight: 25, fontWeight: "700", color: NB.text },
+  rowDesc: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, marginTop: 2, lineHeight: 21 },
+  subHeader: { flexDirection: "row", alignItems: "center", marginHorizontal: 12, marginTop: 10, marginBottom: 4, paddingHorizontal: 6, minHeight: 56, borderRadius: NB.r.pill, zIndex: 5 },
+  backButton: { flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 8, width: 76, minHeight: 48 },
   backButtonText: { fontFamily: NB.font, color: NB.primary, fontSize: 16, fontWeight: "700" },
-  subViewTitle: { fontFamily: NB.font, color: NB.text, fontSize: 20, fontWeight: "800", marginLeft: 10 },
-  darkHeader: { flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingTop: 10 },
-  darkBack: { flexDirection: "row", alignItems: "center", padding: 8, width: 70, minHeight: 48 },
-  darkBackText: { fontFamily: NB.font, color: NB.text, fontSize: 15, fontWeight: "700" },
-  darkTitle: { fontFamily: NB.font, flex: 1, textAlign: "center", color: NB.text, fontSize: 17, fontWeight: "800" },
+  subTitle: { flex: 1, fontFamily: NB.font, textAlign: "center", color: NB.text, fontSize: 18, fontWeight: "800" },
 });

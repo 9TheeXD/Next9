@@ -124,18 +124,18 @@ export default function LineSettings() {
   return (
     <View style={st.card}>
       <View style={st.head}>
-        <View style={st.icon}><Feather name="message-circle" size={18} color="#fff" /></View>
+        <View style={st.icon}><Feather name="message-circle" size={20} color={NB.onPrimary} /></View>
         <View style={{ flex: 1 }}>
           <Text style={st.title}>เชื่อมต่อ LINE</Text>
-          <Text style={st.sub}>{data?.linked ? "เชื่อมแล้ว · รับการแจ้งเตือนทาง LINE" : "รับการเตือนและบันทึกผ่านแชท LINE ได้"}</Text>
+          <Text style={[st.sub, st.left]}>{data?.linked ? "เชื่อมแล้ว · รับการแจ้งเตือนทาง LINE" : "รับการเตือนและบันทึกผ่านแชท LINE ได้"}</Text>
         </View>
       </View>
 
       {data && !data.linked && pending && (
         <View style={st.reqBox} accessibilityLiveRegion="polite">
           <Text style={st.reqTitle}>มีคำขอเชื่อม LINE</Text>
-          <Text style={st.sub}>จาก LINE: {pending.lineName || "ไม่ทราบชื่อ"} · หมดอายุใน {minsLeft} นาที</Text>
-          <Text style={st.sub}>ถ้าไม่ใช่คุณที่ส่งรหัสในแชท LINE ให้กดปฏิเสธ</Text>
+          <Text style={[st.sub, st.left]}>จาก LINE: {pending.lineName || "ไม่ทราบชื่อ"} · หมดอายุใน {minsLeft} นาที</Text>
+          <Text style={[st.sub, st.left]}>ถ้าไม่ใช่คุณที่ส่งรหัสในแชท LINE ให้กดปฏิเสธ</Text>
           <View style={{ flexDirection: "row", gap: 10 }}>
             <Pressable style={[st.ghostBtn, { flex: 1 }]} onPress={() => respond(false)} accessibilityRole="button"><Text style={[st.ghostText, { color: NB.danger }]}>ปฏิเสธ</Text></Pressable>
             <Pressable style={[st.greenBtn, { flex: 1, marginTop: 8 }]} onPress={() => respond(true)} accessibilityRole="button"><Text style={st.greenText}>ยืนยัน</Text></Pressable>
@@ -186,9 +186,9 @@ export default function LineSettings() {
       <View style={st.divider} />
       <Text style={st.label}>รหัส 4 หลัก (ใช้เข้าหน้าเว็บใน LINE){data?.hasPin ? " · ตั้งไว้แล้ว" : ""}</Text>
       {data?.hasPin && (
-        <TextInput style={st.input} value={curPin} onChangeText={(t) => setCurPin(t.replace(/\D/g, ""))} placeholder="รหัสเดิม" keyboardType="number-pad" secureTextEntry maxLength={4} accessibilityLabel="รหัสเดิม" />
+        <TextInput style={st.input} value={curPin} onChangeText={(t) => setCurPin(t.replace(/\D/g, ""))} placeholder="รหัสเดิม" placeholderTextColor={NB.textMute} keyboardType="number-pad" secureTextEntry maxLength={4} accessibilityLabel="รหัสเดิม" />
       )}
-      <TextInput style={st.input} value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, ""))} placeholder="รหัสใหม่ 4 หลัก" keyboardType="number-pad" secureTextEntry maxLength={4} accessibilityLabel="รหัสใหม่" />
+      <TextInput style={st.input} value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, ""))} placeholder="รหัสใหม่ 4 หลัก" placeholderTextColor={NB.textMute} keyboardType="number-pad" secureTextEntry maxLength={4} accessibilityLabel="รหัสใหม่" />
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Pressable style={[st.greenBtn, { flex: 1 }]} onPress={() => savePin(pin)} accessibilityRole="button"><Text style={st.greenText}>{data?.hasPin ? "เปลี่ยนรหัส" : "ตั้งรหัส"}</Text></Pressable>
         {data?.hasPin && <Pressable style={[st.ghostBtn, { flex: 1 }]} onPress={() => savePin(null)} accessibilityRole="button"><Text style={st.ghostText}>ปิดรหัส</Text></Pressable>}
@@ -199,25 +199,26 @@ export default function LineSettings() {
 }
 
 const st = StyleSheet.create({
-  card: { padding: 20, borderRadius: NB.r.xl, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, marginBottom: 16 },
+  card: { padding: 20, borderRadius: NB.r.lg, backgroundColor: NB.surface, marginBottom: 16, ...NB.shadow.md },
   head: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 14 },
   icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: GREEN, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 20, fontWeight: "800", color: NB.text },
-  sub: { fontSize: 14, color: NB.textMute, marginTop: 2 },
+  title: { fontFamily: NB.font, fontSize: 19, lineHeight: 27, fontWeight: "800", color: NB.text },
+  sub: { fontFamily: NB.body, fontSize: 15, lineHeight: 22, color: NB.textDim, marginTop: 2, textAlign: "center" },
+  left: { textAlign: "left" },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 48 },
-  label: { fontSize: 15, color: NB.textDim, flexShrink: 1, paddingRight: 8 },
+  label: { fontFamily: NB.body, fontSize: 15, color: NB.textDim, flexShrink: 1, paddingRight: 8 },
   stepper: { flexDirection: "row", alignItems: "center", gap: 8 },
   stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: NB.surfaceHi, alignItems: "center", justifyContent: "center" },
-  stepVal: { minWidth: 56, textAlign: "center", fontSize: 16, fontWeight: "700", color: NB.text },
-  codeBox: { alignItems: "center", paddingVertical: 12, gap: 8 },
-  code: { fontSize: 48, fontWeight: "800", letterSpacing: 10, color: NB.primary },
-  greenBtn: { backgroundColor: NB.primary, borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center" },
-  greenText: { color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
-  ghostBtn: { borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", borderWidth: 1, borderColor: NB.lineStrong, marginTop: 8 },
-  ghostText: { color: NB.textDim, fontWeight: "600", fontSize: 16 },
-  reqBox: { padding: 16, borderRadius: NB.r.lg, backgroundColor: NB.amberDim, borderWidth: 1, borderColor: NB.amber, marginBottom: 12, gap: 4 },
-  reqTitle: { fontSize: 17, fontWeight: "800", color: NB.text },
+  stepVal: { fontFamily: NB.font, minWidth: 56, textAlign: "center", fontSize: 16, fontWeight: "700", color: NB.text },
+  codeBox: { alignItems: "center", paddingVertical: 18, paddingHorizontal: 16, gap: 6, borderRadius: NB.r.md, backgroundColor: NB.surfaceHi },
+  code: { fontFamily: NB.font, fontSize: 48, lineHeight: 60, fontWeight: "800", letterSpacing: 10, color: NB.primary }, // digits only, so tracking is safe
+  greenBtn: { backgroundColor: NB.primary, borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", marginTop: 8, ...NB.shadow.sm, shadowColor: NB.primary, shadowOpacity: 0.3 },
+  greenText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
+  ghostBtn: { borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", borderWidth: 1, borderColor: NB.lineStrong, backgroundColor: NB.surface, marginTop: 8 },
+  ghostText: { fontFamily: NB.font, color: NB.textDim, fontWeight: "600", fontSize: 16 },
+  reqBox: { padding: 16, borderRadius: NB.r.md, backgroundColor: NB.amberDim, marginBottom: 12, gap: 4 },
+  reqTitle: { fontFamily: NB.font, fontSize: 17, fontWeight: "800", color: NB.text },
   divider: { height: 1, backgroundColor: NB.line, marginVertical: 16 },
-  input: { borderWidth: 1, borderColor: NB.line, backgroundColor: NB.bg, borderRadius: NB.r.md, paddingHorizontal: 14, minHeight: 52, fontSize: 17, marginVertical: 6, color: NB.text },
-  msg: { marginTop: 10, fontSize: 14, color: NB.textDim, textAlign: "center" },
+  input: { fontFamily: NB.body, borderWidth: 1, borderColor: NB.line, backgroundColor: NB.bg, borderRadius: NB.r.md, paddingHorizontal: 14, minHeight: 52, fontSize: 17, marginVertical: 6, color: NB.text },
+  msg: { fontFamily: NB.body, marginTop: 10, fontSize: 14, color: NB.textDim, textAlign: "center" },
 });

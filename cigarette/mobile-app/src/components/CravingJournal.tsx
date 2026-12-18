@@ -54,7 +54,7 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
 
   return (
     <View style={styles.container}>
-      <Text style={styles.headerTitle}>บันทึกความอยาก (Craving Journal)</Text>
+      <Text style={styles.headerTitle}>บันทึกความอยาก</Text>
       <Text style={styles.headerSubtitle}>บันทึกความรู้สึกของคุณเพื่อเรียนรู้และเอาชนะมันในครั้งหน้า</Text>
 
       {/* Intensity Slider */}
@@ -69,6 +69,9 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
                 intensity === val && styles.intensityBtnActive
               ]}
               onPress={() => setIntensity(val)}
+              accessibilityRole="button"
+              accessibilityLabel={`ระดับ ${val}`}
+              accessibilityState={{ selected: intensity === val }}
             >
               <Text style={[
                 styles.intensityText,
@@ -86,7 +89,7 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
 
       {/* Triggers */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>อะไรคือตัวกระตุ้น? (Trigger)</Text>
+        <Text style={styles.sectionTitle}>อะไรคือตัวกระตุ้น?</Text>
         <View style={styles.triggerGrid}>
           {TRIGGERS.map((trigger) => (
             <Pressable
@@ -96,6 +99,8 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
                 selectedTrigger === trigger && styles.triggerBtnActive
               ]}
               onPress={() => setSelectedTrigger(trigger)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: selectedTrigger === trigger }}
             >
               <Text style={[
                 styles.triggerText,
@@ -112,7 +117,7 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
         <TextInput
           style={styles.textInput}
           placeholder="ความรู้สึก ความคิด หรือวิธีที่คุณใช้จัดการมัน..."
-          placeholderTextColor="rgba(255,255,255,0.3)"
+          placeholderTextColor={NB.textMute}
           multiline
           numberOfLines={3}
           value={note}
@@ -120,7 +125,7 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
         />
       </View>
 
-      <Pressable style={styles.saveButton} onPress={handleSave}>
+      <Pressable style={({ pressed }) => [styles.saveButton, pressed && { transform: [{ scale: 0.97 }] }]} onPress={handleSave} accessibilityRole="button">
         <Feather name="save" size={20} color={NB.onPrimary} />
         <Text style={styles.saveButtonText}>บันทึกข้อมูล</Text>
       </Pressable>
@@ -129,111 +134,23 @@ export default function CravingJournal({ onLogComplete }: { onLogComplete?: () =
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 24,
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: NB.text,
-    marginBottom: 8,
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    color: NB.textMute,
-    marginBottom: 32,
-    lineHeight: 20,
-  },
-  section: {
-    marginBottom: 28,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NB.textDim,
-    marginBottom: 16,
-  },
-  intensityRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  intensityBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  intensityBtnActive: {
-    backgroundColor: 'rgba(244, 114, 182, 0.2)',
-    borderColor: NB.danger,
-  },
-  intensityText: {
-    color: NB.textMute,
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  intensityTextActive: {
-    color: NB.danger,
-  },
-  intensityDesc: {
-    fontSize: 12,
-    color: NB.danger,
-    textAlign: 'center',
-    marginTop: 8,
-  },
-  triggerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  triggerBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    backgroundColor: NB.surface,
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  triggerBtnActive: {
-    backgroundColor: 'rgba(217, 72, 43, 0.2)',
-    borderColor: NB.danger,
-  },
-  triggerText: {
-    color: NB.textDim,
-    fontSize: 14,
-  },
-  triggerTextActive: {
-    color: NB.danger,
-    fontWeight: '600',
-  },
-  textInput: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderWidth: 1,
-    borderColor: NB.line,
-    borderRadius: 12,
-    padding: 16,
-    color: NB.text,
-    minHeight: 100,
-    textAlignVertical: 'top',
-  },
-  saveButton: {
-    flexDirection: 'row',
-    backgroundColor: NB.primary,
-    padding: 16,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 16,
-  },
-  saveButtonText: {
-    color: NB.onPrimary,
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  container: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 24 },
+  headerTitle: { fontFamily: NB.font, fontSize: 28, lineHeight: 38, fontWeight: '800', color: NB.text },
+  headerSubtitle: { fontFamily: NB.body, fontSize: 16, color: NB.textDim, marginTop: 4, marginBottom: 22, lineHeight: 25 },
+  section: { marginBottom: 16, padding: 18, borderRadius: NB.r.lg, backgroundColor: NB.surface, ...NB.shadow.md },
+  sectionTitle: { fontFamily: NB.font, fontSize: 17, lineHeight: 25, fontWeight: '700', color: NB.text, marginBottom: 14 },
+  intensityRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
+  intensityBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: NB.surface, borderWidth: 1.5, borderColor: NB.lineStrong, justifyContent: 'center', alignItems: 'center' },
+  intensityBtnActive: { backgroundColor: NB.danger, borderColor: NB.danger },
+  intensityText: { fontFamily: NB.font, color: NB.textDim, fontWeight: '700', fontSize: 18 },
+  intensityTextActive: { color: NB.onDanger },
+  intensityDesc: { fontFamily: NB.body, fontSize: 15, color: NB.danger, textAlign: 'center', marginTop: 8 },
+  triggerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  triggerBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: NB.r.pill, backgroundColor: NB.surface, borderWidth: 1, borderColor: NB.line, ...NB.shadow.sm },
+  triggerBtnActive: { backgroundColor: NB.primary, borderColor: NB.primary },
+  triggerText: { fontFamily: NB.font, color: NB.textDim, fontSize: 15, fontWeight: '600' },
+  triggerTextActive: { color: NB.onPrimary },
+  textInput: { fontFamily: NB.body, backgroundColor: NB.bg, borderWidth: 1, borderColor: NB.lineStrong, borderRadius: NB.r.sm, padding: 14, fontSize: 16, color: NB.text, minHeight: 110, textAlignVertical: 'top' },
+  saveButton: { flexDirection: 'row', backgroundColor: NB.primary, minHeight: 56, borderRadius: NB.r.pill, justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 8, ...NB.shadow.md, shadowColor: NB.primary, shadowOpacity: 0.32 },
+  saveButtonText: { fontFamily: NB.font, color: NB.onPrimary, fontSize: 17, fontWeight: '800' },
 });

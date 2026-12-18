@@ -3,6 +3,7 @@ import { NB } from "@/constants/theme";
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useGamification } from '@/contexts/GamificationContext';
+import { Rise } from "@/components/Sky";
 
 const ACTIVITIES = [
   { id: 1, title: 'ดื่มน้ำเย็น 1 แก้ว', icon: 'droplet', color: NB.primary, duration: '1 นาที' },
@@ -23,21 +24,23 @@ export default function AlternativeActivities({ onClose }: { onClose: () => void
   return (
     <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.container}>
       <Text style={styles.title}>กิจกรรมเบี่ยงเบนความสนใจ</Text>
-      <Text style={styles.subtitle}>หากการเล่นเกมยังไม่ช่วย ลองทำกิจกรรมเหล่านี้ดูสิ</Text>
+      <Text style={styles.subtitle}>หากการเล่นเกมยังไม่ช่วย ลองทำกิจกรรมเหล่านี้ดูสิ แตะเมื่อทำแล้วรับ 10 XP</Text>
 
       <View style={styles.grid}>
-        {ACTIVITIES.map((activity) => (
-          <Pressable 
-            key={activity.id} 
-            style={styles.card}
+        {ACTIVITIES.map((activity, i) => (
+          <Rise key={activity.id} i={i + 1} style={styles.cell}>
+          <Pressable
+            style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.96 }] }]}
             onPress={() => handleActivitySelect(activity)}
+            accessibilityRole="button"
           >
-            <View style={[styles.iconContainer, { backgroundColor: `${activity.color}20` }]}>
-              <Feather name={activity.icon as any} size={28} color={activity.color} />
+            <View style={[styles.iconContainer, { backgroundColor: activity.color }]}>
+              <Feather name={activity.icon as any} size={26} color={NB.onPrimary} />
             </View>
             <Text style={styles.activityTitle}>{activity.title}</Text>
             <Text style={styles.activityDuration}>{activity.duration}</Text>
           </Pressable>
+          </Rise>
         ))}
       </View>
     </ScrollView>
@@ -45,53 +48,13 @@ export default function AlternativeActivities({ onClose }: { onClose: () => void
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 24,
-    paddingBottom: 40,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: NB.text,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: NB.textDim,
-    marginBottom: 24,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-    justifyContent: 'space-between',
-  },
-  card: {
-    width: '47%',
-    backgroundColor: NB.surfaceHi,
-    borderRadius: 16,
-    padding: 16,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: NB.line,
-  },
-  iconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  activityTitle: {
-    color: NB.text,
-    fontSize: 15,
-    fontWeight: '700',
-    textAlign: 'center',
-    marginBottom: 4,
-  },
-  activityDuration: {
-    color: NB.textMute,
-    fontSize: 12,
-  },
+  container: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 48, width: '100%', maxWidth: 608, alignSelf: 'center' },
+  title: { fontFamily: NB.font, fontSize: 28, lineHeight: 38, fontWeight: '800', color: NB.text },
+  subtitle: { fontFamily: NB.body, fontSize: 16, lineHeight: 25, color: NB.textDim, marginTop: 4, marginBottom: 22 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 14 },
+  cell: { width: '48%' },
+  card: { flex: 1, backgroundColor: NB.surface, borderRadius: NB.r.lg, paddingVertical: 20, paddingHorizontal: 14, alignItems: 'center', ...NB.shadow.md },
+  iconContainer: { width: 56, height: 56, borderRadius: 28, justifyContent: 'center', alignItems: 'center', marginBottom: 12 },
+  activityTitle: { fontFamily: NB.font, color: NB.text, fontSize: 16, lineHeight: 23, fontWeight: '700', textAlign: 'center', marginBottom: 4 },
+  activityDuration: { fontFamily: NB.body, color: NB.textDim, fontSize: 14 },
 });
