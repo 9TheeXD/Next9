@@ -18,18 +18,71 @@ export function validSignature(rawBody: string, signature: string | null): boole
 
 // ── Messaging API ────────────────────────────────────────────────────────────────────────────────
 export type LineMessage = Record<string, unknown>;
-export const text = (t: string, quick?: { label: string; data: string; text?: string }[]): LineMessage => ({
-  type: "text",
-  text: t,
-  ...(quick && {
+type Quick = { label: string; data: string; text?: string };
+const quickReply = (quick?: Quick[]) =>
+  quick && {
     quickReply: {
-      items: quick.map((q) => ({
-        type: "action",
-        action: { type: "postback", label: q.label.slice(0, 20), data: q.data, displayText: q.text ?? q.label },
-      })),
+      items: quick.map((q) => ({ type: "action", action: { type: "postback", label: q.label.slice(0, 20), data: q.data, displayText: q.text ?? q.label } })),
     },
-  }),
-});
+  };
+
+// LINE's own emoji (picked from developers.line.biz/en/docs/messaging-api/emoji-list), written as {key} in message text. Each becomes "$" plus an entry in `emojis`.
+// No other "$" and no Unicode emoji may sit before one: LINE counts the index in UTF-16 units, like JS.
+export const EMO: Record<string, [string, string]> = {
+  hi: ["5ac21e6c040ab15980c9b444", "005"],
+  thumb: ["5ac21e6c040ab15980c9b444", "002"],
+  clap: ["5ac21e6c040ab15980c9b444", "036"],
+  pig: ["5ac21e6c040ab15980c9b444", "073"],
+  ok: ["5ac21a18040ab15980c9b43e", "065"],
+  no: ["5ac21a18040ab15980c9b43e", "068"],
+  warn: ["5ac21a18040ab15980c9b43e", "048"],
+  heart: ["5ac21a18040ab15980c9b43e", "071"],
+  spark: ["5ac21a18040ab15980c9b43e", "028"],
+  fire: ["5ac21a18040ab15980c9b43e", "029"],
+  sun: ["5ac21a18040ab15980c9b43e", "043"],
+  smoke: ["5ac21a18040ab15980c9b43e", "055"],
+  nosmoke: ["5ac21a18040ab15980c9b43e", "054"],
+  phone: ["5ac21a18040ab15980c9b43e", "042"],
+  mail: ["5ac21a18040ab15980c9b43e", "040"],
+  zzz: ["5ac21a18040ab15980c9b43e", "027"],
+  smile: ["5ac22a8c031a6752fb806d66", "001"],
+  happy: ["5ac22a8c031a6752fb806d66", "002"],
+  love: ["5ac22a8c031a6752fb806d66", "008"],
+  wink: ["5ac22a8c031a6752fb806d66", "011"],
+  party: ["5ac2213e040ab15980c9b447", "035"],
+  gift: ["5ac2213e040ab15980c9b447", "027"],
+  cake: ["5ac2213e040ab15980c9b447", "007"],
+  pray: ["5ac21e6c040ab15980c9b444", "039"],
+  heart2: ["5ac21e6c040ab15980c9b444", "053"],
+  fist: ["5ac21e6c040ab15980c9b444", "007"],
+  fingers: ["5ac21e6c040ab15980c9b444", "004"],
+  okhand: ["5ac21e6c040ab15980c9b444", "001"],
+  angel: ["5ac22a8c031a6752fb806d66", "019"],
+  cry: ["5ac22a8c031a6752fb806d66", "027"],
+  sweat: ["5ac22a8c031a6752fb806d66", "014"],
+  cool: ["5ac22a8c031a6752fb806d66", "017"],
+  sleepy: ["5ac22a8c031a6752fb806d66", "032"],
+  balloon: ["5ac2213e040ab15980c9b447", "031"],
+  n1: ["5ac21ae3040ab15980c9b440", "053"],
+  n2: ["5ac21ae3040ab15980c9b440", "054"],
+  n3: ["5ac21ae3040ab15980c9b440", "055"],
+  n4: ["5ac21ae3040ab15980c9b440", "056"],
+  n5: ["5ac21ae3040ab15980c9b440", "057"],
+};
+
+/** Text with {key} LINE emoji (see EMO). Unknown keys stay as written. */
+export function say(t: string, quick?: Quick[]): LineMessage {
+  const emojis: { index: number; productId: string; emojiId: string }[] = [];
+  let out = "";
+  for (const part of t.split(/(\{[a-z0-9]+\})/)) {
+    const e = /^\{([a-z0-9]+)\}$/.exec(part) && EMO[part.slice(1, -1)];
+    if (e) {
+      emojis.push({ index: out.length, productId: e[0], emojiId: e[1] });
+      out += "$";
+    } else out += part.replace(/\$/g, "＄");
+  }
+  return { type: "text", text: out, ...(emojis.length && { emojis: emojis.slice(0, 20) }), ...quickReply(quick) };
+}
 
 async function call(path: string, body: unknown): Promise<number> {
   const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
@@ -46,6 +99,8 @@ async function call(path: string, body: unknown): Promise<number> {
   return res.status;
 }
 export const reply = (replyToken: string, messages: LineMessage[]) => call("message/reply", { replyToken, messages: messages.slice(0, 5) });
+/** LINE's "..." typing animation in a 1:1 chat while a reply is being prepared (stops when the reply arrives). */
+export const loading = (chatId: string) => call("chat/loading/start", { chatId, loadingSeconds: 5 });
 export const push = (to: string, messages: LineMessage[]) => call("message/push", { to, messages: messages.slice(0, 5) });
 
 /** Checks a LIFF id token with LINE and returns the LINE user id, or null. */
@@ -144,10 +199,10 @@ export async function summaryOf(userId: string): Promise<Summary | null> {
 }
 
 export function statusText(s: Summary): string {
-  const lines = [`สถานะของ ${s.displayName}`];
-  lines.push(s.loggedToday ? `วันนี้สูบ ${s.todaySmoked} มวน · อยาก ${s.todayCravings} ครั้ง` : "วันนี้ยังไม่ได้บันทึก");
-  if (s.smokeFreeDays !== null) lines.push(`นับจากวันเลิก ${s.smokeFreeDays} วัน`);
-  if (s.moneySaved !== null) lines.push(`ประหยัดไปแล้วประมาณ ${s.moneySaved.toLocaleString("th-TH")} บาท`);
+  const lines = [`สถานะของคุณ ${s.displayName}`, ""];
+  lines.push(s.loggedToday ? `{ok} วันนี้สูบ ${s.todaySmoked} มวน\n{heart} อยากสูบ ${s.todayCravings} ครั้ง` : "{warn} วันนี้ยังไม่ได้บันทึก");
+  if (s.smokeFreeDays !== null) lines.push(`{fire} เลิกมาแล้ว ${s.smokeFreeDays} วัน`);
+  if (s.moneySaved !== null) lines.push(`{pig} ประหยัดได้ประมาณ ${s.moneySaved.toLocaleString("th-TH")} บาท`);
   return lines.join("\n");
 }
 
@@ -183,54 +238,49 @@ export async function logToday(userId: string, d: { cigarettesSmoked?: number; c
   });
 }
 
-export const liffUrl = (tab?: string) => `https://liff.line.me/${process.env.LIFF_ID || ""}${tab ? `?tab=${tab}` : ""}`;
-
-export const LINKED_TEXT = "เชื่อมบัญชีสำเร็จแล้ว 🎉\nจากนี้ฉันจะคอยเตือนและให้กำลังใจ ปรับการแจ้งเตือนได้จากเมนู \"ตั้งค่า\"";
+export const liffUrl = (to?: string) => `https://liff.line.me/${process.env.LIFF_ID || ""}${to ? `?to=${to}` : ""}`;
 
 // ── Linking ───────────────────────────────────────────────────────────────────────────────────────
-/** LINE display name for the approval card, or null when the profile is not available. */
-export async function lineProfileName(lineUserId: string): Promise<string | null> {
-  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
-  if (!token) return null;
-  try {
-    const res = await fetch(`${API}/profile/${encodeURIComponent(lineUserId)}`, { headers: { Authorization: `Bearer ${token}` } });
-    return res.ok ? (((await res.json()) as { displayName?: string }).displayName || null) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Binds one LINE user to one app account and clears every pending step for both. */
-export async function bindLine(lineUserId: string, userId: string) {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { displayId: true } });
+/** Binds one LINE user to one app account (moving it from any other LINE). Returns the LINE it was moved from. */
+export async function bindLine(lineUserId: string, userId: string): Promise<string | null> {
+  const old = await prisma.lineLink.findUnique({ where: { userId }, select: { lineUserId: true } });
   await prisma.$transaction([
     prisma.lineLink.deleteMany({ where: { lineUserId, userId: { not: userId } } }),
     prisma.lineLink.upsert({ where: { userId }, update: { lineUserId }, create: { userId, lineUserId } }),
     prisma.lineAttempt.deleteMany({ where: { lineUserId } }),
-    prisma.lineLinkRequest.deleteMany({ where: { userId } }),
-    ...(user ? [prisma.lineTargetAttempt.deleteMany({ where: { displayId: user.displayId } })] : []),
   ]);
+  return old && old.lineUserId !== lineUserId ? old.lineUserId : null;
 }
 
-// Per target ID, across all LINE users: 10 fails within 1 hour lock that ID for 1 hour.
-const TARGET_MAX = 10;
-const TARGET_WINDOW = 3600 * 1000;
+// Wrong link codes per LINE account: 5 lock it for 15 minutes. The brake on guessing other people's codes.
+const LINK_MAX_FAILS = 5;
+const LINK_LOCK_MS = 15 * 60 * 1000;
+export const MOVED_TEXT = "บัญชี Next Breath ของคุณ\nถูกเชื่อมกับ LINE อื่นแล้ว {warn}\n\nถ้าไม่ใช่คุณ พิมพ์รหัสเชื่อม LINE จากแอป\nส่งมาที่นี่ เพื่อเชื่อมกลับได้เลย";
 
-export async function targetLocked(displayId: string, now = new Date()): Promise<boolean> {
-  const row = await prisma.lineTargetAttempt.findUnique({ where: { displayId } });
-  return !!row?.lockedUntil && row.lockedUntil > now;
-}
+export type LinkResult =
+  | { status: "ok"; userId: string; name: string; already: boolean }
+  | { status: "locked"; mins: number }
+  | { status: "bad" };
 
-/** shortcut: read-then-write, so concurrent fails can be under-counted by a few; use one SQL upsert if that matters. */
-export async function targetFail(displayId: string, now = new Date()) {
-  const row = await prisma.lineTargetAttempt.findUnique({ where: { displayId } });
-  const fresh = !row || now.getTime() - row.windowStart.getTime() > TARGET_WINDOW;
-  const fails = fresh ? 1 : row!.fails + 1;
-  const lock = fails >= TARGET_MAX;
-  const data = {
-    fails: lock ? 0 : fails,
-    windowStart: fresh || lock ? now : row!.windowStart,
-    lockedUntil: lock ? new Date(now.getTime() + TARGET_WINDOW) : row?.lockedUntil ?? null,
-  };
-  await prisma.lineTargetAttempt.upsert({ where: { displayId }, update: data, create: { displayId, ...data } });
+/** Links a LINE account by the app's link code (ab1234), used by both the chat and the LIFF sign-in. */
+export async function linkByCode(lineUserId: string, raw: string): Promise<LinkResult> {
+  const code = raw.replace(/\s/g, "").toLowerCase();
+  const now = new Date();
+  const att = await prisma.lineAttempt.findUnique({ where: { lineUserId } });
+  if (att?.lockedUntil && att.lockedUntil > now) return { status: "locked", mins: Math.ceil((att.lockedUntil.getTime() - now.getTime()) / 60000) };
+  const user = /^[a-z]{2}\d{4}$/.test(code)
+    ? await prisma.user.findUnique({ where: { lineCode: code }, select: { id: true, isDeleted: true, displayName: true, lineLink: { select: { lineUserId: true } } } })
+    : null;
+  if (!user || user.isDeleted) {
+    const fails = (att?.fails ?? 0) + 1;
+    const lock = fails >= LINK_MAX_FAILS;
+    const data = { fails: lock ? 0 : fails, lockedUntil: lock ? new Date(now.getTime() + LINK_LOCK_MS) : null };
+    await prisma.lineAttempt.upsert({ where: { lineUserId }, update: data, create: { lineUserId, ...data } });
+    return lock ? { status: "locked", mins: LINK_LOCK_MS / 60000 } : { status: "bad" };
+  }
+  if (user.lineLink?.lineUserId === lineUserId) return { status: "ok", userId: user.id, name: user.displayName, already: true };
+  const moved = await bindLine(lineUserId, user.id);
+  // The account's previous LINE stops getting reminders: tell it, so a real owner notices a link they did not make.
+  if (moved) await push(moved, [say(MOVED_TEXT)]).catch(() => 0);
+  return { status: "ok", userId: user.id, name: user.displayName, already: false };
 }

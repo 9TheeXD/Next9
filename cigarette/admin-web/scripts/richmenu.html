@@ -1,19 +1,114 @@
 <!doctype html><meta charset="utf-8">
-<!-- Source of richmenu.png (2500x1686). Render: node render-richmenu.mjs -->
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&display=swap" rel="stylesheet">
+<!-- Source of richmenu.png (2500x1686). Render: node render-richmenu.mjs. Tiles sit inside the 833x843 cells of create-richmenu.mjs -->
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0b0f1a;--cell:#141a2b;--line:#2a3350;--ink:#f1f4fb;--sub:#97a2c0;--a:#a78bfa;--g:#34d399;--w:#fbbf24;--r:#f87171;--b:#60a5fa;--l:#06C755}
+  :root{--sky:#1767D2;--sky-s:#E3EEFC;--apr:#AD5408;--apr-s:#FDEBD8;--rasp:#D12E63;--rasp-s:#FCE3EB;--ink:#1F2A3D;--sub:#5D6B82;--bg:#EEF5FF}
   *{box-sizing:border-box;margin:0}
-  body{width:2500px;height:1686px;background:var(--bg);font-family:Prompt,sans-serif;display:grid;grid-template:repeat(2,843px)/repeat(3,833px);gap:0}
-  .c{background:var(--cell);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:var(--ink)}
-  .c b{font-size:96px;font-weight:600}.c small{font-size:50px;color:var(--sub);font-weight:500}
-  .i{width:230px;height:230px;border-radius:64px;display:grid;place-items:center}
-  svg{width:130px;height:130px;stroke:#0b0f1a;stroke-width:14;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  body{width:2500px;height:1686px;overflow:hidden;font-family:Prompt,sans-serif;color:var(--ink);
+    background:radial-gradient(900px 500px at 12% 0%,#E6F1FF 0%,transparent 70%),radial-gradient(800px 500px at 100% 100%,#FFEBD6 0%,transparent 70%),var(--bg);
+    display:grid;grid-template:repeat(2,843px)/repeat(3,833px);position:relative}
+  .c{padding:26px;position:relative}
+  .t{height:100%;border-radius:72px;background:#fff;box-shadow:0 10px 0 rgba(31,42,61,.05),0 20px 44px rgba(31,42,61,.09);
+     border:5px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden}
+  .t::before{content:"";position:absolute;left:0;right:0;top:0;height:52%;background:var(--soft);border-radius:0 0 50% 50%/0 0 90px 90px}
+  .ic{width:330px;height:330px;position:relative;margin-bottom:22px}
+  .ic svg{width:100%;height:100%;overflow:visible}
+  b{font-size:108px;font-weight:700;line-height:1.15;position:relative;white-space:nowrap}
+  b.long{font-size:96px}
+  small{font-size:54px;font-weight:500;color:var(--sub);position:relative}
+  .sos .t{background:var(--rasp);border-color:#fff}
+  .sos .t::before{background:#E4527F}
+  .sos b{color:#fff}.sos small{color:#FFE1EA}
+  .pill{position:absolute;top:44px;right:44px;background:#fff;color:var(--rasp);font-size:44px;font-weight:700;padding:12px 32px;border-radius:40px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
 </style>
 <body>
-<div class="c"><div class="i" style="background:var(--g)"><svg viewBox="0 0 100 100"><path d="M18 52l22 22 42-46"/></svg></div><b>บันทึกวันนี้</b><small>สูบกี่มวน</small></div>
-<div class="c"><div class="i" style="background:var(--r)"><svg viewBox="0 0 100 100"><path d="M50 14v44M50 82v2"/></svg></div><b>อยากสูบ</b><small>ขอตัวช่วยตอนนี้</small></div>
-<div class="c"><div class="i" style="background:var(--b)"><svg viewBox="0 0 100 100"><path d="M16 80V52M42 80V30M68 80V44M90 80H10"/></svg></div><b>สถานะ</b><small>ความคืบหน้า</small></div>
-<div class="c"><div class="i" style="background:var(--w)"><svg viewBox="0 0 100 100"><path d="M50 16a24 24 0 0 0-14 44v10h28V60a24 24 0 0 0-14-44zM40 84h20"/></svg></div><b>เคล็ดลับ</b><small>กำลังใจและวิธีรับมือ</small></div>
-<div class="c"><div class="i" style="background:var(--a)"><svg viewBox="0 0 100 100"><path d="M20 20h60v60H20zM20 44h60"/></svg></div><b>เปิดแอป</b><small>Next Breath</small></div>
-<div class="c"><div class="i" style="background:var(--l)"><svg viewBox="0 0 100 100"><path d="M18 30h64M18 70h64"/><circle cx="36" cy="30" r="9"/><circle cx="64" cy="70" r="9"/></svg></div><b>ตั้งค่า</b><small>การแจ้งเตือน</small></div>
+<!-- 1 log: smiling notebook with check -->
+<div class="c" style="--soft:var(--sky-s)"><div class="t">
+  <div class="ic"><svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#1767D2" opacity=".12"/>
+    <rect x="42" y="22" width="116" height="152" rx="26" fill="#1767D2"/>
+    <rect x="52" y="32" width="96" height="132" rx="18" fill="#fff"/>
+    <rect x="76" y="12" width="48" height="24" rx="12" fill="#7FB2F0"/>
+    <circle cx="82" cy="78" r="7" fill="#1F2A3D"/><circle cx="118" cy="78" r="7" fill="#1F2A3D"/>
+    <circle cx="70" cy="94" r="8" fill="#FFB3C7"/><circle cx="130" cy="94" r="8" fill="#FFB3C7"/>
+    <path d="M90 94q10 9 20 0" stroke="#1F2A3D" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M74 130l14 14 38-34" stroke="#1767D2" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg></div>
+  <b>บันทึกวันนี้</b><small>วันนี้สูบกี่มวน</small>
+</div></div>
+
+<!-- 2 SOS craving: heart hugging itself -->
+<div class="c sos"><div class="t">
+  <span class="pill">SOS</span>
+  <div class="ic"><svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#000" opacity=".12"/>
+    <path d="M100 172C40 130 18 100 18 70c0-28 22-48 46-48 16 0 28 8 36 20 8-12 20-20 36-20 24 0 46 20 46 48 0 30-22 60-82 102z" fill="#fff"/>
+    <circle cx="80" cy="82" r="8" fill="#1F2A3D"/><circle cx="120" cy="82" r="8" fill="#1F2A3D"/>
+    <circle cx="64" cy="102" r="10" fill="#FFB3C7"/><circle cx="136" cy="102" r="10" fill="#FFB3C7"/>
+    <path d="M88 102q12 11 24 0" stroke="#1F2A3D" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M30 118q30 30 56 14M170 118q-30 30-56 14" stroke="#F49AB6" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M178 26l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#FFD2DF"/>
+  </svg></div>
+  <b>อยากสูบ</b><small>กดเลย ช่วยทันที</small>
+</div></div>
+
+<!-- 3 status: sprout growing in pot -->
+<div class="c" style="--soft:var(--sky-s)"><div class="t">
+  <div class="ic"><svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#1767D2" opacity=".12"/>
+    <path d="M100 112V60" stroke="#3FA66B" stroke-width="10" stroke-linecap="round"/>
+    <path d="M100 74C96 44 70 34 48 40c2 26 24 40 52 34z" fill="#5CC488"/>
+    <path d="M100 62c4-28 28-40 54-34-2 28-26 40-54 34z" fill="#7AD69F"/>
+    <path d="M44 108h112l-12 66a12 12 0 0 1-12 10H68a12 12 0 0 1-12-10z" fill="#1767D2"/>
+    <rect x="36" y="100" width="128" height="26" rx="13" fill="#3A84E6"/>
+    <circle cx="82" cy="148" r="7" fill="#fff"/><circle cx="118" cy="148" r="7" fill="#fff"/>
+    <path d="M90 162q10 9 20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="68" cy="162" r="7" fill="#FFB3C7"/><circle cx="132" cy="162" r="7" fill="#FFB3C7"/>
+  </svg></div>
+  <b class="long">สถานะของฉัน</b><small>ดูว่าไปถึงไหนแล้ว</small>
+</div></div>
+
+<!-- 4 encouragement: smiling sun/star -->
+<div class="c" style="--soft:var(--apr-s)"><div class="t">
+  <div class="ic"><svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#AD5408" opacity=".12"/>
+    <path d="M100 14l24 50 54 6-40 38 11 54-49-27-49 27 11-54-40-38 54-6z" fill="#F59E2E" stroke="#F59E2E" stroke-width="14" stroke-linejoin="round"/>
+    <circle cx="82" cy="94" r="8" fill="#1F2A3D"/><circle cx="118" cy="94" r="8" fill="#1F2A3D"/>
+    <circle cx="68" cy="114" r="9" fill="#FF9AA8"/><circle cx="132" cy="114" r="9" fill="#FF9AA8"/>
+    <path d="M86 112q14 14 28 0" stroke="#1F2A3D" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M176 150l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM24 24l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#AD5408" opacity=".55"/>
+  </svg></div>
+  <b>กำลังใจ</b><small>รับข้อความดีๆ</small>
+</div></div>
+
+<!-- 5 open app: smiling phone -->
+<div class="c" style="--soft:var(--sky-s)"><div class="t">
+  <div class="ic"><svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#1767D2" opacity=".12"/>
+    <rect x="50" y="14" width="100" height="166" rx="26" fill="#1767D2"/>
+    <rect x="60" y="30" width="80" height="128" rx="14" fill="#E3EEFC"/>
+    <rect x="86" y="164" width="28" height="7" rx="3.5" fill="#7FB2F0"/>
+    <path d="M84 64a10 10 0 0 1 4-19 14 14 0 0 1 26-2 10 10 0 0 1 4 21z" fill="#7FB2F0"/>
+    <circle cx="86" cy="96" r="7" fill="#1F2A3D"/><circle cx="114" cy="96" r="7" fill="#1F2A3D"/>
+    <circle cx="74" cy="112" r="7" fill="#FFB3C7"/><circle cx="126" cy="112" r="7" fill="#FFB3C7"/>
+    <path d="M92 112q8 8 16 0" stroke="#1F2A3D" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M160 40q16 8 16 26M172 26q24 12 24 40" stroke="#7FB2F0" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </svg></div>
+  <b>เปิดแอป</b><small>Next Breath</small>
+</div></div>
+
+<!-- 6 reminders: smiling bell -->
+<div class="c" style="--soft:var(--apr-s)"><div class="t">
+  <div class="ic"><svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#AD5408" opacity=".12"/>
+    <circle cx="100" cy="166" r="14" fill="#AD5408"/>
+    <path d="M100 22c-34 0-56 26-56 60v34l-16 26c-4 6 0 12 8 12h128c8 0 12-6 8-12l-16-26V82c0-34-22-60-56-60z" fill="#F59E2E"/>
+    <circle cx="100" cy="18" r="10" fill="#AD5408"/>
+    <circle cx="82" cy="92" r="7" fill="#1F2A3D"/><circle cx="118" cy="92" r="7" fill="#1F2A3D"/>
+    <circle cx="68" cy="110" r="8" fill="#FF9AA8"/><circle cx="132" cy="110" r="8" fill="#FF9AA8"/>
+    <path d="M90 108q10 10 20 0" stroke="#1F2A3D" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M22 56q-8 20 4 40M178 56q8 20-4 40" stroke="#F59E2E" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </svg></div>
+  <b class="long">ตั้งค่าแจ้งเตือน</b><small>เลือกเวลาที่สะดวก</small>
+</div></div>
+</body>

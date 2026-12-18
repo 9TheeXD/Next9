@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform, DeviceEventEmitter } from "react-native";
 import type { APIResponse, AuthResponse } from "@/types";
+import { liffReauth } from "@/lib/liff";
 
 const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/api";
@@ -68,6 +69,7 @@ async function request<T>(
 
   if (!res.ok) {
     if (res.status === 401) {
+      if (liffReauth()) return new Promise<never>(() => {}); // inside LINE: the page reloads and signs in again
       await clearToken();
       if (Platform.OS === "web") {
         localStorage.removeItem("auth_token");
@@ -206,11 +208,9 @@ export const api = {
   },
 
   // ── LINE ─────────────────────────────────────────
-  lineGetSettings: () => request<{ linked: boolean; settings: Record<string, any> | null; hasPin: boolean }>("/line/settings"),
+  lineGetSettings: () => request<{ linked: boolean; settings: Record<string, any> | null; hasPin: boolean; code: string | null }>("/line/settings"),
   linePutSettings: (data: Record<string, boolean | number>) => request("/line/settings", { method: "PUT", body: JSON.stringify(data) }),
   lineUnlink: () => request("/line/link", { method: "DELETE" }),
-  linePending: () => request<{ lineName: string | null; expiresAt: string } | null>("/line/pending"),
-  lineRespond: (approve: boolean) => request<{ linked: boolean }>("/line/pending", { method: "POST", body: JSON.stringify({ approve }) }),
   linePinCheck: (pin: string) => request("/line/pin", { method: "POST", body: JSON.stringify({ pin }) }),
   linePinSet: (pin: string | null, currentPin?: string) =>
     request("/line/pin", { method: "PUT", body: JSON.stringify({ pin, currentPin }) }),

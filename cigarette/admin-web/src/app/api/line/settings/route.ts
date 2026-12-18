@@ -7,16 +7,17 @@ export const dynamic = "force-dynamic";
 
 const select = { lineUserId: false, ...Object.fromEntries(Object.keys(SETTING_FIELDS).map((k) => [k, true])), linkedAt: true };
 
-/** GET /api/line/settings — link state, reminder settings, and whether a PIN is set. */
+/** GET /api/line/settings — link state, the LINE link code, reminder settings, and whether a PIN is set. */
 export async function GET(request: NextRequest) {
   const auth = authenticateRequest(request);
   if (!auth) return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
   try {
-    const [link, pin] = await Promise.all([
+    const [link, pin, user] = await Promise.all([
       prisma.lineLink.findUnique({ where: { userId: auth.userId }, select }),
       prisma.userPin.findUnique({ where: { userId: auth.userId }, select: { userId: true } }),
+      prisma.user.findUnique({ where: { id: auth.userId }, select: { lineCode: true } }),
     ]);
-    return NextResponse.json({ success: true, data: { linked: !!link, settings: link, hasPin: !!pin } });
+    return NextResponse.json({ success: true, data: { linked: !!link, settings: link, hasPin: !!pin, code: user?.lineCode ?? null } });
   } catch (e: any) {
     console.error("line settings get error:", e.message);
     return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });

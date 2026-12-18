@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Switch, TextInput, StyleSheet, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
 import * as Clipboard from "expo-clipboard";
 import { NB } from "@/constants/theme";
 
@@ -30,11 +29,8 @@ const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 /** LINE: link code, reminder settings, and the 4-digit PIN. Drop it into the profile screen. */
 export default function LineSettings() {
-  const [data, setData] = useState<{ linked: boolean; settings: S | null; hasPin: boolean } | null>(null);
-  const { user } = useAuth();
-  const myId = user?.displayId || "";
+  const [data, setData] = useState<{ linked: boolean; settings: S | null; hasPin: boolean; code: string | null } | null>(null);
   const [msg, setMsg] = useState("");
-  const [pending, setPending] = useState<{ lineName: string | null; expiresAt: string } | null>(null);
   const [pin, setPin] = useState("");
   const [curPin, setCurPin] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -43,8 +39,6 @@ export default function LineSettings() {
     try {
       const r = await api.lineGetSettings();
       if (r.data) setData(r.data);
-      if (r.data && !r.data.linked) setPending((await api.linePending()).data ?? null);
-      else setPending(null);
     } catch {
       /* offline: keep what is shown */
     }
@@ -107,19 +101,8 @@ export default function LineSettings() {
     }
   };
 
-  const respond = async (approve: boolean) => {
-    setPending(null);
-    try {
-      await api.lineRespond(approve);
-      say(approve ? "เชื่อม LINE แล้ว" : "ปฏิเสธคำขอแล้ว");
-    } catch {
-      say("คำขอหมดอายุหรือทำไม่สำเร็จ");
-    }
-    void load();
-  };
-  const minsLeft = pending ? Math.max(1, Math.ceil((new Date(pending.expiresAt).getTime() - Date.now()) / 60000)) : 0;
-
   const s = data?.settings;
+  const myId = data?.code || "";
 
   return (
     <View style={st.card}>
@@ -131,24 +114,13 @@ export default function LineSettings() {
         </View>
       </View>
 
-      {data && !data.linked && pending && (
-        <View style={st.reqBox} accessibilityLiveRegion="polite">
-          <Text style={st.reqTitle}>มีคำขอเชื่อม LINE</Text>
-          <Text style={[st.sub, st.left]}>จาก LINE: {pending.lineName || "ไม่ทราบชื่อ"} · หมดอายุใน {minsLeft} นาที</Text>
-          <Text style={[st.sub, st.left]}>ถ้าไม่ใช่คุณที่ส่งรหัสในแชท LINE ให้กดปฏิเสธ</Text>
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            <Pressable style={[st.ghostBtn, { flex: 1 }]} onPress={() => respond(false)} accessibilityRole="button"><Text style={[st.ghostText, { color: NB.danger }]}>ปฏิเสธ</Text></Pressable>
-            <Pressable style={[st.greenBtn, { flex: 1, marginTop: 8 }]} onPress={() => respond(true)} accessibilityRole="button"><Text style={st.greenText}>ยืนยัน</Text></Pressable>
-          </View>
-        </View>
-      )}
-
       {data && !data.linked && (
         <>
           <View style={st.codeBox}>
-            <Text style={st.code} accessibilityLabel={`รหัสของคุณ ${myId.split("").join(" ")}`}>{myId || "----"}</Text>
-            <Text style={st.sub}>ส่งรหัสนี้ให้บอท LINE เพื่อผูกบัญชี</Text>
-            <Text style={st.sub}>เพิ่มเพื่อน LINE OA ก่อน แล้วพิมพ์รหัสนี้ในแชท{data.hasPin ? " จากนั้นบอทจะขอ PIN ของคุณ" : " แล้วกลับมากดยืนยันที่นี่"}</Text>
+            <Text style={st.subLabel}>รหัสเชื่อม LINE</Text>
+            <Text style={st.code} accessibilityLabel={`รหัสเชื่อม LINE ${myId.split("").join(" ")}`}>{myId || "------"}</Text>
+            <Text style={st.sub}>1. กด "เปิด LINE OA" แล้วเพิ่มเพื่อน</Text>
+            <Text style={st.sub}>2. พิมพ์รหัสนี้ส่งในแชท เชื่อมทันที</Text>
             <View style={{ flexDirection: "row", gap: 10, alignSelf: "stretch" }}>
               <Pressable style={[st.ghostBtn, { flex: 1 }]} onPress={copyId} accessibilityRole="button"><Text style={st.ghostText}>คัดลอกรหัส</Text></Pressable>
               <Pressable style={[st.greenBtn, { flex: 1 }]} onPress={() => Linking.openURL(OA_URL)} accessibilityRole="button"><Text style={st.greenText}>เปิด LINE OA</Text></Pressable>
@@ -211,13 +183,12 @@ const st = StyleSheet.create({
   stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: NB.surfaceHi, alignItems: "center", justifyContent: "center" },
   stepVal: { fontFamily: NB.font, minWidth: 56, textAlign: "center", fontSize: 16, fontWeight: "700", color: NB.text },
   codeBox: { alignItems: "center", paddingVertical: 18, paddingHorizontal: 16, gap: 6, borderRadius: NB.r.md, backgroundColor: NB.surfaceHi },
-  code: { fontFamily: NB.font, fontSize: 48, lineHeight: 60, fontWeight: "800", letterSpacing: 10, color: NB.primary }, // digits only, so tracking is safe
+  code: { fontFamily: NB.font, fontSize: 44, lineHeight: 56, fontWeight: "800", letterSpacing: 6, color: NB.primary },
+  subLabel: { fontFamily: NB.body, fontSize: 14, fontWeight: "700", color: NB.textDim },
   greenBtn: { backgroundColor: NB.primary, borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", marginTop: 8, ...NB.shadow.sm, shadowColor: NB.primary, shadowOpacity: 0.3 },
   greenText: { fontFamily: NB.font, color: NB.onPrimary, fontWeight: "800", fontSize: 16 },
   ghostBtn: { borderRadius: NB.r.pill, minHeight: 48, justifyContent: "center", paddingHorizontal: 20, alignItems: "center", borderWidth: 1, borderColor: NB.lineStrong, backgroundColor: NB.surface, marginTop: 8 },
   ghostText: { fontFamily: NB.font, color: NB.textDim, fontWeight: "600", fontSize: 16 },
-  reqBox: { padding: 16, borderRadius: NB.r.md, backgroundColor: NB.amberDim, marginBottom: 12, gap: 4 },
-  reqTitle: { fontFamily: NB.font, fontSize: 17, fontWeight: "800", color: NB.text },
   divider: { height: 1, backgroundColor: NB.line, marginVertical: 16 },
   input: { fontFamily: NB.body, borderWidth: 1, borderColor: NB.line, backgroundColor: NB.bg, borderRadius: NB.r.md, paddingHorizontal: 14, minHeight: 52, fontSize: 17, marginVertical: 6, color: NB.text },
   msg: { fontFamily: NB.body, marginTop: 10, fontSize: 14, color: NB.textDim, textAlign: "center" },

@@ -1,5 +1,5 @@
 // Creates the LINE rich menu (6 buttons), uploads richmenu.png and makes it the default for everyone.
-//   LINE_CHANNEL_ACCESS_TOKEN=... LIFF_ID=... NEXT_PUBLIC_APP_URL=https://... node scripts/create-richmenu.mjs [image.png]
+//   LINE_CHANNEL_ACCESS_TOKEN=... LIFF_ID=... node scripts/create-richmenu.mjs [image.png]
 // Re-running makes a new menu and switches to it; delete old ones in LINE Official Account Manager or via the API.
 import fs from "fs";
 import path from "path";
@@ -7,7 +7,6 @@ import { fileURLToPath } from "url";
 
 const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
 const liff = process.env.LIFF_ID;
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://app-ciga-next9.vercel.app";
 if (!token || !liff) {
   console.error("Set LINE_CHANNEL_ACCESS_TOKEN and LIFF_ID");
   process.exit(1);
@@ -17,20 +16,20 @@ const auth = { Authorization: `Bearer ${token}` };
 
 const W = 2500, H = 1686, cw = Math.floor(W / 3), ch = H / 2;
 const area = (i, action) => ({ bounds: { x: (i % 3) * cw, y: Math.floor(i / 3) * ch, width: cw, height: ch }, action });
-const post = (data, label) => ({ type: "postback", data, label });
+const post = (data, label) => ({ type: "postback", data, label, displayText: label });
 
 const menu = {
   size: { width: W, height: H },
   selected: true,
   name: "Next Breath menu",
-  chatBarText: "เมนู",
+  chatBarText: "เมนูเลิกบุหรี่", // LINE caps this at 14 chars
   areas: [
     area(0, post("a=log", "บันทึกวันนี้")),
     area(1, post("a=craving", "อยากสูบ")),
-    area(2, post("a=status", "สถานะ")),
-    area(3, post("a=tips", "เคล็ดลับ")),
-    area(4, { type: "uri", label: "เปิดแอป", uri: appUrl }),
-    area(5, { type: "uri", label: "ตั้งค่า", uri: `https://liff.line.me/${liff}?tab=settings` }),
+    area(2, post("a=status", "สถานะของฉัน")),
+    area(3, post("a=tips", "กำลังใจ")),
+    area(4, { type: "uri", label: "เปิดแอป", uri: `https://liff.line.me/${liff}` }),
+    area(5, { type: "uri", label: "ตั้งค่าแจ้งเตือน", uri: `https://liff.line.me/${liff}?to=line-settings` }),
   ],
 };
 

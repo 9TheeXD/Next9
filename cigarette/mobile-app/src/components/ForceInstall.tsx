@@ -8,6 +8,7 @@ import { usePathname } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import BreathRing from "@/components/BreathRing";
 import { Rise } from "@/components/Sky";
+import { isLiff } from "@/lib/liff";
 
 export default function ForceInstall({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -52,6 +53,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
       const isTwitter = /Twitter/i.test(ua);
       
       // Auto-open external browser for LINE
+      if (isLiff) return;
       if (isLine && !window.location.search.includes("openExternalBrowser=1")) {
         const separator = window.location.href.includes("?") ? "&" : "?";
         window.location.href = window.location.href + separator + "openExternalBrowser=1";
@@ -136,7 +138,7 @@ export default function ForceInstall({ children }: { children: React.ReactNode }
     }
   };
 
-  if (!isWeb) return <>{children}</>;
+  if (!isWeb || isLiff) return <>{children}</>; // inside LINE (LIFF) the app runs as is: no install screens, no jump to an external browser
 
   if (typeof window !== 'undefined') {
     const path = pathname || window.location.pathname;
