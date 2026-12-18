@@ -17,7 +17,7 @@ const auth = { Authorization: `Bearer ${token}` };
 
 const W = 2500, H = 1686, cw = Math.floor(W / 3), ch = H / 2;
 const area = (i, action) => ({ bounds: { x: (i % 3) * cw, y: Math.floor(i / 3) * ch, width: cw, height: ch }, action });
-const post = (data, label) => ({ type: "postback", data, label });
+const post = (data, label) => ({ type: "postback", data, label, displayText: label });
 
 const menu = {
   size: { width: W, height: H },
@@ -28,7 +28,7 @@ const menu = {
     area(0, post("a=log", "บันทึกวันนี้")),
     area(1, post("a=craving", "อยากสูบ")),
     area(2, post("a=status", "สถานะ")),
-    area(3, post("a=tips", "เคล็ดลับ")),
+    area(3, post("a=tips", "กำลังใจ")),
     area(4, { type: "uri", label: "เปิดแอป", uri: appUrl }),
     area(5, { type: "uri", label: "ตั้งค่า", uri: `https://liff.line.me/${liff}?tab=settings` }),
   ],

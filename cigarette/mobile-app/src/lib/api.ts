@@ -209,8 +209,6 @@ export const api = {
   lineGetSettings: () => request<{ linked: boolean; settings: Record<string, any> | null; hasPin: boolean }>("/line/settings"),
   linePutSettings: (data: Record<string, boolean | number>) => request("/line/settings", { method: "PUT", body: JSON.stringify(data) }),
   lineUnlink: () => request("/line/link", { method: "DELETE" }),
-  linePending: () => request<{ lineName: string | null; expiresAt: string } | null>("/line/pending"),
-  lineRespond: (approve: boolean) => request<{ linked: boolean }>("/line/pending", { method: "POST", body: JSON.stringify({ approve }) }),
   linePinCheck: (pin: string) => request("/line/pin", { method: "POST", body: JSON.stringify({ pin }) }),
   linePinSet: (pin: string | null, currentPin?: string) =>
     request("/line/pin", { method: "PUT", body: JSON.stringify({ pin, currentPin }) }),
