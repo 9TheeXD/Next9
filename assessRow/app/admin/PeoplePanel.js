@@ -6,8 +6,8 @@ import EmailRulesPanel from './EmailRulesPanel';
 import AdminAccountsPanel from './AdminAccountsPanel';
 
 const ROLES = [
-  { key: 'teacher', label: 'ครู', desc: 'ประเมินแถวได้ คะแนนนับเป็นของครู (60%)', icon: GraduationCap, tone: 'is-teacher' },
-  { key: 'council', label: 'สภานักเรียน', desc: 'ประเมินแถวได้ คะแนนนับเป็นของสภา (40%)', icon: Users, tone: 'is-council' },
+  { key: 'teacher', label: 'ครู', desc: 'ประเมินแถวได้', icon: GraduationCap, tone: 'is-teacher' },
+  { key: 'council', label: 'สภานักเรียน', desc: 'ประเมินแถวได้', icon: Users, tone: 'is-council' },
   { key: 'admin', label: 'แอดมิน', desc: 'จัดการระบบทั้งหมด เข้าด้วยปุ่ม Google ที่หน้า /admin', icon: ShieldCheck, tone: 'is-admin' },
 ];
 const roleOf = (key) => ROLES.find((r) => r.key === key) || ROLES[0];
