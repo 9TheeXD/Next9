@@ -12,6 +12,7 @@ import { syncStudents } from "./students.mjs"
 import { readSheet, appendSheet, formatAppendedRows, getCachedToken, httpRequest } from "./google-sheets.js"
 import { getSettings, getPasswords, getServiceAccount, fileUrl } from "./settings.mjs"
 import { handleAdminApi } from "./admin.mjs"
+import { runNext9Backup } from "./backup.mjs"
 
 sharp.concurrency(1);
 sharp.cache(false);
@@ -5785,7 +5786,14 @@ export async function runDailyMaintenance() {
         await appDb.prepare("DELETE FROM line_image_sets WHERE updated_at < ?").run(now - 86400000)
         await appDb.prepare("DELETE FROM line_queue WHERE at < ?").run(now - 7 * 86400000)
     } catch (e) {}
-    return { kicked }
+    let backup = null
+    try {
+        backup = await runNext9Backup()
+    } catch (e) {
+        console.error("[cron/daily] backup failed:", e)
+        backup = { error: e instanceof Error ? e.message : String(e) }
+    }
+    return { kicked, backup }
 }
 
 // ===== Used in-process by the LINE bot (server/line.mjs) =====
