@@ -2,11 +2,11 @@ import { getServerSession } from '@/lib/session';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 const { getDb } = require('@/lib/db');
 const { isValidDateFormat } = require('@/lib/config');
+import { getScoreLabel } from '@/lib/scoreUtils';
 
 export const dynamic = 'force-dynamic';
 
-// Every score in a date range as a CSV file (opens in Excel and Google Sheets), one row per evaluator
-// per class per day. Meant for keeping a term's raw data outside this system.
+// Average council score per grade / room in a date range as a CSV file (opens in Excel and Google Sheets).
 // GET ?start=YYYY-MM-DD&end=YYYY-MM-DD[&name=file-name-part]
 export async function GET(request) {
   const session = await getServerSession(authOptions);
@@ -17,21 +17,15 @@ export async function GET(request) {
   const end = searchParams.get('end');
   if (!isValidDateFormat(start) || !isValidDateFormat(end) || start > end) return new Response('Invalid range', { status: 400 });
 
+  // Council scores only, same rule as the dashboard: one average per grade overall (room 0) and per room.
   const rows = await getDb()
     .prepare(
-      `SELECT e.date, e.grade, e.room, e.zone, e.evaluator_id,
-              CASE WHEN w.role = 'council' THEN 'สภานักเรียน' WHEN w.role = 'teacher' THEN 'ครู'
-                   WHEN e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*' THEN 'สภานักเรียน' ELSE 'ครู' END AS role,
-              MAX(CASE WHEN e.criterion = 1 THEN e.score END) AS c1,
-              MAX(CASE WHEN e.criterion = 2 THEN e.score END) AS c2,
-              MAX(CASE WHEN e.criterion = 3 THEN e.score END) AS c3,
-              MAX(CASE WHEN e.criterion = 4 THEN e.score END) AS c4,
-              MAX(CASE WHEN e.criterion = 5 THEN e.score END) AS c5,
-              MAX(e.created_at) AS saved_at
+      `SELECT e.grade, e.room, AVG(e.score) AS avg_score
        FROM evaluations e LEFT JOIN whitelist w ON w.prefix = e.evaluator_id
-       WHERE e.date >= ? AND e.date <= ?
-       GROUP BY e.date, e.grade, e.room, e.zone, e.evaluator_id
-       ORDER BY e.date, e.grade, e.room, e.evaluator_id`,
+       WHERE e.date >= ? AND e.date <= ? AND e.score > 0
+         AND (w.role = 'council' OR (w.role IS NULL AND (e.evaluator_id = 'council' OR e.evaluator_id NOT GLOB '*[^0-9]*')))
+       GROUP BY e.grade, e.room
+       ORDER BY e.grade, e.room`,
     )
     .all(start, end);
 
@@ -39,14 +33,9 @@ export async function GET(request) {
     const s = v === null || v === undefined ? '' : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const head = ['วันที่', 'ชั้น', 'ห้อง', 'ประเภท', 'ผู้ประเมิน', 'บทบาท', 'ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5', 'บันทึกเมื่อ'];
-  const lines = [head.join(',')];
+  const lines = [['ห้อง', 'คะแนนประเมิน', 'ระดับ'].join(',')];
   for (const r of rows) {
-    lines.push(
-      [r.date, `ม.${r.grade}`, r.room === 0 ? 'ภาพรวม' : r.room, r.room === 0 ? 'ประเมินรวมทั้งระดับ' : 'รายห้อง', r.evaluator_id, r.role, r.c1, r.c2, r.c3, r.c4, r.c5, r.saved_at]
-        .map(cell)
-        .join(','),
-    );
+    lines.push([r.room === 0 ? `ม.${r.grade} (ภาพรวม)` : `ม.${r.grade}/${r.room}`, Number(r.avg_score).toFixed(2), getScoreLabel(r.avg_score)].map(cell).join(','));
   }
   // The BOM makes Excel read the Thai text as UTF-8.
   const body = '﻿' + lines.join('\r\n') + '\r\n';
