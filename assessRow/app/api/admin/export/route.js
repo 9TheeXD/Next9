@@ -6,7 +6,7 @@ import { getScoreLabel } from '@/lib/scoreUtils';
 
 export const dynamic = 'force-dynamic';
 
-// Average council score per grade / room in a date range as a CSV file (opens in Excel and Google Sheets).
+// Average council score per grade / room in a date range, as a CSV file for Excel / Google Sheets.
 // GET ?start=YYYY-MM-DD&end=YYYY-MM-DD[&name=file-name-part]
 export async function GET(request) {
   const session = await getServerSession(authOptions);
