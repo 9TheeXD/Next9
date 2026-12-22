@@ -1108,4 +1108,4 @@ async function checkAppUpdate() {
     } catch (e) {}
 }
 checkAppUpdate();
-setInterval(checkAppUpdate, 5000);
+setInterval(checkAppUpdate, 60000);

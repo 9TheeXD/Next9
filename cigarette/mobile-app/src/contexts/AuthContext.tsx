@@ -124,7 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isOfflineMode) {
       interval = setInterval(() => {
         fetchProfile(true); // pass isRetry=true
-      }, 5000);
+      }, 30000);
     }
     return () => {
       if (interval) clearInterval(interval);

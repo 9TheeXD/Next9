@@ -104,7 +104,7 @@ export default function AdminPage() {
       if (document.hidden) return;
       fetchOverview();
       fetchLock();
-    }, 30000);
+    }, 60000);
     return () => clearInterval(t);
   }, [isAdmin, fetchLock, fetchOverview, fetchTerm, fetchEvalTime]);
 

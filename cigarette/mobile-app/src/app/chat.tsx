@@ -174,7 +174,7 @@ export default function ChatScreen() {
           });
         }
       } catch (err) { }
-    }, 5000);
+    }, 15000);
     return () => clearInterval(interval);
   }, [showAliasModal]);
 

@@ -45,10 +45,10 @@ export default function LineSettings() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  // Until the account is linked, look for the link every 4 seconds (the user is in the LINE chat meanwhile).
+  // Until the account is linked, look for the link every 10 seconds (the user is in the LINE chat meanwhile).
   useEffect(() => {
     if (!data || data.linked) return;
-    const poll = setInterval(load, 4000);
+    const poll = setInterval(load, 10000);
     return () => clearInterval(poll);
   }, [data, load]);
 

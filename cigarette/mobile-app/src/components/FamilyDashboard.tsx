@@ -65,7 +65,7 @@ export default function FamilyDashboard() {
     fetchSummary();
     const interval = setInterval(() => {
       fetchSummary(true);
-    }, 5000);
+    }, 60000);
     return () => clearInterval(interval);
   }, [targetSmokerId]);
 

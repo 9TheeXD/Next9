@@ -127,7 +127,7 @@ export function BuildingForm() {
       } catch {}
     };
     check();
-    const t = setInterval(check, 5000);
+    const t = setInterval(check, 60000);
     return () => clearInterval(t);
   }, []);
 

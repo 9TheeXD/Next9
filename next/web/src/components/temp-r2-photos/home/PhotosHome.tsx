@@ -231,7 +231,7 @@ function Home() {
     const tick = () => {
       if (!document.hidden) loadAlbums(false);
     };
-    const id = setInterval(tick, 30000);
+    const id = setInterval(tick, 5 * 60000);
     const onPageShow = (e: PageTransitionEvent) => {
       if (e.persisted) loadAlbums(false);
     };
