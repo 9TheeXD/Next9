@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { resBadgeLabel, hotkey } from "@/lib/photos/util";
 import { MorphMenu, MorphMenuItem, MorphMenuSeparator } from "@/components/photos/ui/MorphMenu";
+import { forgetUrls } from "@/lib/photos/urls";
 import type { KeyedStore, Photo } from "./model";
 import { VideoPlayer, type VideoPlayerHandle } from "./VideoPlayer";
 
@@ -328,7 +329,12 @@ export function Lightbox({ imgs, total, more, index, onIndex, ensureIndex, onClo
             }),
         )
         .then(() => requestAnimationFrame(() => settle(true)))
-        .catch(() => settle(false));
+        .catch(() => {
+          if (!forgetUrls(cur.id)) return settle(false);
+          // A direct R2 URL that no longer works: once more, through the server.
+          if (t.fetching === url) t.fetching = "";
+          if (imgsRef.current[idxRef.current]?.id === cur.id) loadTierRef.current(tier, opts);
+        });
     },
     [imageUrl, onTierViewed, refreshIndicator, onZoomChanged, reveal, swapTo],
   );

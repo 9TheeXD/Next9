@@ -5,6 +5,7 @@ import type { Album } from "@/lib/photos/types";
 import { pinnedFirst } from "@/lib/photos/tree";
 import { getCookie, haptic, HAPTIC, lsGet, resBadgeLabel, hotkey } from "@/lib/photos/util";
 import { navProgress } from "@/lib/navProgress";
+import { directUrl, rememberUrls, type UrlPayload } from "@/lib/photos/urls";
 import { useCollapsingHeader } from "@/lib/photos/collapsingHeader";
 import { useSwipeNav } from "@/lib/photos/swipeNav";
 import { useAppNavigate, usePrefetch } from "@/lib/useAppNavigate";
@@ -355,6 +356,9 @@ function AlbumView({ mode }: { mode: Mode }) {
   // ---------- helpers ----------
   const imageUrl = useCallback(
     (id: string, variant: string, download?: boolean) => {
+      // Downloads always go through the server: they need their own signed URL (see /api/image).
+      const direct = !download && directUrl(id, variant);
+      if (direct) return direct;
       const base = IS_SHARE ? "/api/share/" + encodeURIComponent(SHARE_TOKEN) + "/image/" + encodeURIComponent(id) + "/" + variant : "/api/image/" + id + "/" + variant;
       return download ? base + "?download=1" : base;
     },
@@ -501,6 +505,7 @@ function AlbumView({ mode }: { mode: Mode }) {
         err.reason = (data && (data.reason as string)) || (res.status === 410 ? "expired" : res.status === 404 ? "invalid" : "network");
         throw err;
       }
+      rememberUrls(data as UrlPayload);
       return data;
     },
     [SHARE_TOKEN],
@@ -513,6 +518,7 @@ function AlbumView({ mode }: { mode: Mode }) {
         const r = await fetch("/api/photos/timeline?page=" + pg + "&limit=50" + filterParams(), { headers: { Authorization: auth.current }, credentials: "include", cache: "no-store" });
         if (!r.ok) throw new Error();
         const d = await r.json();
+        rememberUrls(d);
         setAllAlbumNames((cur) => ({ ...cur, ...(d.albums || {}) }));
         if (d.videos !== undefined) setAllVideoCount(d.videos);
         if (d.days) setDayTotals(Object.fromEntries(d.days.map((r: { d: string; n: number }) => [r.d, r.n])));
@@ -528,7 +534,9 @@ function AlbumView({ mode }: { mode: Mode }) {
         }
         throw new Error();
       }
-      return r.json();
+      const d = await r.json();
+      rememberUrls(d);
+      return d;
     },
     [IS_SHARE, IS_ALL, shareFetch, filterParams, navigate],
   );
@@ -561,6 +569,7 @@ function AlbumView({ mode }: { mode: Mode }) {
       const r = await fetch("/api/photos/albums/" + albumIdRef.current + "/images?page=1&limit=1", { headers: authHeaders(false), credentials: "include" });
       const d = await r.json();
       if (d && !d.locked && d.album) {
+        rememberUrls(d);
         renderAlbumNav(d.breadcrumb || [], d.children || []);
         if (d.album.name) {
           setTitle(d.album.name);
@@ -2350,8 +2359,8 @@ function AlbumView({ mode }: { mode: Mode }) {
   // ---------- status polling + soft auto refresh ----------
   // Merges page 1 into what is already loaded: new photos in front, changed ones swapped in place,
   // nothing else touched. Resolves "busy" when a page load was in flight and nothing was merged,
-  // "view" when the current sort/filter is not one it can merge into.
-  const autoRefresh = useCallback(async (): Promise<"ok" | "busy" | "view"> => {
+  // "view" when the current sort/filter is not one it can merge into, "error" when the request failed.
+  const autoRefresh = useCallback(async (): Promise<"ok" | "busy" | "view" | "error"> => {
     if (loading.current) return "busy";
     try {
       const f = filters.current;
@@ -2385,7 +2394,9 @@ function AlbumView({ mode }: { mode: Mode }) {
       }
       setImgs([...newImages, ...list.filter((i) => !deleted.has(i.id)).map((i) => updated.get(i.id) || i)]);
       setTotal(d.total);
-    } catch {}
+    } catch {
+      return "error";
+    }
     return "ok";
   }, [fetchPage, setImgs, setTotal]);
 
@@ -2396,7 +2407,7 @@ function AlbumView({ mode }: { mode: Mode }) {
   const softRefreshAfterUpload = useCallback(async () => {
     for (let tries = 0; tries < 20 && alive.current; tries++) {
       const r = await autoRefresh();
-      if (r === "ok") return;
+      if (r === "ok" || r === "error") return;
       if (r === "view") return resetLoad();
       await new Promise((res) => setTimeout(res, 300));
     }
@@ -2407,15 +2418,40 @@ function AlbumView({ mode }: { mode: Mode }) {
 
   useEffect(() => {
     if (IS_SHARE || IS_ALL || initialLoading || lockScreen) return;
-    const id = setInterval(async () => {
+    // Every poll is a server call, so: quick only while photos are being worked on, the photo list only
+    // when something changed since the last look, and nothing at all while the tab is hidden.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let running = false;
+    let stopped = false;
+    let seen: number | null = null;
+    const poll = async () => {
+      if (running || stopped || document.hidden) return;
+      running = true;
+      clearTimeout(timer);
+      let working = uploadsActiveRef.current();
       try {
         const r = await fetch(`/api/photos/albums/${albumIdRef.current}/status`);
         const d = await r.json();
+        if (stopped) return;
         setProcessing(d.processing > 0 ? d.processing : 0);
-        autoRefresh();
-      } catch {}
-    }, 6000);
-    return () => clearInterval(id);
+        working ||= d.processing > 0;
+        if (d.version == null || d.version !== seen) {
+          const result = await autoRefresh();
+          if (result === "ok" || result === "view") seen = d.version;
+        }
+      } catch {
+      } finally {
+        running = false;
+        if (!stopped) timer = setTimeout(poll, working ? 6000 : 30000);
+      }
+    };
+    timer = setTimeout(poll, 6000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", poll);
+    };
   }, [IS_SHARE, IS_ALL, initialLoading, lockScreen, autoRefresh]);
 
   // ---------- lock screen ----------

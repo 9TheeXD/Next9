@@ -5,6 +5,7 @@ import type { Album } from "@/lib/photos/types";
 import { sharedObserver } from "@/lib/photos/observe";
 import { fmt, formatShortDate, timeAgo } from "@/lib/photos/util";
 import { countsOf } from "@/lib/photos/tree";
+import { forgetUrls, imageUrl } from "@/lib/photos/urls";
 
 // ===== Album covers: preview, then thumb near the viewport, then medium last =====
 // Covers render at thumbnail quality so the grid appears immediately. Once the page has finished
@@ -24,7 +25,7 @@ function pumpCoverMedium() {
   if (entry.done || !md.registered.has(entry)) return pumpCoverMedium();
   md.running = true;
   entry.done = true;
-  const src = "/api/image/" + entry.id + "/medium";
+  const src = imageUrl(entry.id, "medium");
   const full = new Image();
   const next = () => {
     md.running = false;
@@ -77,7 +78,7 @@ export function scheduleCoverUpgrades() {
 
 function CoverImg({ img, alt, cardInView }: { img: { id: string; preview_b64?: string | null }; alt: string; cardInView: () => boolean }) {
   const ref = useRef<HTMLImageElement>(null);
-  const [src, setSrc] = useState(() => (loadedThumbs.has(img.id) ? "/api/image/" + img.id + "/thumb" : img.preview_b64 || ""));
+  const [src, setSrc] = useState(() => (loadedThumbs.has(img.id) ? imageUrl(img.id, "thumb") : img.preview_b64 || ""));
   const [loaded, setLoaded] = useState(() => loadedThumbs.has(img.id));
 
   useEffect(() => {
@@ -91,7 +92,10 @@ function CoverImg({ img, alt, cardInView }: { img: { id: string; preview_b64?: s
         setSrc(full.src);
         setLoaded(true);
       };
-      full.src = "/api/image/" + img.id + "/thumb";
+      full.onerror = () => {
+        if (forgetUrls(img.id)) full.src = imageUrl(img.id, "thumb");
+      };
+      full.src = imageUrl(img.id, "thumb");
     });
   }, [img.id, loaded]);
 

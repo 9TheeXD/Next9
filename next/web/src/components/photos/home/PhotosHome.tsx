@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import type { Album } from "@/lib/photos/types";
 import { fmt, getCookie, hotkey } from "@/lib/photos/util";
 import { countsOf } from "@/lib/photos/tree";
+import { rememberUrls } from "@/lib/photos/urls";
 import { navProgress } from "@/lib/navProgress";
 import { useSwipeNav } from "@/lib/photos/swipeNav";
 import { useAppNavigate, usePrefetch } from "@/lib/useAppNavigate";
@@ -122,6 +123,7 @@ function Home() {
   const canDrag = useCanDrag();
 
   const applyAlbums = useCallback((list: Album[]) => {
+    rememberUrls({ children: list });
     albumsRef.current = list;
     setAlbums(list);
   }, []);
@@ -230,7 +232,7 @@ function Home() {
     const tick = () => {
       if (!document.hidden) loadAlbums(false);
     };
-    const id = setInterval(tick, 30000);
+    const id = setInterval(tick, 60000);
     const onPageShow = (e: PageTransitionEvent) => {
       if (e.persisted) loadAlbums(false);
     };

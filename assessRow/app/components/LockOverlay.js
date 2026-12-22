@@ -20,8 +20,13 @@ export default function LockOverlay() {
     if (isExempt) return;
 
     let timeoutId;
+    let stopped = false;
+    let running = false;
     
     const checkLockStatus = async () => {
+      if (running || stopped || (lockStateRef.current.hasFetched && document.hidden)) return;
+      running = true;
+      clearTimeout(timeoutId);
       try {
         // The first answer comes from the request app/layout.js sent before the page loaded.
         const pre = lockStateRef.current.hasFetched ? null : window.__lockPre;
@@ -47,14 +52,19 @@ export default function LockOverlay() {
         console.error('Failed to fetch lock status', e);
       }
       
-      // Check every 15 seconds to be more responsive
-      timeoutId = setTimeout(checkLockStatus, 15000);
+      running = false;
+      // Every open page does this, so not often; the server refuses requests while locked in any case.
+      if (!stopped) timeoutId = setTimeout(checkLockStatus, 120000);
     };
 
     checkLockStatus();
+    // Nothing is asked while the tab is hidden; coming back to it asks at once.
+    document.addEventListener('visibilitychange', checkLockStatus);
 
     return () => {
+      stopped = true;
       clearTimeout(timeoutId);
+      document.removeEventListener('visibilitychange', checkLockStatus);
     };
   }, [isExempt]);
 

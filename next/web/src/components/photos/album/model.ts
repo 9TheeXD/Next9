@@ -17,6 +17,8 @@ export type Photo = {
   day_key?: string | null;
   // Capture time (EXIF, video header or file name); null when unknown.
   taken_at?: number | null;
+  // Signed R2 URLs by size (lib/photos/urls.ts).
+  urls?: Record<string, string>;
 };
 
 export type AlbumInfo = {

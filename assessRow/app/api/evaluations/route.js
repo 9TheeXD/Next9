@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 const { getDb } = require('@/lib/db');
 const { validateCsrfToken, CSRF_COOKIE_NAME } = require('@/lib/csrf');
-const { isValidGrade, isValidRoom, isValidCriterion, isValidScore, isValidZone, isValidDateFormat, getRoomsForZone, loadRooms, checkSystemLock, getEvalWindow, getEvalDays, evalDayStatus } = require('@/lib/config');
+const { isValidGrade, isValidRoom, isValidCriterion, isValidScore, isValidZone, isValidDateFormat, getRoomsForZone, loadRooms, checkSystemLock, getEvalWindow, getEvalDays, evalDayStatus, readSettings, LOCK_KEYS, EVAL_KEYS } = require('@/lib/config');
 
 export async function GET(request) {
   try {
@@ -91,10 +91,11 @@ export async function POST(request) {
     if (hour === 24) hour = 0;
     const minute = parseInt(parts.find(p => p.type === 'minute').value, 10);
     const timeInMinutes = hour * 60 + minute;
-    const evalWindow = await getEvalWindow(db);
+    const settings = await readSettings(db, [...LOCK_KEYS, ...EVAL_KEYS]);
+    const evalWindow = await getEvalWindow(db, settings);
     // Days admins closed (weekends, holidays) on /admin.
     const bkkToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    const dayStatus = evalDayStatus(await getEvalDays(db), bkkToday);
+    const dayStatus = evalDayStatus(await getEvalDays(db, settings), bkkToday);
     if (!dayStatus.open) {
       return NextResponse.json({ success: false, message: dayStatus.reason }, { status: 403 });
     }
@@ -103,7 +104,7 @@ export async function POST(request) {
     }
     
     // Check if system is locked
-    if (session.user.role !== 'admin' && await checkSystemLock(db, session.user.role)) {
+    if (session.user.role !== 'admin' && await checkSystemLock(db, session.user.role, settings)) {
       return NextResponse.json({ success: false, message: 'ระบบปิดปรับปรุงชั่วคราว ไม่สามารถประเมินได้' }, { status: 403 });
     }
 

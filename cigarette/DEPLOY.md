@@ -57,7 +57,7 @@ Vercel Hobby ไม่มี cron ถี่ จึงใช้ cron-job.org เ�
 | Endpoint | ความถี่ | หน้าที่ |
 |---|---|---|
 | `/api/cron/smart-push?key=…` | ทุก 5 นาที | แจ้งเตือนรายวันตามเวลาที่ผู้ใช้เลือก |
-| `/api/cron/line-remind?key=…` | ทุก 5 นาที | ส่งข้อความเตือนทาง LINE ตามที่ผู้ใช้ตั้งไว้ (ไม่ได้บันทึกกี่วัน เวลา ช่วงห้ามรบกวน ฯลฯ) |
+| `/api/cron/line-remind?key=…` | ทุก 15 นาที (นาทีที่ 0, 15, 30, 45) | ส่งข้อความเตือนทาง LINE ตามที่ผู้ใช้ตั้งไว้ (ไม่ได้บันทึกกี่วัน เวลา ช่วงห้ามรบกวน ฯลฯ) |
 | `/api/cron/craving-push?key=…` | ไม่บังคับ | แจ้งเตือนช่วงเวลาเสี่ยงอยากสูบ |
 | `/api/cron/notifications?key=…` | ไม่บังคับ | แจ้งเตือนแบบเดิม (สำรอง) |
 
@@ -135,4 +135,4 @@ cd cigarette/mobile-app && npm run build    # tsc --noEmit + expo export + servi
 5. **Rich Menu** — รันครั้งเดียวจากเครื่องที่ตั้ง env แล้ว:
    `LINE_CHANNEL_ACCESS_TOKEN=… LIFF_ID=… node admin-web/scripts/create-richmenu.mjs`
    (ใช้รูป `admin-web/scripts/richmenu.png` 2500×1686; แก้ดีไซน์ที่ `richmenu.html` แล้วรัน `node admin-web/scripts/render-richmenu.mjs`)
-6. **cron-job.org** — เพิ่มงานเรียก `https://ciga-next9.vercel.app/api/cron/line-remind?key=<CRON_SECRET>` ทุก 5 นาที
+6. **cron-job.org** — เพิ่มงานเรียก `https://ciga-next9.vercel.app/api/cron/line-remind?key=<CRON_SECRET>` ทุก 15 นาที (นาทีที่ 0, 15, 30, 45) ถี่กว่านี้ไม่ช่วยอะไร แต่กินโควตา CPU ของ Vercel

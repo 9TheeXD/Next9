@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: true, data: activeSounds.map((s) => ({ ...s, url: playableUrl(s.url, origin) })) }, {
       headers: {
         "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, max-age=60",
+        "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=3600",
       }
     });
   } catch (error) {

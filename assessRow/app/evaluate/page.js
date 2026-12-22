@@ -99,7 +99,7 @@ export default function EvaluateV2() {
       .then((r) => r.json())
       .then((d) => d.rooms && setRooms(d.rooms))
       .catch(() => {});
-    const w = setInterval(loadWindow, 60000);
+    const w = setInterval(() => !document.hidden && loadWindow(), 5 * 60000);
     return () => {
       clearInterval(t);
       clearInterval(w);

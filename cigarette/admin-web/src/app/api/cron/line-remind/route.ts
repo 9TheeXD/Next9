@@ -7,10 +7,12 @@ import { cheerText, cravingText, factsOf, milestoneText, noLogText, type Facts }
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Cron-job.org calls this every 5 minutes: a reminder is "due" in the 10 minutes after its time.
-const WINDOW_MIN = 10;
+// Cron-job.org calls this every 15 minutes: a reminder is "due" in the 20 minutes after its time. One set
+// for the last minutes of the day goes out at 23:45, the last call of that day.
+const WINDOW_MIN = 20;
+const LAST_CALL = 23 * 60 + 45;
 const due = (hour: number, minute: number, now: { hour: number; minute: number }) => {
-  const d = now.hour * 60 + now.minute - (hour * 60 + minute);
+  const d = now.hour * 60 + now.minute - Math.min(hour * 60 + minute, LAST_CALL);
   return d >= 0 && d < WINDOW_MIN;
 };
 const quiet = (start: number, end: number, hour: number) => (start === end ? false : start < end ? hour >= start && hour < end : hour >= start || hour < end);

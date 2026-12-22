@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type DragEvent } from "react";
 import { sharedObserver } from "@/lib/photos/observe";
 import { resBadgeLabel } from "@/lib/photos/util";
+import { forgetUrls } from "@/lib/photos/urls";
 import type { KeyedStore, Photo } from "./model";
 
 // Grid tiles far off screen give up their contents (thumbnail, badges) to keep memory flat on long
@@ -100,6 +101,7 @@ export const GridItem = memo(function GridItem({
   const [near, setNear] = useState(seeded);
   const [startedNear, setStartedNear] = useState(seeded);
   const [loaded, setLoaded] = useState(false);
+  const [, setRetried] = useState(0); // renders again, with the fallback URL
   // The blurred preview under the thumbnail. Once the thumbnail has faded in over it, it is fully
   // covered — but a `filter: blur()` layer is still rasterised and composited under every tile, 50+
   // of them on a page, which is a lot of GPU work on a phone for pixels nobody can see.
@@ -222,6 +224,9 @@ export const GridItem = memo(function GridItem({
             style={{ opacity: loaded ? 1 : 0 }}
             draggable={false}
             onLoad={() => setLoaded(true)}
+            onError={() => {
+              if (forgetUrls(img.id)) setRetried((n) => n + 1);
+            }}
             // The fade is what hides the preview, so it goes only once the fade has finished.
             onTransitionEnd={(e) => {
               if (e.propertyName === "opacity" && loaded) setPreviewGone(true);

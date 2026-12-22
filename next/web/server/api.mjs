@@ -626,8 +626,8 @@ async function serializeAlbums(req, albums, byId) {
         }
         return t
     }
-    const coverStmt = photosDb.prepare("SELECT id, preview_b64, file_type FROM images WHERE album_id = ? AND processing_status = 'done' AND original_name NOT LIKE '[DELETED] %' ORDER BY created_at DESC LIMIT 3")
-    const customStmt = photosDb.prepare("SELECT id, preview_b64, file_type FROM images WHERE id = ? AND album_id = ? AND processing_status = 'done' AND original_name NOT LIKE '[DELETED] %'")
+    const coverStmt = photosDb.prepare("SELECT id, preview_b64, file_type, r2_key_thumb, r2_key_medium FROM images WHERE album_id = ? AND processing_status = 'done' AND original_name NOT LIKE '[DELETED] %' ORDER BY created_at DESC LIMIT 3")
+    const customStmt = photosDb.prepare("SELECT id, preview_b64, file_type, r2_key_thumb, r2_key_medium FROM images WHERE id = ? AND album_id = ? AND processing_status = 'done' AND original_name NOT LIKE '[DELETED] %'")
     const coversOf = async album => {
         let covers = await coverStmt.all(album.id)
         if (album.custom_cover_id) {
@@ -685,7 +685,7 @@ async function serializeAlbums(req, albums, byId) {
             custom_cover_id: gate ? null : (a.custom_cover_id || null),
             cover_image_id: covers[0] ? covers[0].id : null,
             cover_preview: covers[0] ? covers[0].preview_b64 : null,
-            cover_images: covers.map(x => ({ id: x.id, preview_b64: x.preview_b64, file_type: x.file_type }))
+            cover_images: covers.map(x => withUrls(x, "done"))
         })
     })).filter(Boolean)
     return out
@@ -1034,6 +1034,7 @@ const rfc3986 = s => encodeURIComponent(s).replace(/[!'()*]/g, c => "%" + c.char
 const R2_SIGN_WINDOW_MS = 6 * 3600 * 1000
 const R2_SIGN_EXPIRES_S = 24 * 3600
 const R2_SIGNED_MAX_AGE_S = R2_SIGN_EXPIRES_S - R2_SIGN_WINDOW_MS / 1000
+let r2GetSigningKey = {}
 function presignR2Get(key, { contentDisposition, cacheControl } = {}) {
     if (devOverlayHas(key)) {
         const q = contentDisposition ? `?disposition=${encodeURIComponent(contentDisposition)}` : ""
@@ -1057,10 +1058,25 @@ function presignR2Get(key, { contentDisposition, cacheControl } = {}) {
     const query = Object.keys(params).sort().map(k => `${rfc3986(k)}=${rfc3986(params[k])}`).join("&")
     const canonicalRequest = ["GET", canonicalUri, query, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n")
     const stringToSign = ["AWS4-HMAC-SHA256", amzDate, credentialScope, crypto.createHash("sha256").update(canonicalRequest).digest("hex")].join("\n")
-    const sign = (k, m) => crypto.createHmac("sha256", k).update(m).digest()
-    const kSigning = sign(sign(sign(sign(Buffer.from("AWS4" + R2_SECRET_KEY), dateStamp), "auto"), "s3"), "aws4_request")
-    const signature = crypto.createHmac("sha256", kSigning).update(stringToSign).digest("hex")
+    if (r2GetSigningKey.date !== dateStamp) {
+        const sign = (k, m) => crypto.createHmac("sha256", k).update(m).digest()
+        r2GetSigningKey = { date: dateStamp, key: sign(sign(sign(sign(Buffer.from("AWS4" + R2_SECRET_KEY), dateStamp), "auto"), "s3"), "aws4_request") }
+    }
+    const signature = crypto.createHmac("sha256", r2GetSigningKey.key).update(stringToSign).digest("hex")
     return `https://${host}${canonicalUri}?${query}&X-Amz-Signature=${signature}`
+}
+
+// Listings carry the signed R2 URLs of the grid sizes, so a browser loads pictures straight from R2
+// instead of calling /api/image once per picture (that redirect was over half of the site's CPU use).
+// The URLs are the same ones /api/image redirects to. A size that does not exist yet is left out: the
+// browser then asks /api/image, which knows the fallbacks and makes a missing "sd".
+const URL_KEYS = "r2_key_thumb, r2_key_sd, r2_key_medium"
+function withUrls({ r2_key_thumb, r2_key_sd, r2_key_medium, ...row }, status = row.processing_status) {
+    if (status !== "done") return row
+    const keys = { thumb: r2_key_thumb, sd: r2_key_sd || (row.file_type === "video" ? r2_key_thumb : null), medium: r2_key_medium }
+    row.urls = {}
+    for (const [size, key] of Object.entries(keys)) if (key) row.urls[size] = presignR2Get(key, { cacheControl: `private, max-age=${R2_SIGNED_MAX_AGE_S}` })
+    return row
 }
 
 
@@ -2091,8 +2107,10 @@ async function photosVersion() {
 async function cachedGet(req, res) {
     const urlPath = req.url.split("?")[0]
     if (!CACHED_GET.some(re => re.test(urlPath))) return false
-    const v = await photosVersion()
-    if (v === null) return false
+    const version = await photosVersion()
+    if (version === null) return false
+    // Listings hold signed URLs, so a stored reply also ends with its signing window.
+    const v = `${version}:${Math.floor(Date.now() / R2_SIGN_WINDOW_MS)}`
     const h = req.headers
     const key = [req.url, h.authorization || "", h["x-album-token"] || "", h["x-share-token"] || "", h.cookie || ""].join("\n")
     const hit = responseCache.get(key)
@@ -4280,14 +4298,14 @@ export async function handleApi(req, res) {
             // day_key is computed here, in Thai time, so the grid groups on exactly the same key the
             // per-day totals below are counted on — no timezone drift between the two.
             const dayKeyExpr = `strftime('%Y-%m-%d', ${dateExpr} / 1000, 'unixepoch', '+7 hours')`
-            const rows = await photosDb.prepare(`SELECT id, album_id, original_name, width, height, size_bytes, preview_b64, processing_status, created_at, taken_at, ${dateExpr} AS date_ref, ${dayKeyExpr} AS day_key, file_type FROM images WHERE ${base} ORDER BY ${dateExpr} ${order}, id ${order} LIMIT ? OFFSET ?`).all(...baseParams, limit, (pageParam - 1) * limit)
+            const rows = await photosDb.prepare(`SELECT id, album_id, original_name, width, height, size_bytes, preview_b64, processing_status, created_at, taken_at, ${dateExpr} AS date_ref, ${dayKeyExpr} AS day_key, file_type, ${URL_KEYS} FROM images WHERE ${base} ORDER BY ${dateExpr} ${order}, id ${order} LIMIT ? OFFSET ?`).all(...baseParams, limit, (pageParam - 1) * limit)
             const videos = pageParam === 1 ? (await photosDb.prepare(`SELECT COUNT(*) AS n FROM images WHERE ${base} AND file_type = 'video'`).get(...baseParams)).n : undefined
             // Every day's real total, for the whole filtered set — sent once with page 1 so each day
             // heading shows its final number immediately instead of counting up as pages load.
             const days = pageParam === 1
                 ? await photosDb.prepare(`SELECT ${dayKeyExpr} AS d, COUNT(*) AS n FROM images WHERE ${base} GROUP BY d ORDER BY d ${order}`).all(...baseParams)
                 : undefined
-            return json({ success: true, images: rows, albums: albumNames(rows), total, videos, days, page: pageParam, limit, hasMore: pageParam * limit < total })
+            return json({ success: true, images: rows.map(r => withUrls(r)), albums: albumNames(rows), total, videos, days, page: pageParam, limit, hasMore: pageParam * limit < total })
         }
 
         const limit = Math.min(Math.max(1, parseInt(urlQuery.get("limit") || "150") || 150), 300)
@@ -4493,11 +4511,11 @@ export async function handleApi(req, res) {
             if (dateFrom) { where += " AND created_at >= ?"; params.push(dateFrom) }
             if (dateTo) { where += " AND created_at <= ?"; params.push(dateTo) }
             const total = (await photosDb.prepare(`SELECT COUNT(*) AS n FROM images WHERE ${where}`).get(...params)).n
-            const images = await photosDb.prepare(`SELECT id, album_id, original_name, width, height, size_bytes, preview_b64, created_at, file_type, processing_status FROM images WHERE ${where} ORDER BY created_at ${order} LIMIT ? OFFSET ?`).all(...params, limit, (page - 1) * limit)
+            const images = (await photosDb.prepare(`SELECT id, album_id, original_name, width, height, size_bytes, preview_b64, created_at, file_type, processing_status, ${URL_KEYS} FROM images WHERE ${where} ORDER BY created_at ${order} LIMIT ? OFFSET ?`).all(...params, limit, (page - 1) * limit)).map(r => withUrls(r))
             let children = []
             if (page === 1 && share.include_subfolders) {
                 const countStmt = photosDb.prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN file_type = 'video' THEN 1 ELSE 0 END) AS videos FROM images WHERE album_id = ? AND original_name NOT LIKE '[DELETED] %' AND processing_status = 'done'")
-                const coverStmt = photosDb.prepare("SELECT id, preview_b64 FROM images WHERE album_id = ? AND original_name NOT LIKE '[DELETED] %' AND processing_status = 'done' ORDER BY (id = ?) DESC, created_at DESC LIMIT 1")
+                const coverStmt = photosDb.prepare("SELECT id, preview_b64, r2_key_thumb, r2_key_medium FROM images WHERE album_id = ? AND original_name NOT LIKE '[DELETED] %' AND processing_status = 'done' ORDER BY (id = ?) DESC, created_at DESC LIMIT 1")
                 // Totals over a sub-folder and everything below it; locked folders are hidden here, so skipped.
                 const shareTotals = async (id, seen = new Set()) => {
                     seen.add(id)
@@ -4522,7 +4540,7 @@ export async function handleApi(req, res) {
                         return {
                             id: a.id, name: a.name, parent_id: albumId, is_locked: false, pinned_at: null,
                             photo_count: (c.n || 0) - (c.videos || 0), video_count: c.videos || 0,
-                            cover_images: cover ? [{ id: cover.id, preview_b64: cover.preview_b64 }] : [],
+                            cover_images: cover ? [withUrls(cover, "done")] : [],
                             child_count: [...byId.values()].filter(x => x.parent_id === a.id && alive(x) && !x.is_locked).length,
                             total_folders: t.folders, total_photos: t.photos, total_videos: t.videos,
                             has_access: true, cover_image_id: cover ? cover.id : null, cover_preview: cover ? cover.preview_b64 : null
@@ -4794,7 +4812,7 @@ export async function handleApi(req, res) {
         if (dateFrom) { where += " AND created_at >= ?"; params.push(parseInt(dateFrom)) }
         if (dateTo) { where += " AND created_at <= ?"; params.push(parseInt(dateTo)) }
         const orderBy = sort === "oldest" ? "created_at ASC" : "created_at DESC"
-        const images = await photosDb.prepare(`SELECT id, album_id, original_name, width, height, size_bytes, preview_b64, processing_status, last_error, created_at, taken_at, file_type FROM images WHERE ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`).all(...params, limit, offset)
+        const images = (await photosDb.prepare(`SELECT id, album_id, original_name, width, height, size_bytes, preview_b64, processing_status, last_error, created_at, taken_at, file_type, ${URL_KEYS} FROM images WHERE ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`).all(...params, limit, offset)).map(r => withUrls(r))
         const total = (await photosDb.prepare(`SELECT COUNT(*) as cnt FROM images WHERE ${where}`).get(...params)).cnt
         album.is_locked = !!album.is_locked
         delete album.password_hash
@@ -5332,6 +5350,8 @@ export async function handleApi(req, res) {
     const statusMatch = urlPath.match(/^\/api\/photos\/albums\/([^/]+)\/status$/)
     if (req.method === "GET" && statusMatch) {
         const aId = statusMatch[1]
+        // Read before the counts: a change in between shows up as a newer version on the next poll.
+        const version = await photosVersion()
         const processing = (await photosDb.prepare("SELECT COUNT(*) as cnt FROM images WHERE album_id = ? AND processing_status IN ('pending','processing') AND original_name NOT LIKE '[DELETED] %'").get(aId)).cnt
         const failed = (await photosDb.prepare("SELECT COUNT(*) as cnt FROM images WHERE album_id = ? AND processing_status = 'failed' AND original_name NOT LIKE '[DELETED] %'").get(aId)).cnt
         const total = (await photosDb.prepare("SELECT COUNT(*) as cnt FROM images WHERE album_id = ? AND original_name NOT LIKE '[DELETED] %'").get(aId)).cnt
@@ -5340,7 +5360,7 @@ export async function handleApi(req, res) {
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" })
         // Polled while photos process: also restarts any that were left behind (see kickStaleProcessing).
         if (processing) await kickStaleProcessing(3, aId)
-        return res.end(JSON.stringify({ processing, failed, total, activeUploads: 0, recent }))
+        return res.end(JSON.stringify({ processing, failed, total, activeUploads: 0, recent, version }))
     }
 
     // POST /api/photos/images/move — move images to another album

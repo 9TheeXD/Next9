@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Album } from "@/lib/photos/types";
 import { metaText } from "@/lib/photos/tree";
 import { cx } from "@/lib/photos/util";
-
-export const defaultImageUrl = (id: string, variant: string) => "/api/image/" + encodeURIComponent(id) + "/" + variant;
+import { forgetUrls, imageUrl as defaultImageUrl } from "@/lib/photos/urls";
 
 let thumbObs: IntersectionObserver | null = null;
 const thumbCallbacks = new WeakMap<Element, () => void>();
@@ -38,6 +37,7 @@ function TileCover({ album, imageUrl }: { album: Album; imageUrl: (id: string, v
   const ref = useRef<HTMLImageElement>(null);
   const thumb = album.cover_image_id ? imageUrl(album.cover_image_id, "thumb") : "";
   const [src, setSrc] = useState(album.cover_preview || "");
+  const [, setFailed] = useState(0); // renders again, with the fallback URL
   useEffect(() => {
     const el = ref.current;
     if (!el || !thumb) return;
@@ -47,13 +47,16 @@ function TileCover({ album, imageUrl }: { album: Album; imageUrl: (id: string, v
       full.onload = () => {
         if (alive) setSrc(thumb);
       };
+      full.onerror = () => {
+        if (album.cover_image_id && forgetUrls(album.cover_image_id)) setFailed((n) => n + 1);
+      };
       full.src = thumb;
     });
     return () => {
       alive = false;
       stop();
     };
-  }, [thumb]);
+  }, [thumb, album.cover_image_id]);
   return (
     <div className="pf-cover">
       {/* eslint-disable-next-line @next/next/no-img-element */}

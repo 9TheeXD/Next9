@@ -101,6 +101,7 @@ export default function AdminPage() {
     fetchOverview();
     fetchTerm();
     const t = setInterval(() => {
+      if (document.hidden) return;
       fetchOverview();
       fetchLock();
     }, 30000);

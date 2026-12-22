@@ -5,14 +5,15 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 export const dynamic = 'force-dynamic';
 
 const { getDb } = require('@/lib/db');
-const { getEvalWindow, evalTimeToMinutes, getEvalDays, normalizeEvalDays, evalDayStatus } = require('@/lib/config');
+const { getEvalWindow, evalTimeToMinutes, getEvalDays, normalizeEvalDays, evalDayStatus, readSettings, EVAL_KEYS } = require('@/lib/config');
 
 // The daily window in which evaluations can be entered (Bangkok time).
 export async function GET() {
   try {
     const db = getDb();
-    const { from, to } = await getEvalWindow(db);
-    const days = await getEvalDays(db);
+    const settings = await readSettings(db, EVAL_KEYS);
+    const { from, to } = await getEvalWindow(db, settings);
+    const days = await getEvalDays(db, settings);
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     return NextResponse.json({ from, to, days, today, todayStatus: evalDayStatus(days, today) });
   } catch {

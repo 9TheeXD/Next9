@@ -170,28 +170,21 @@ function getStudentMaxDate() {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-async function checkSystemLock(db, userRole = null) {
-  const lockedRow = await db.prepare('SELECT value FROM settings WHERE key = ?').get('system_locked');
-  if (lockedRow && lockedRow.value === 'true') {
-    const untilRow = await db.prepare('SELECT value FROM settings WHERE key = ?').get('lock_until');
-    if (untilRow && untilRow.value) {
-      const untilDate = new Date(untilRow.value);
-      if (new Date() > untilDate) {
-        return false;
-      }
-    }
-    
-    if (userRole) {
-      const targetRow = await db.prepare('SELECT value FROM settings WHERE key = ?').get('lock_target');
-      const lockTarget = targetRow ? targetRow.value : 'all';
-      if (lockTarget === 'student' && userRole !== 'student') {
-        return false;
-      }
-    }
-    
-    return true;
-  }
-  return false;
+// Several settings in one query: { key: value }, without the keys that are not set.
+async function readSettings(db, keys) {
+  const rows = await db.prepare(`SELECT key, value FROM settings WHERE key IN (${keys.map(() => '?').join(', ')})`).all(...keys);
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+const LOCK_KEYS = ['system_locked', 'lock_until', 'lock_target'];
+const EVAL_KEYS = ['eval_open_from', 'eval_open_to', 'eval_days'];
+
+// `settings`: the LOCK_KEYS when the caller has already read them. (Same for the two below.)
+async function checkSystemLock(db, userRole = null, settings) {
+  const s = settings || (await readSettings(db, LOCK_KEYS));
+  if (s.system_locked !== 'true') return false;
+  if (s.lock_until && new Date() > new Date(s.lock_until)) return false;
+  if (userRole && s.lock_target === 'student' && userRole !== 'student') return false;
+  return true;
 }
 
 module.exports = {
@@ -212,6 +205,9 @@ module.exports = {
   CRITERIA,
   SCORE_LABELS,
   checkSystemLock,
+  readSettings,
+  LOCK_KEYS,
+  EVAL_KEYS,
 };
 
 // When evaluations may be entered, in Bangkok time. Admins set it on /admin (settings eval_open_from /
@@ -221,10 +217,8 @@ const toMinutes = (hhmm) => {
   const m = /^(\d{2}):(\d{2})$/.exec(hhmm || '');
   return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
 };
-async function getEvalWindow(db) {
-  const get = async (key) => (await db.prepare('SELECT value FROM settings WHERE key = ?').get(key))?.value;
-  let from = await get('eval_open_from');
-  let to = await get('eval_open_to');
+async function getEvalWindow(db, settings) {
+  let { eval_open_from: from, eval_open_to: to } = settings || (await readSettings(db, EVAL_KEYS));
   if (toMinutes(from) === null || toMinutes(to) === null || toMinutes(from) >= toMinutes(to)) ({ from, to } = EVAL_WINDOW_DEFAULT);
   return { from, to, fromMinutes: toMinutes(from), toMinutes: toMinutes(to) };
 }
@@ -250,10 +244,10 @@ function normalizeEvalDays(v) {
   const weekdays = Array.isArray(v?.weekdays) ? [...new Set(v.weekdays.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : ALL_WEEKDAYS;
   return { weekdays, closed: cleanDayList(v?.closed), open: cleanDayList(v?.open) };
 }
-async function getEvalDays(db) {
+async function getEvalDays(db, settings) {
   try {
-    const row = await db.prepare('SELECT value FROM settings WHERE key = ?').get('eval_days');
-    return normalizeEvalDays(row ? JSON.parse(row.value) : null);
+    const { eval_days: value } = settings || (await readSettings(db, EVAL_KEYS));
+    return normalizeEvalDays(value ? JSON.parse(value) : null);
   } catch {
     return normalizeEvalDays(null);
   }

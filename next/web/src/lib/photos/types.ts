@@ -2,6 +2,8 @@
 export type CoverImage = {
   id: string;
   preview_b64?: string | null;
+  // Signed R2 URLs by size (lib/photos/urls.ts).
+  urls?: Record<string, string>;
 };
 
 export type Album = {

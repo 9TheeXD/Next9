@@ -2,56 +2,34 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/session';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 const { getDb } = require('@/lib/db');
+const { readSettings, LOCK_KEYS } = require('@/lib/config');
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
     const db = getDb();
-    
-    // Default values
-    let locked = false;
-    let lockUntil = null;
-
-    const lockedRow = await db.prepare('SELECT value FROM settings WHERE key = ?').get('system_locked');
-    if (lockedRow && lockedRow.value === 'true') {
-      locked = true;
-    }
-
-    const untilRow = await db.prepare('SELECT value FROM settings WHERE key = ?').get('lock_until');
-    if (untilRow && untilRow.value) {
-      lockUntil = untilRow.value;
-    }
+    const s = await readSettings(db, [...LOCK_KEYS, 'lock_title', 'lock_message']);
+    let locked = s.system_locked === 'true';
+    const lockUntil = s.lock_until || null;
+    const target = s.lock_target || 'all';
 
     // Check if lock has expired
-    if (locked && lockUntil) {
-      const untilDate = new Date(lockUntil);
-      if (new Date() > untilDate) {
-        locked = false;
-        // Auto-unlock in DB
-        await db.prepare(`UPDATE settings SET value = ?, updated_at = datetime('now') WHERE key = ?`).run('false', 'system_locked');
-      }
-    }
-    
-    let target = 'all';
-    const targetRow = await db.prepare('SELECT value FROM settings WHERE key = ?').get('lock_target');
-    if (targetRow && targetRow.value) {
-      target = targetRow.value;
+    if (locked && lockUntil && new Date() > new Date(lockUntil)) {
+      locked = false;
+      // Auto-unlock in DB
+      await db.prepare(`UPDATE settings SET value = ?, updated_at = datetime('now') WHERE key = ?`).run('false', 'system_locked');
     }
 
+    // Who is asking only matters while the site is closed. Every open page polls this, so the open
+    // case is a single query.
+    const role = locked ? (await getServerSession(authOptions))?.user?.role : null;
     // Role filtering for LockOverlay checking
-    if (locked && session && session.user.role !== 'admin') {
-      if (target === 'student' && session.user.role !== 'student') {
-        locked = false;
-      }
-    }
+    if (role && role !== 'admin' && target === 'student' && role !== 'student') locked = false;
 
-    // The text admins can set for the maintenance popup (empty = the built-in wording).
-    const textRow = async (key) => (await db.prepare('SELECT value FROM settings WHERE key = ?').get(key))?.value || '';
     // `exempt`: admins are never blocked (the early check in app/layout.js reads this).
-    const exempt = session?.user?.role === 'admin';
-    return NextResponse.json({ locked, lockUntil, target, exempt, title: await textRow('lock_title'), message: await textRow('lock_message') });
+    // title/message: the text admins can set for the popup (empty = the built-in wording).
+    return NextResponse.json({ locked, lockUntil, target, exempt: role === 'admin', title: s.lock_title || '', message: s.lock_message || '' });
   } catch (error) {
     console.error('Failed to get lock status:', error);
     // Fail open if db error
