@@ -402,18 +402,25 @@ export function useUploads(env: UploadEnv) {
 
   // Tiles on "processing" ask the server about their own photos. The album listing only returns
   // finished photos, so waiting for a photo to show up there never ended for one that failed
-  // processing: its tile said "processing" forever. Polls only while such tiles exist.
+  // processing: its tile said "processing" forever. Once a minute, and only while such tiles exist.
+  const nextCheckAt = useRef(0);
   const waitingIds = queue
     .filter((slot) => slot.status === "processing" && slot.id)
     .map((slot) => slot.id as string)
     .join(",");
   useEffect(() => {
-    if (!waitingIds) return;
+    if (!waitingIds) {
+      nextCheckAt.current = 0;
+      return;
+    }
+    // The list changes with every finished upload; that must neither restart the minute nor add a call.
+    nextCheckAt.current ||= Date.now() + 60000;
     let stopped = false;
     let busy = false;
     const check = async () => {
-      if (busy || stopped) return;
+      if (busy || stopped || Date.now() < nextCheckAt.current) return;
       busy = true;
+      nextCheckAt.current = Date.now() + 60000;
       try {
         const r = await fetch("/api/photos/images/status?ids=" + encodeURIComponent(waitingIds), { cache: "no-store" });
         const d = (await r.json()) as { images?: { id: string; status: string; error?: string | null }[] };
@@ -446,8 +453,7 @@ export function useUploads(env: UploadEnv) {
         busy = false;
       }
     };
-    const t = setInterval(check, 2500);
-    check();
+    const t = setInterval(check, 1000); // only looks at the clock until the minute is up
     return () => {
       stopped = true;
       clearInterval(t);
