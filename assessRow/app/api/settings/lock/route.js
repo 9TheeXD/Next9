@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const db = getDb();
-    const s = await readSettings(db, [...LOCK_KEYS, 'lock_title', 'lock_message']);
+    const s = await readSettings(db, LOCK_KEYS);
     let locked = s.system_locked === 'true';
     const lockUntil = s.lock_until || null;
     const target = s.lock_target || 'all';

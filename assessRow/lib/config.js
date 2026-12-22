@@ -175,16 +175,18 @@ async function readSettings(db, keys) {
   const rows = await db.prepare(`SELECT key, value FROM settings WHERE key IN (${keys.map(() => '?').join(', ')})`).all(...keys);
   return Object.fromEntries(rows.map((r) => [r.key, r.value]));
 }
-const LOCK_KEYS = ['system_locked', 'lock_until', 'lock_target'];
+const LOCK_KEYS = ['system_locked', 'lock_until', 'lock_target', 'lock_title', 'lock_message'];
 const EVAL_KEYS = ['eval_open_from', 'eval_open_to', 'eval_days'];
 
+// Whether the site is closed for this role: false, or what the popup shows. Routes answer a blocked
+// request with reason 'system_locked' and this as `lock`, and components/LockOverlay.js opens the popup.
 // `settings`: the LOCK_KEYS when the caller has already read them. (Same for the two below.)
 async function checkSystemLock(db, userRole = null, settings) {
   const s = settings || (await readSettings(db, LOCK_KEYS));
   if (s.system_locked !== 'true') return false;
   if (s.lock_until && new Date() > new Date(s.lock_until)) return false;
   if (userRole && s.lock_target === 'student' && userRole !== 'student') return false;
-  return true;
+  return { lockUntil: s.lock_until || null, title: s.lock_title || '', message: s.lock_message || '' };
 }
 
 module.exports = {

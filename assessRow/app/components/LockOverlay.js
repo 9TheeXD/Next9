@@ -23,6 +23,27 @@ export default function LockOverlay() {
     let stopped = false;
     let running = false;
     
+    const apply = (isLocked, data) => {
+      setLocked(isLocked);
+      setLockUntil(data.lockUntil);
+      setText({ title: data.title || '', message: data.message || '' });
+      lockStateRef.current = { hasFetched: true, locked: isLocked };
+      setLockFlag(isLocked);
+    };
+
+    // Any API call the server refuses because the site is closed opens the popup at once, whichever
+    // page or component made it.
+    const realFetch = window.fetch;
+    const watchedFetch = async (...args) => {
+      const res = await realFetch.apply(window, args);
+      if (res.status === 403 || res.status === 503) {
+        const body = await res.clone().json().catch(() => null);
+        if (!stopped && body?.reason === 'system_locked') apply(true, body.lock);
+      }
+      return res;
+    };
+    window.fetch = watchedFetch;
+
     const checkLockStatus = async () => {
       if (running || stopped || (lockStateRef.current.hasFetched && document.hidden)) return;
       running = true;
@@ -41,20 +62,15 @@ export default function LockOverlay() {
             window.location.reload();
             return;
           }
-          setLocked(data.locked);
-          setLockUntil(data.lockUntil);
-          setText({ title: data.title || '', message: data.message || '' });
-          lockStateRef.current.hasFetched = true;
-          lockStateRef.current.locked = data.locked;
-          setLockFlag(data.locked);
+          apply(data.locked, data);
         }
       } catch (e) {
         console.error('Failed to fetch lock status', e);
       }
       
       running = false;
-      // Every open page does this, so not often; the server refuses requests while locked in any case.
-      if (!stopped) timeoutId = setTimeout(checkLockStatus, 120000);
+      // Every open page does this, so not often; a refused request opens the popup sooner (above).
+      if (!stopped) timeoutId = setTimeout(checkLockStatus, 5 * 60000);
     };
 
     checkLockStatus();
@@ -63,6 +79,7 @@ export default function LockOverlay() {
 
     return () => {
       stopped = true;
+      if (window.fetch === watchedFetch) window.fetch = realFetch;
       clearTimeout(timeoutId);
       document.removeEventListener('visibilitychange', checkLockStatus);
     };

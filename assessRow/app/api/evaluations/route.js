@@ -23,8 +23,9 @@ export async function GET(request) {
 
     const db = getDb();
     
-    if (session.user.role !== 'admin' && await checkSystemLock(db, session.user.role)) {
-      return NextResponse.json({ success: false, message: 'ระบบปิดปรับปรุงชั่วคราว' }, { status: 503 });
+    const lock = session.user.role !== 'admin' && await checkSystemLock(db, session.user.role);
+    if (lock) {
+      return NextResponse.json({ success: false, reason: 'system_locked', lock, message: 'ระบบปิดปรับปรุงชั่วคราว' }, { status: 503 });
     }
 
     let evaluatorId = session.user.prefix || (session.user.email ? session.user.email.split('@')[0] : 'unknown');
@@ -78,6 +79,13 @@ export async function POST(request) {
 
     const db = getDb();
     await loadRooms(db);
+    const settings = await readSettings(db, [...LOCK_KEYS, ...EVAL_KEYS]);
+
+    // Before the time check, so a closed site always says that it is closed.
+    const lock = session.user.role !== 'admin' && await checkSystemLock(db, session.user.role, settings);
+    if (lock) {
+      return NextResponse.json({ success: false, reason: 'system_locked', lock, message: 'ระบบปิดปรับปรุงชั่วคราว ไม่สามารถประเมินได้' }, { status: 403 });
+    }
 
     // Time restriction check (the window admins set on /admin; 07:00 - 08:30 by default)
     const formatter = new Intl.DateTimeFormat('en-US', {
@@ -91,7 +99,6 @@ export async function POST(request) {
     if (hour === 24) hour = 0;
     const minute = parseInt(parts.find(p => p.type === 'minute').value, 10);
     const timeInMinutes = hour * 60 + minute;
-    const settings = await readSettings(db, [...LOCK_KEYS, ...EVAL_KEYS]);
     const evalWindow = await getEvalWindow(db, settings);
     // Days admins closed (weekends, holidays) on /admin.
     const bkkToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -103,11 +110,6 @@ export async function POST(request) {
       return NextResponse.json({ success: false, message: `หมดเวลาประเมิน หรือยังไม่ถึงเวลา (เปิดให้ประเมิน ${evalWindow.from} - ${evalWindow.to} น.)` }, { status: 403 });
     }
     
-    // Check if system is locked
-    if (session.user.role !== 'admin' && await checkSystemLock(db, session.user.role, settings)) {
-      return NextResponse.json({ success: false, message: 'ระบบปิดปรับปรุงชั่วคราว ไม่สามารถประเมินได้' }, { status: 403 });
-    }
-
     const body = await request.json();
     const { grade, room, zone, criterion, score, date, csrfToken } = body;
 

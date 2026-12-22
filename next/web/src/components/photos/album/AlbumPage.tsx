@@ -2442,7 +2442,7 @@ function AlbumView({ mode }: { mode: Mode }) {
       } catch {
       } finally {
         running = false;
-        if (!stopped) timer = setTimeout(poll, working ? 6000 : 30000);
+        if (!stopped) timer = setTimeout(poll, working ? 6000 : 5 * 60000);
       }
     };
     timer = setTimeout(poll, 6000);

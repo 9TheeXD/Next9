@@ -43,8 +43,9 @@ export async function GET(request) {
 
     const db = getDb();
 
-    if (session.user.role !== 'admin' && await checkSystemLock(db, session.user.role)) {
-      return NextResponse.json({ success: false, message: 'ระบบปิดปรับปรุงชั่วคราว' }, { status: 503 });
+    const lock = session.user.role !== 'admin' && await checkSystemLock(db, session.user.role);
+    if (lock) {
+      return NextResponse.json({ success: false, reason: 'system_locked', lock, message: 'ระบบปิดปรับปรุงชั่วคราว' }, { status: 503 });
     }
 
     // Calculate start date based on period
